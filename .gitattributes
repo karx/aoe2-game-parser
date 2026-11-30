@@ -1,2 +1,4 @@
 *.diff -text
 *.patch -text
+# scripts run by shebang must keep LF, whatever core.autocrlf says (npm publish packs the working tree)
+bin/* text eol=lf

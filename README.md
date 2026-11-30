@@ -1,89 +1,95 @@
-# Hawkeye — AoE2 game review (`aoe2-game-parser`)
+# Hawkeye — AoE2 game review
 
-Top-down "hawkeye" reviews of Age of Empires II: Definitive Edition recorded games, rebuilt from each replay's commands.
-Showcase: **kaaro (Bulgarians) vs FrozenSoul (Japanese)**, Arabia 1v1, 2026-11-20, 73:02, FrozenSoul resigned.
+Top-down "hawkeye" reviews of your Age of Empires II: Definitive Edition 1v1 games, rebuilt from each replay's commands.
 
 ![Map layers](docs/map.png)
 ![Time flows](docs/flows.png)
 
-**Live:** https://karx.github.io/aoe2-game-parser/ (after the one-time Pages setting below). Browse the showcase games, or drop your own replay on the page.
+[Run it on your machine](#run-it-on-your-machine) · [Ask your agent](#or-ask-your-agent) · [Troubleshooting](#troubleshooting) ·
+[Website](https://karx.github.io/aoe2-game-parser/) (showcase games, or open one replay in the browser) ·
+[Contributing](CONTRIBUTING.md)
 
-## Your own games (local)
-Needs git and Python 3.
-```
-git clone https://github.com/karx/aoe2-game-parser.git
-cd aoe2-game-parser
-python tools/bootstrap.py                        # fetch + patch the parser, create venv, install
-venv\Scripts\python tools\analyze.py --all       # every 1v1 replay on this machine -> data/local/
-```
-Then double-click `index.html`: the library lists every parsed game. Re-run `--all` after playing; it only parses new files.
-On macOS/Linux use `venv/bin/python` and pass `--savegame <folder with .aoe2record files>`.
+## Run it on your machine
+You need [Node.js](https://nodejs.org) 20 or newer and some recorded games. No Python or git.
 
 ```
-venv\Scripts\python tools\analyze.py                          # the main game of the latest session, with a headline
-venv\Scripts\python tools\analyze.py --list                   # newest replays: players, civs, map, duration, save version
-venv\Scripts\python tools\analyze.py --replay "<file>.aoe2record"
-venv\Scripts\python tools\build.py --serve                    # http://127.0.0.1:8000, needed to try upload locally
+npx aoe2-hawkeye
 ```
 
-## Pages
-- `index.html`: Library. Showcase, My games and your browser uploads; filter by player, civ, map or date.
-- `match.html`: Overview of one game.
-- `map.html`: Map Layers. Isometric/top-down map, time scrubber, layers (start objects, buildings, order dots, order heat, camera heat/trail, gather points, explored, relics).
-- `flows.html`: Time Flows. Age lanes, production/min, cumulative queues, build rate, APM, army-order pressure, candidate moments.
+1. Your browser opens **http://127.0.0.1:61000**.
+2. It reads every `.aoe2record` under `~/Games/Age of Empires 2 DE/<number>/savegame` and the library fills in as it goes.
+   The first run took about 2 minutes for 67 replays; later runs only parse new files.
+3. Pick a game: **overview**, **map** or **flows**.
+4. Stop it with `Ctrl+C`. Start it again after playing to pick up new games.
 
-A game is picked with `?m=<slug>` (default: the newest). Map deep link: `map.html?m=<slug>#t=1500&l=oheat,build&v=top&m=cum`.
-The recorder of the replay is always orange, the opponent cyan. Only 1v1 games are supported.
+Parsed games are kept in `~/.hawkeye`. The server only accepts connections from your own computer, and nothing is uploaded.
 
-## Upload in the browser
-The hosted site parses a dropped `.aoe2record` with the same `tools/extract.py`, running under [Pyodide](https://pyodide.org)
-in a web worker. The replay is not sent anywhere; the result is kept in that browser (IndexedDB). The first upload
-downloads the Python runtime (about 6 MB) from cdn.jsdelivr.net. Browsers block this on `file://`, so locally use `build.py --serve`.
+### Or ask your agent
+Paste this into Claude Code, Cursor, or any agent that can run commands on your computer:
 
-## Publish / share (GitHub Pages)
-One-time: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-Games parsed on your machine stay local until you publish them:
+```text
+Set up Hawkeye on this computer so I can review my Age of Empires II DE games.
+
+1. Check that Node.js 20 or newer is installed (node --version). If it isn't, ask me before installing anything.
+2. Run `npx --yes aoe2-hawkeye@latest` in the background and leave it running. It serves http://127.0.0.1:61000 and parses the 1v1 replays on this machine into ~/.hawkeye.
+3. Replays are normally in <home>/Games/Age of Empires 2 DE/<number>/savegame. If it says no replay folder was found, find the folder holding .aoe2record files and run it again with --savegame "<that folder>".
+4. If port 61000 is not available, run it with --port and another number.
+5. When the log says "ready", tell me the address, how many games were parsed and what was skipped.
+
+Do not upload, commit or share my replays or the parsed data: they include other players' names and profile ids.
+Docs: https://github.com/karx/aoe2-game-parser#readme
 ```
-venv\Scripts\python tools\publish.py <slug>               # -> "My games" on the site
-venv\Scripts\python tools\publish.py <slug> --showcase    # -> "Showcase"
-venv\Scripts\python tools\publish.py <slug> --remove
-git add data && git commit -m "Publish games" && git push
-```
-`<slug>` is the `?m=` value in the game's URL. Published data includes both players' in-game names and profile ids (and the lobby
-game name when set); chat is removed. Every push to `main` that touches the site, tools or patch runs
-`.github/workflows/pages.yml`: it sets up the parser, runs `tools/build.py --out _site` and deploys that folder
-(pages, assets, docs, published games, parser bundle). Replays and local games are never part of it.
 
-Forks: delete the games in `data/showcase/` and `data/matches/`, publish your own, and change the repo links in `index.html`.
+### Options
+| Option | What it does |
+|---|---|
+| `--savegame <dir>` | read replays from this folder instead (repeat for several) |
+| `--port <n>` | use another port (default 61000) |
+| `--data <dir>` | keep parsed games somewhere else |
+| `--no-scan` | show what is already parsed, read no replays |
+| `--no-open` | don't open the browser |
 
-## Layout
-| Path | What | In git |
-|---|---|---|
-| `data/showcase/`, `data/matches/` | published games | yes |
-| `data/local/` | every game parsed on this machine | no |
-| `data/index.js`, `data/parser.zip` | generated by `tools/build.py` | no |
-| `tools/extract.py`, `tools/specs.py` | replay → match data | yes |
-| `tools/library.py` | slugs, summaries, index | yes |
-| `tools/probe.py` | raw header/action counts | yes |
+Example: `npx aoe2-hawkeye --savegame "D:\replays" --port 61001`
 
-The Claude skill `aoe2-hawkeye` (`skill/aoe2-hawkeye/`) drives the pipeline.
+### Update or start over
+- Latest version: `npx aoe2-hawkeye@latest`.
+- Re-parse everything (for example after an update adds data): delete the `~/.hawkeye` folder and run it again.
+  It holds only parsed copies; your replays are not touched.
+
+### Troubleshooting
+| You see | Do this |
+|---|---|
+| `no replay folder found` | pass `--savegame` with the folder that holds your `.aoe2record` files |
+| `port 61000 is not available` | add `--port 61001` |
+| `another Hawkeye is on port …` | stop the other one, or add `--port` |
+| PowerShell: `running scripts is disabled` | run `npx.cmd aoe2-hawkeye` |
+| games listed as `not 1v1` | team games are not supported yet |
+| games listed as `unreadable` | the parser could not read that file (damaged, or a game version it doesn't support) |
+
+Tested on Windows. macOS and Linux are untested; there you will probably need `--savegame`.
+
+## What you get
+- **Library**: showcase games, your games and browser uploads; filter by player, profile id, civ, map or date.
+- **Overview**: players, civs, result, age-up times.
+- **Map layers**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics.
+- **Time flows**: age lanes, production, cumulative queues, build rate, actions per minute, army-order pressure, candidate moments.
+
+The recorder of the replay is always orange, the opponent cyan. Link to a moment: `map.html?m=<game>#t=1500`.
+
+## Without installing
+The [website](https://karx.github.io/aoe2-game-parser/) parses a dropped `.aoe2record` in your browser. The replay is not sent
+anywhere and the result is stored only in that browser. The first upload downloads a Python runtime (about 6 MB) from cdn.jsdelivr.net.
+
+## What the data can and can't show
+A replay holds commands, not state: no resources, kills, unit positions or opponent camera.
+Time is the replay's sync clock. "Pressure" is orders landing within 28 tiles of the enemy start: a proxy, not proof of a fight.
+Order heat mixes worker and army orders. Queued counts are production orders, not units alive.
+
+Parsed games include both players' in-game names and profile ids. They stay on your computer unless you share them.
 
 ## Credits
-Replay parsing builds on [happyleavesaoc/aoc-mgz](https://github.com/happyleavesaoc/aoc-mgz) (MIT); this repo ships only a patch against it.
-Dataset names come from `aocref` ([aoc-reference-data](https://github.com/siegeengineers/aoc-reference-data)).
-The site's upload bundle ships the patched aoc-mgz and construct with their licences, plus one aocref dataset file. Not affiliated with Microsoft/World's Edge; Age of Empires II is their trademark.
-
-## Parser (important)
-Released `mgz` (PyPI 1.8.51) cannot read DE save v67.2+ (these replays are v68.9).
-`vendor-aoc-mgz/` is a clone of happyleavesaoc/aoc-mgz with the three edits from the open
-PR #147 applied by hand (branch `pr147-local`). Only the **fast** parser works on this
-format (header + body); the full header parser still fails on `initial`.
-
-## Data caveats
-A replay holds commands, not state: no resources/kills/unit positions/opponent camera.
-Time = replay sync clock. Camera = the recorder only. "Pressure" = orders landing within
-28 tiles of the enemy start (proxy, not proof of a fight). Order heat mixes worker and army orders.
-Queued counts are production orders, not units alive.
-
-## Next
-See `WISHLIST.md`.
+Replay parsing builds on [happyleavesaoc/aoc-mgz](https://github.com/happyleavesaoc/aoc-mgz) (MIT), patched as described in
+[CONTRIBUTING.md](CONTRIBUTING.md#parser). Dataset names come from `aocref`
+([aoc-reference-data](https://github.com/siegeengineers/aoc-reference-data)). The package and website ship the patched aoc-mgz and
+construct with their licences, plus one aocref dataset file.
+Not affiliated with Microsoft or World's Edge; Age of Empires II is their trademark.

@@ -33,7 +33,8 @@
     remove: slug => tx('readwrite', (meta, match) => { meta.delete(slug); match.delete(slug); }),
   };
 
-  const library = () => script('data/index.js').then(() => window.LIBRARY, () => null);
+  // fresh: bypass the cache, for re-reading while the local app is still scanning
+  const library = fresh => script('data/index.js' + (fresh ? '?t=' + Date.now() : '')).then(() => window.LIBRARY, () => null);
 
   async function load() {
     if (want && want.startsWith('up:')) {

@@ -22,10 +22,16 @@ def load(path):
         return json.loads(fh.read()[len(PREFIX):].strip().rstrip(';'))
 
 
-def write(path, m):
+def save(path, text):
+    """Write whole or not at all: a reader (or an interrupted run) never sees half a file."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w', encoding='utf-8') as fh:
-        fh.write(dumps(m))
+    with open(path + '.tmp', 'w', encoding='utf-8') as fh:
+        fh.write(text)
+    os.replace(path + '.tmp', path)
+
+
+def write(path, m):
+    save(path, dumps(m))
 
 
 def match_path(folder, slug, root=ROOT):
@@ -53,6 +59,17 @@ def meta(m, slug):
                 players=[dict(name=p['name'], civ=p['civ'], profile_id=p.get('profile_id')) for p in players])
 
 
+_META = {}                                               # (path, mtime, size) -> summary, for repeated indexing
+
+
+def summary(path, slug):
+    st = os.stat(path)
+    key = (path, st.st_mtime, st.st_size)
+    if key not in _META:
+        _META[key] = meta(load(path), slug)
+    return _META[key]
+
+
 def entries(include_local=True, root=ROOT):
     """Library entries, newest first."""
     out = {}
@@ -64,7 +81,7 @@ def entries(include_local=True, root=ROOT):
             if slug in out:
                 continue
             try:
-                e = meta(load(path), slug)
+                e = summary(path, slug)
             except Exception as err:                     # one bad file must not take the library down
                 print(f'skipping {os.path.relpath(path, root)}: {type(err).__name__}: {err}')
                 continue
@@ -90,8 +107,5 @@ def write_index(dest=None, include_local=True, root=ROOT):
     """Write data/index.js under `dest` (default: the project). Returns the entries."""
     es = entries(include_local, root)
     lib = dict(matches=es, skipped=skipped_counts(root) if include_local else {})
-    path = os.path.join(dest or root, 'data', 'index.js')
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w', encoding='utf-8') as fh:
-        fh.write('window.LIBRARY = ' + json.dumps(lib, separators=(',', ':')) + ';\n')
+    save(os.path.join(dest or root, 'data', 'index.js'), 'window.LIBRARY = ' + json.dumps(lib, separators=(',', ':')) + ';\n')
     return es

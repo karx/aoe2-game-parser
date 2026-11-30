@@ -1,0 +1,29 @@
+{
+  "name": "aoe2-hawkeye",
+  "version": "0.2.0",
+  "description": "Age of Empires II DE replay review: a local library of your 1v1 games with map layers and time-flow charts.",
+  "keywords": ["aoe2", "age-of-empires", "replay", "aoe2record", "analysis"],
+  "license": "MIT",
+  "homepage": "https://karx.github.io/aoe2-game-parser/",
+  "repository": { "type": "git", "url": "git+https://github.com/karx/aoe2-game-parser.git" },
+  "bin": { "aoe2-hawkeye": "bin/hawkeye.js" },
+  "files": [
+    "bin/",
+    "lib/",
+    "assets/",
+    "index.html",
+    "match.html",
+    "map.html",
+    "flows.html",
+    "data/showcase/",
+    "data/parser.zip"
+  ],
+  "scripts": {
+    "start": "node bin/hawkeye.js",
+    "prepack": "node lib/bundle.js"
+  },
+  "dependencies": {
+    "pyodide": "314.0.8"
+  },
+  "engines": { "node": ">=20" }
+}

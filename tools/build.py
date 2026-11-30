@@ -48,7 +48,7 @@ def parser_bundle(dest):
                         z.write(p, os.path.relpath(p, base).replace(os.sep, '/'))
         z.write(os.path.join(aocref, '__init__.py'), 'aocref/__init__.py')
         z.write(os.path.join(aocref, *DATASET.split('/')), 'aocref/' + DATASET)
-        for n in ('extract.py', 'specs.py', 'library.py', 'web.py'):
+        for n in ('extract.py', 'specs.py', 'library.py', 'ingest.py', 'web.py'):
             z.write(os.path.join(HERE, n), n)
         z.write(os.path.join(vendor, 'LICENSE'), 'licenses/aoc-mgz-LICENSE')
         site = os.path.dirname(construct)                # construct's licence lives in its dist-info
@@ -95,7 +95,12 @@ def main():
     ap.add_argument('--out', help='assemble the public site into this folder')
     ap.add_argument('--serve', nargs='?', const=8000, type=int, metavar='PORT', help='serve on 127.0.0.1')
     ap.add_argument('--require-parser', action='store_true', help='fail if the upload parser cannot be bundled')
+    ap.add_argument('--parser-only', action='store_true', help='only write data/parser.zip (npm packaging)')
     a = ap.parse_args()
+
+    if a.parser_only:
+        problem = parser_bundle(ROOT)
+        sys.exit(f'parser bundle failed: {problem}' if problem else 0)
 
     if a.out:
         dest, es = assemble(a.out)

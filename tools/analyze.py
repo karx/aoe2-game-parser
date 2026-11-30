@@ -10,7 +10,7 @@
 Outputs: data/local/<slug>.js (git-ignored) and data/index.js. Single-game runs also copy the replay to
 replays/<date>/. Nothing is published until you run tools/publish.py.
 """
-import argparse, glob, json, os, pathlib, shutil, struct, sys, time, zlib
+import argparse, glob, os, pathlib, shutil, struct, sys, time, zlib
 
 try:
     sys.stdout.reconfigure(encoding='utf-8')            # Windows consoles default to cp1252
@@ -21,12 +21,13 @@ sys.path.insert(0, HERE)
 import library as L
 try:
     import extract as X
+    import ingest
+    from ingest import why
 except Exception as e:                                   # missing deps / vendor clone
     sys.exit(f"setup problem: {e}\nRun: python tools/bootstrap.py   (then use the venv python it prints)")
 
 ROOT = L.ROOT
 SAVE_DIRS = os.path.expanduser('~/Games/Age of Empires 2 DE/*/savegame')
-CACHE = os.path.join(ROOT, 'data', 'local', 'cache.json')
 
 
 def save_version(path):
@@ -39,20 +40,8 @@ def save_version(path):
     return old if old != -1 else round(struct.unpack('<I', h[12:16])[0] / 65536, 2)
 
 
-def player_count(path):
-    with open(path, 'rb') as f:
-        return sum(1 for p in X.fast.header.parse(f)['players'] if p['number'] > 0)
-
-
 def replays(folder=None):
-    fs = []
-    for d in [folder] if folder else glob.glob(SAVE_DIRS):
-        fs += glob.glob(os.path.join(glob.escape(d), '*.aoe2record'))
-    return sorted(fs, key=os.path.getmtime, reverse=True)
-
-
-def why(e):
-    return f"{type(e).__name__}: {(str(e).splitlines() or [''])[0][:70]}"
+    return ingest.replays([folder] if folder else glob.glob(SAVE_DIRS))
 
 
 def describe(path):
@@ -106,44 +95,10 @@ def page_url(page, slug=None):
 
 
 def run_all(fs, min_minutes, force):
-    try:
-        with open(CACHE, encoding='utf-8') as fh:
-            cache = json.load(fh)
-    except (OSError, ValueError):
-        cache = {}
-    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-    tally = dict(parsed=0, cached=0, team=0, short=0, error=0)
-    for i, f in enumerate(fs, 1):
-        key = f'{os.path.basename(f)}|{os.path.getsize(f)}'
-        hit = cache.get(key)
-        if hit and not force:
-            if hit['status'] == 'ok' and os.path.exists(L.match_path('local', hit['slug'])):
-                tally['cached'] += 1; continue
-            if hit['status'] == 'team' or (hit['status'] == 'short' and hit['minutes'] < min_minutes):
-                tally[hit['status']] += 1; continue
-        try:
-            n = player_count(f)
-            if n != 2:
-                cache[key] = dict(status='team', players=n); tally['team'] += 1; note = f'skip: {n} players (1v1 only)'
-            else:
-                m = X.extract(f)
-                minutes = m['duration'] / 60000
-                if minutes < min_minutes:
-                    cache[key] = dict(status='short', minutes=minutes); tally['short'] += 1
-                    note = f'skip: {minutes:.1f} min'
-                else:
-                    slug = L.slugify(m, os.path.getmtime(f))
-                    L.write(L.match_path('local', slug), m)
-                    cache[key] = dict(status='ok', slug=slug); tally['parsed'] += 1; note = slug
-        except Exception as e:                           # retried on the next run (a parser update may fix it)
-            cache[key] = dict(status='error', error=why(e)); tally['error'] += 1; note = f'unreadable: {why(e)}'
-        print(f'[{i}/{len(fs)}] {note}', flush=True)
-        with open(CACHE, 'w', encoding='utf-8') as fh:   # saved every file, so an interrupted run resumes
-            json.dump(cache, fh, indent=1)
-    es = L.write_index()
+    tally = ingest.scan(fs, ROOT, min_minutes, force, report=lambda i, n, note: print(f'[{i}/{n}] {note}', flush=True))
     print(f"\nparsed {tally['parsed']} · already done {tally['cached']} · skipped: {tally['team']} not 1v1, "
           f"{tally['short']} under {min_minutes:g} min, {tally['error']} unreadable")
-    print(f'library: {len(es)} games → open {page_url("index.html")}')
+    print(f'library: {len(L.entries())} games → open {page_url("index.html")}')
 
 
 def main():

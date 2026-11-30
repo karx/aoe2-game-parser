@@ -29,7 +29,8 @@ Housing on the Flows page is **placed**, not standing: destroyed/deleted/unfinis
 ## When it breaks
 - **`UNPARSEABLE` / `invalid mgz file ... de -> players`:** the game patched and bumped the save version. The released `mgz` on PyPI lags; use the vendored upstream clone `vendor-aoc-mgz` (happyleavesaoc/aoc-mgz) and check its open PRs for the new save version. Current state: save v68.9 works via upstream master + PR #147 (diff in `vendor-patches/aoc-mgz-pr147.diff`, base in `BASE.txt`). Only the **fast** parser works on v67.2+. Do not `pip install mgz` expecting it to work.
 - **Fresh machine / missing `vendor-aoc-mgz` or `venv`:** `python tools/bootstrap.py` (clones upstream at the commit in `vendor-patches/BASE.txt`, applies the patch, creates the venv, installs).
-- **Browser upload broken:** the served page runs `tools/extract.py` under Pyodide (`assets/parse-worker.js`, bundle `data/parser.zip` from `tools/build.py`). Test with `tools\build.py --serve`.
+- **App (library in the browser):** `npm run start` serves http://127.0.0.1:61000 and scans new replays into `data/local/` (same cache as `analyze.py --all`).
+- **Browser upload broken:** the served page runs `tools/extract.py` under Pyodide (`assets/parse-worker.js`, bundle `data/parser.zip` from `tools/build.py`). Test with `npm run start`.
 - **Pip installs / applying third-party patches may be blocked by the permission classifier** — if so, stop and ask the user to approve; don't route around it.
 - Headless screenshots for checking UI: `msedge.exe --headless=new --disable-gpu --window-size=1500,950 --virtual-time-budget=6000 --screenshot=out.png "file:///D:/src/aoe2-game-review/map.html?m=<slug>#t=2925"`.
 

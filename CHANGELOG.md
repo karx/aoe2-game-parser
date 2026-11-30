@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Docs: README rewritten around running it locally, with a copyable agent prompt (also on the library page); maintainer notes moved to `CONTRIBUTING.md`.
+- npm package `aoe2-hawkeye`: `npm run start` / `npx aoe2-hawkeye` serves the library on port 61000 and parses local replays with Pyodide, no Python needed.
 - Match library: `index.html` lists Showcase, My games and browser uploads; the overview moved to `match.html`; pages take `?m=<slug>`.
 - In-browser upload: a replay is parsed on the page (Pyodide) with the same extractor and stored only in that browser.
 - Local pipeline: `tools/bootstrap.py` (setup), `analyze.py --all` (every 1v1 replay into git-ignored `data/local/`), `publish.py`, `build.py`.

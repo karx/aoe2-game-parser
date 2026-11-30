@@ -56,6 +56,7 @@ def meta(m, slug):
     d = re.match(r'(\d{4}-\d\d-\d\d)-(\d\d)(\d\d)', slug)
     return dict(slug=slug, date=f'{d[1]} {d[2]}:{d[3]}' if d else '', map=m['map']['name'],
                 duration=m['duration'], save=m['save_version'], result=result, game_name=m.get('game_name', ''),
+                event=m.get('event'),                    # {name, stage, url}: set by hand on tournament games
                 players=[dict(name=p['name'], civ=p['civ'], profile_id=p.get('profile_id')) for p in players])
 
 

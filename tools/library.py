@@ -1,0 +1,97 @@
+"""Match files and the library index. Standard library only (also runs in the browser, see web.py).
+
+  data/showcase/*.js  committed, public, listed under "Showcase"
+  data/matches/*.js   committed, public, listed under "My games"
+  data/local/*.js     git-ignored: every game parsed on this machine ("My games", local only)
+  data/index.js       generated (window.LIBRARY) — the pages find matches through it
+"""
+import glob, json, os, re, time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+PREFIX = 'window.MATCH = '
+# folder -> (group, published). Order is precedence when the same slug exists twice.
+FOLDERS = (('showcase', ('showcase', True)), ('matches', ('mine', True)), ('local', ('mine', False)))
+
+
+def dumps(m):
+    return PREFIX + json.dumps(m, separators=(',', ':')) + ';\n'
+
+
+def load(path):
+    with open(path, encoding='utf-8') as fh:
+        return json.loads(fh.read()[len(PREFIX):].strip().rstrip(';'))
+
+
+def write(path, m):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(dumps(m))
+
+
+def match_path(folder, slug, root=ROOT):
+    return os.path.join(root, 'data', folder, slug + '.js')
+
+
+def slugify(m, mtime):
+    """<date-time>-<p1>-vs-<p2>. Player names are untrusted, so only word characters reach the filename."""
+    day = time.strftime('%Y-%m-%d-%H%M', time.localtime(mtime))
+    names = [re.sub(r'[^\w-]+', '', p['name'].lower())[:24] or 'player' for p in m['players'][:2]]
+    return f"{day}-{'-vs-'.join(names)}" if len(names) == 2 else day
+
+
+def meta(m, slug):
+    """The one-line summary the library lists. The recorder comes first."""
+    rec = m.get('recorder')
+    me = next((p for p in m['players'] if p['n'] == rec), None)
+    players = sorted(m['players'], key=lambda p: p is not me)
+    result = 'unknown'                                   # only a resign by one of two players decides it
+    if me and len(players) == 2 and m.get('resign'):
+        result = 'loss' if m['resign'][0]['p'] == me['n'] else 'win'
+    d = re.match(r'(\d{4}-\d\d-\d\d)-(\d\d)(\d\d)', slug)
+    return dict(slug=slug, date=f'{d[1]} {d[2]}:{d[3]}' if d else '', map=m['map']['name'],
+                duration=m['duration'], save=m['save_version'], result=result, game_name=m.get('game_name', ''),
+                players=[dict(name=p['name'], civ=p['civ'], profile_id=p.get('profile_id')) for p in players])
+
+
+def entries(include_local=True, root=ROOT):
+    """Library entries, newest first."""
+    out = {}
+    for folder, (group, published) in FOLDERS:
+        if folder == 'local' and not include_local:
+            continue
+        for path in sorted(glob.glob(os.path.join(root, 'data', folder, '*.js'))):
+            slug = os.path.splitext(os.path.basename(path))[0]
+            if slug in out:
+                continue
+            try:
+                e = meta(load(path), slug)
+            except Exception as err:                     # one bad file must not take the library down
+                print(f'skipping {os.path.relpath(path, root)}: {type(err).__name__}: {err}')
+                continue
+            out[slug] = dict(e, group=group, published=published, path=f'data/{folder}/{slug}.js')
+    return sorted(out.values(), key=lambda e: (e['date'], e['slug']), reverse=True)
+
+
+def skipped_counts(root=ROOT):
+    """What `analyze.py --all` left out, by reason."""
+    try:
+        with open(os.path.join(root, 'data', 'local', 'cache.json'), encoding='utf-8') as fh:
+            cache = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for v in cache.values():
+        if v['status'] != 'ok':
+            out[v['status']] = out.get(v['status'], 0) + 1
+    return out
+
+
+def write_index(dest=None, include_local=True, root=ROOT):
+    """Write data/index.js under `dest` (default: the project). Returns the entries."""
+    es = entries(include_local, root)
+    lib = dict(matches=es, skipped=skipped_counts(root) if include_local else {})
+    path = os.path.join(dest or root, 'data', 'index.js')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write('window.LIBRARY = ' + json.dumps(lib, separators=(',', ':')) + ';\n')
+    return es

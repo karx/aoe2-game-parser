@@ -1,6 +1,6 @@
-"""Extract a DE replay into data/match.js (window.MATCH = {...}) for the hawkeye pages.
+"""Extract a DE replay into match data (window.MATCH = {...}) for the hawkeye pages.
 
-Usage: python tools/extract.py <replay.aoe2record> [out.js]
+Usage: python tools/extract.py <replay.aoe2record> [out.js]     (default data/local/<slug>.js; analyze.py is the usual way)
 Uses the fast parser from the vendored (PR #147 patched) aoc-mgz clone.
 Time base: ms of replay sync time (the in-game clock).
 """
@@ -10,6 +10,9 @@ sys.path.insert(0, os.path.join(HERE, '..', 'vendor-aoc-mgz'))
 import mgz.fast.header
 from mgz import fast
 from mgz.fast import Operation
+sys.path.insert(0, HERE)
+import base64, math, struct
+import specs
 
 DS = json.loads(pkgutil.get_data('aocref', 'data/datasets/100.json'))
 OBJ, TECH, TERR, CIV, MAPS = DS['objects'], DS['technologies'], DS['terrain'], DS['civilizations'], DS['maps']
@@ -51,6 +54,75 @@ def terr_class(tid):
     return 4
 
 
+UNIT_NAMES = {v.get('name') if isinstance(v, dict) else v for v in OBJ.values()}
+
+
+def vision_model(dim, players, start_units, ev, moves, role):
+    """Per player, the time (s) each tile first came within LOS of one of their units/buildings; 65535 = never.
+
+    Proxy: buildings see from placement; units are assumed to walk a straight line from their last known
+    destination (or the nearest own building, for a unit not seen before) to each new order target.
+    LOS per unit: exact type for starting units, else role (villager / monk) else specs.DEFAULT_UNIT_LOS.
+    Returned as base64 little-endian uint16, row-major (index = y*dim + x).
+    """
+    NEVER = 0xFFFF
+    disks = {}
+    def disk(r):
+        if r not in disks:
+            disks[r] = [(dx, dy) for dy in range(-r, r + 1) for dx in range(-r, r + 1) if dx * dx + dy * dy <= r * r]
+        return disks[r]
+    seen = {pl['n']: [NEVER] * (dim * dim) for pl in players}
+    def stamp(p, x, y, r, ts):
+        g, cx, cy = seen[p], int(x), int(y)
+        for dx, dy in disk(r):
+            xx, yy = cx + dx, cy + dy
+            if 0 <= xx < dim and 0 <= yy < dim and g[yy * dim + xx] == NEVER:
+                g[yy * dim + xx] = ts
+    def walk(p, x0, y0, x1, y1, r, ts):
+        dist = math.hypot(x1 - x0, y1 - y0); n = max(1, int(math.ceil(dist / max(1.0, r / 2))))
+        for i in range(n + 1):
+            stamp(p, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, r, ts)
+
+    pos, homes = {}, {pl['n']: [] for pl in players}
+    for iid, (p, name, x, y) in start_units.items():
+        if p not in seen: continue
+        r = specs.BUILDING_LOS.get(name) or specs.UNIT_LOS.get(name, specs.DEFAULT_UNIT_LOS)
+        stamp(p, x, y, r, 0); pos[iid] = (x, y)
+        if name == 'Town Center': homes[p].append((x, y, r))
+    for pl in players:
+        if not homes[pl['n']]: homes[pl['n']].append((pl['start'][0], pl['start'][1], 8))
+    def unit_los(i):
+        if i in start_units and start_units[i][1] in specs.UNIT_LOS: return specs.UNIT_LOS[start_units[i][1]]
+        if i in role['monk']: return specs.UNIT_LOS['Monk']
+        if i in role['vil']: return specs.UNIT_LOS['Villager']
+        return specs.DEFAULT_UNIT_LOS
+
+    timeline = [(e['t'], 0, e) for e in ev if e['p'] in seen and (
+        (e['k'] == 'BUILD' and 'x' in e) or (e['k'] == 'RESEARCH' and e.get('name') in ('Town Watch', 'Town Patrol')))]
+    timeline += [(m[0], 1, m) for m in moves if m[1] in seen]
+    timeline.sort(key=lambda r: (r[0], r[1]))
+    bonus = {p: 0 for p in seen}
+    for t, kind, e in timeline:
+        ts = min(NEVER - 1, t // 1000)
+        if kind == 0 and e['k'] == 'RESEARCH':
+            bonus[e['p']] += specs.TOWN_WATCH_BONUS
+            for (x, y, r) in homes[e['p']]: stamp(e['p'], x, y, r + bonus[e['p']], ts)
+        elif kind == 0:
+            r = specs.BUILDING_LOS.get(e['name'], specs.DEFAULT_BUILDING_LOS)
+            homes[e['p']].append((e['x'], e['y'], r)); stamp(e['p'], e['x'], e['y'], r + bonus[e['p']], ts)
+        else:
+            _, p, ids, x1, y1 = e
+            done = set()
+            for i in ids:
+                if i in pos: x0, y0 = pos[i]
+                else: x0, y0, _r = min(homes[p], key=lambda b: (b[0] - x1) ** 2 + (b[1] - y1) ** 2)
+                r = unit_los(i); key = (round(x0), round(y0), r)
+                if key not in done:
+                    done.add(key); walk(p, x0, y0, x1, y1, r, ts)
+                pos[i] = (x1, y1)
+    return {str(p): base64.b64encode(struct.pack('<%dH' % len(g), *g)).decode() for p, g in seen.items()}
+
+
 def dec(b):
     return b.decode('utf-8', 'replace') if isinstance(b, (bytes, bytearray)) else b
 
@@ -74,9 +146,28 @@ def extract(path):
         players.append(dict(
             n=p['number'], name=dec(p['name']), civ=name_of(CIV, d.get('civilization_id')),
             start=[p['position']['x'], p['position']['y']],
-            team=d.get('team_id'),                      # profile ids deliberately dropped (privacy; pages don't use them)
+            team=d.get('team_id'),
+            profile_id=d['profile_id'] if d.get('profile_id', 0) > 0 else None,   # None: AI or not recorded
             objects=[dict(name=name_of(OBJ, o['object_id']), x=o['position']['x'], y=o['position']['y'])
                      for o in p['objects']]))
+
+    # Unit-id roles, learned from the commands each id receives (used to classify DELETEs).
+    # vil: anything that ever builds/walls/repairs (only villagers can) + starting villagers.
+    # bld: anything that queues/researches/sets a gather point.  mil: army-only commands.
+    role = {'vil': set(), 'bld': set(), 'mil': set(), 'monk': set()}
+    start_units = {}                                     # instance id -> (player, name, x, y)
+    for p in h['players']:
+        for o in p['objects']:
+            if o['object_id'] in specs.VILLAGER_OBJECT_IDS:
+                role['vil'].add(o['instance_id'])
+            if p['number'] > 0:
+                start_units[o['instance_id']] = (p['number'], name_of(OBJ, o['object_id']), o['position']['x'], o['position']['y'])
+    deletes = []                                         # (row, object id), classified after the pass
+    # Relics: exact start positions from the header (gaia objects); orders that target them, from commands.
+    relics = {o['instance_id']: dict(x=o['position']['x'], y=o['position']['y'], orders=[])
+              for p in h['players'] for o in p['objects'] if o['object_id'] == 285}
+    moves = []                                           # (t, p, ids, x, y) unit movement, for the vision model
+    MOVE_KINDS = {'MOVE', 'ORDER', 'PATROL', 'DE_ATTACK_MOVE', 'ATTACK_GROUND', 'BUILD', 'WALL', 'REPAIR'}
 
     owner = h['metadata'].get('owner_id')
     fast.meta(f)
@@ -111,33 +202,55 @@ def extract(path):
             elif a.name == 'DE_QUEUE':
                 row['name'] = name_of(OBJ, d['unit_id']); row['c'] = ucat(row['name']); row['n'] = d.get('amount', 1)
             elif a.name == 'RESEARCH':
-                row['name'] = name_of(TECH, d['technology_id'])
+                row['name'] = name_of(TECH, d['technology_id']); row['c'] = specs.tech_cat(row['name'], UNIT_NAMES)
             elif a.name == 'TRIBUTE':
                 row['amount'] = d.get('amount')
+            ids = d.get('object_ids') or []
+            if a.name in ('BUILD', 'WALL', 'REPAIR'): role['vil'].update(ids)
+            elif a.name in ('DE_QUEUE', 'RESEARCH', 'GATHER_POINT'): role['bld'].update(ids)
+            elif a.name in ('PATROL', 'DE_ATTACK_MOVE', 'STANCE', 'FORMATION', 'ATTACK_GROUND'): role['mil'].update(ids)
+            elif a.name == 'DELETE' and ids: deletes.append((row, ids[0]))
+            tid = d.get('target_id')
+            if tid in relics:
+                relics[tid]['orders'].append(dict(t=t, p=p, k=a.name, n=len(ids)))
+                if a.name != 'GATHER_POINT': role['monk'].update(ids)
+            if a.name in MOVE_KINDS and ids and 'x' in row:
+                moves.append((t, p, ids, row['x'], row['y']))
             ev.append(row)
 
-    ages = []
+    # DELETE class: vil / bld / mil / unk. 'vil' is a lower bound (a villager that never built stays 'unk').
+    for row, oid in deletes:
+        row['c'] = next((k for k in ('vil', 'bld', 'mil') if oid in role[k]), 'unk')
+
+    # Age-ups come from system chat; keep only a strict Dark→Feudal→Castle→Imperial progression per player
+    # (stray lobby/pre-game lines otherwise show up as e.g. "Imperial at 0:00").
+    ORDER = ['Dark', 'Feudal', 'Castle', 'Imperial']
+    ages, cur = [], {}
     for c in chats:
         m = re.search(r'advanced to the (\w+) Age', c['msg'] or '')
-        if m:
+        if m and m.group(1) in ORDER and ORDER.index(m.group(1)) == cur.get(c['p'], 0) + 1:
+            cur[c['p']] = ORDER.index(m.group(1))
             ages.append(dict(t=c['t'], p=c['p'], age=m.group(1)))
     resign = [e for e in ev if e['k'] == 'RESIGN']
+    vision = vision_model(dim, players, start_units, ev, moves, role)
 
     return dict(
-        file=os.path.basename(path), save_version=h['save_version'], dim=dim,
+        file=os.path.basename(path), game_name=dec(de.get('lobby')) or '', save_version=h['save_version'], dim=dim,
         map=dict(id=de['rms_map_id'], name=name_of(MAPS, de['rms_map_id'])),
         speed=de['speed'], pop=de['population_limit'], recorder=owner,
         duration=t, players=players, ages=ages,
         resign=[dict(t=e['t'], p=e['p']) for e in resign],
-        terrain=tc, elev=elev, events=ev, view=view,
+        terrain=tc, elev=elev, events=ev, view=view, vision=vision,
+        relics=[dict(id=k, **v) for k, v in relics.items()],
         chat=[c for c in chats if not re.search(r'advanced to the', c['msg'] or '')],
     )
 
 
 if __name__ == '__main__':
     src = sys.argv[1]
-    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', 'data', 'match.js')
     m = extract(src)
+    import library
+    out = sys.argv[2] if len(sys.argv) > 2 else library.match_path('local', library.slugify(m, os.path.getmtime(src)))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as fh:
         fh.write('window.MATCH = ' + json.dumps(m, separators=(',', ':')) + ';\n')

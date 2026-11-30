@@ -4,10 +4,10 @@
   --panel: #080800;
   --card: #101008;
   --border: #1e1e00;
-  --orange: #ff6600;   /* player 1 (kaaro) + primary action */
+  --orange: #ff6600;   /* player 1 = the recorder (kaaro) + primary action */
   --amber: #ffaa00;    /* labels / current breadcrumb */
   --yellow: #e8e000;   /* key data values, time cursor */
-  --cyan: #00cccc;     /* player 2 (FrozenSoul) identity */
+  --cyan: #00cccc;     /* player 2 = the opponent */
   --green: #00ff88;    /* spatial / map data */
   --dim: #445544;
   --text: #ccccaa;
@@ -64,6 +64,7 @@ td.r, th.r { text-align: right; }
 @keyframes blink { 50% { opacity: 0; } }
 
 kbd { color: var(--amber); font: inherit; }
+.fail { color: var(--orange); padding: 24px; margin: 0; font: 12px/1.35 var(--font); white-space: pre-wrap; }
 
 /* narrow screens: stack the side panel under the main view and let the page scroll */
 @media (max-width: 820px) {

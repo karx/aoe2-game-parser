@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hawkeye — Time Flows</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/common.css">
 <style>
   #shell { grid-template-rows: 28px 1fr 18px; }
@@ -13,7 +14,15 @@
   .mom { display: grid; grid-template-columns: 64px 1fr auto; gap: 6px; white-space: nowrap; padding: 3px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
   .mom:hover { background: var(--card); }
   .mom .t { color: var(--yellow); }
+  .mom > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
   .link { font-size: 10px; }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary h2 { display: inline; }
+  summary h2::after { content: " ▸"; color: var(--dim); }
+  details[open] summary h2::after { content: " ▾"; }
+  details[open] summary { margin-bottom: 6px; }
+  tr.band td { color: var(--amber); font-size: 9px; letter-spacing: .1em; padding-top: 5px; }
 </style>
 </head>
 <body>
@@ -22,19 +31,20 @@
   <main id="main">
     <div id="chartwrap"><canvas id="cv"></canvas></div>
     <aside class="panel">
-      <section><h2>Totals</h2><div id="totals"></div></section>
       <section><h2>At <span class="val" id="rdT">—</span> <span class="dim" id="pin"></span></h2><div id="readout" class="dim">move over the charts</div></section>
-      <section><h2>Candidate moments</h2><div id="moments"></div></section>
-      <section><h2>Keys</h2><div class="dim" style="font-size:10px"><kbd>click</kbd> pin cursor · <kbd>m</kbd> open pinned time on map · <kbd>esc</kbd> unpin</div></section>
+      <section><h2>Moments</h2><div id="moments"></div></section>
+      <section><details><summary><h2>Totals · end of game</h2></summary><div id="totals"></div></details></section>
+      <section><details><summary><h2>Building spread</h2></summary><div id="spread"></div></details></section>
+      <section><details><summary><h2>Upgrades</h2></summary><div id="upg"></div></details></section>
+      <section><h2>Keys</h2><div class="dim" style="font-size:10px"><kbd>click</kbd> pin cursor · <kbd>m</kbd> open cursor on map · <kbd>esc</kbd> unpin · <kbd>map ▸</kbd> on a chart opens the pinned time with its layers · <kbd>ⓘ</kbd> hover for the caveat · <span class="val">≈</span> = estimate from commands</div></section>
     </aside>
   </main>
   <footer id="status"></footer>
 </div>
 
-<script src="data/match.js"></script>
-<script src="assets/common.js"></script>
+<script src="assets/load.js"></script>
 <script>
-(() => {
+HK.page(() => {
   const { M, COL, PCOL, PN, byP, fmt, upper, ageAt, OPP, ORDER_KINDS } = K;
   K.chrome('Time Flows');
   const D = M.duration, BIN = 60000, NB = Math.ceil(D / BIN), B30 = 30000, N30 = Math.ceil(D / B30);
@@ -71,40 +81,120 @@
     }
   });
 
+  // deletes / min (c: vil | bld | mil | unk; 'vil' is a lower bound — see extract.py)
+  const del = { 1: { vil: Z(), oth: Z() }, 2: { vil: Z(), oth: Z() } };
+  [1, 2].forEach(p => { tot[p].delVil = 0; tot[p].delOth = 0; tot[p].houses = 0;
+    byP[p].forEach(e => { if (e.k !== 'DELETE') return; const b = Math.min(NB - 1, Math.floor(e.t / BIN));
+      if (e.c === 'vil') { del[p].vil[b]++; tot[p].delVil++; } else { del[p].oth[b]++; tot[p].delOth++; } }); });
+
+  // housing placed (upper bound: every placement counted as standing; losses + unfinished ignored)
+  const HOUSING = n => n === 'House' ? 5 : n === 'Town Center' ? 5 : n === 'Castle' ? 20 : 0;
+  const cap = { 1: new Float32Array(NS), 2: new Float32Array(NS) };
+  [1, 2].forEach(p => { let c = 5, idx = 0; const e = byP[p];   // starting TC
+    for (let i = 0; i < NS; i++) { const hi = upper(e, i * STEP, 't');
+      for (; idx < hi; idx++) if (e[idx].k === 'BUILD') { c += HOUSING(e[idx].name); if (e[idx].name === 'House') tot[p].houses++; }
+      cap[p][i] = c; } });
+
+  // enemy attack orders on own housing buildings: opponent ORDER whose target point lands within 1.6 tiles
+  // of a House / TC / Castle this player placed earlier. Proxy for losses — the replay never says a building died.
+  const HOUSING_B = new Set(['House', 'Town Center', 'Castle']);
+  const hit = { 1: [], 2: [] };
+  [1, 2].forEach(v => { const own = byP[v].filter(e => e.k === 'BUILD' && HOUSING_B.has(e.name) && e.x !== undefined), seenB = new Set();
+    byP[OPP(v)].forEach(e => { if (e.k !== 'ORDER' || e.x === undefined) return;
+      let best = null, bd = 1.6; for (const b of own) { if (b.t > e.t) break; const d = Math.hypot(b.x - e.x, b.y - e.y); if (d < bd) { bd = d; best = b; } }
+      if (best) { const key = best.name + best.x + ',' + best.y; hit[v].push({ t: e.t, name: best.name, first: !seenB.has(key) }); seenB.add(key); } }); });
+
+  // vision explored % (LOS model from extract.py: per-tile first-seen second, 65535 = never)
+  const DIM = M.dim, VIS = K.vision();
+  const reach = { 1: new Float32Array(NS), 2: new Float32Array(NS) };
+  [1, 2].forEach(p => { if (!VIS[p]) return;
+    const byS = new Uint32Array(Math.ceil(D / 1000) + 2); VIS[p].forEach(s => { if (s < byS.length) byS[s]++; });
+    let acc = 0, s = 0;
+    for (let i = 0; i < NS; i++) { const lim = Math.floor(i * STEP / 1000); for (; s <= lim && s < byS.length; s++) acc += byS[s]; reach[p][i] = 100 * acc / (DIM * DIM); } });
+
+  // upgrades: first research click per tech (repeat clicks of the same tech dropped)
+  const CATS = ['age', 'eco', 'smith', 'mil', 'unit', 'univ', 'monk', 'unique'];
+  const CAT_NAME = { age: 'age', eco: 'economy', smith: 'blacksmith', mil: 'mil bldg', unit: 'unit line', univ: 'university', monk: 'monastery', unique: 'unique/civ' };
+  const techs = { 1: [], 2: [] };
+  [1, 2].forEach(p => { const got = new Set(); byP[p].forEach(e => { if (e.k === 'RESEARCH' && !got.has(e.name)) { got.add(e.name); techs[p].push(e); } }); });
+
+  // building distribution: distance from own start, forward = closer to the enemy start than to own
+  const blds = { 1: [], 2: [] }, SEP = Math.hypot(start(1)[0] - start(2)[0], start(1)[1] - start(2)[1]);
+  [1, 2].forEach(p => byP[p].forEach(e => { if (e.k !== 'BUILD' || e.x === undefined) return;
+    const o = start(p), q = start(OPP(p)), d = Math.hypot(e.x - o[0], e.y - o[1]);
+    blds[p].push({ ...e, d, fwd: Math.hypot(e.x - q[0], e.y - q[1]) < d }); }));
+
   // candidate moments: strongest 30s windows of army activity, separated by >= 150s
   function moments() {
     const sc = [];
     for (let i = 0; i < N30; i++) sc.push({ i, t: i * B30, s: ord[1][i] + ord[2][i] + 2 * (prs[1][i] + prs[2][i]) });
     const out = [];
     sc.sort((a, b) => b.s - a.s).forEach(c => { if (c.s > 0 && out.length < 8 && out.every(o => Math.abs(o.t - c.t) >= 150000)) out.push(c); });
-    return out.sort((a, b) => a.t - b.t).map(c => {
+    const army = out.sort((a, b) => a.t - b.t).map((c, n) => {
       const a = prs[1][c.i], b = prs[2][c.i];
       let label;
       if (a > 0 && b > 0) label = 'mutual pressure';
       else if (a > b) label = `${PN[1].name} pushes in`;
       else if (b > a) label = `${PN[2].name} pushes in`;
       else label = ord[1][c.i] >= ord[2][c.i] ? `${PN[1].name} army activity` : `${PN[2].name} army activity`;
-      return { ...c, label, who: a > b ? 1 : b > a ? 2 : (ord[1][c.i] >= ord[2][c.i] ? 1 : 2) };
+      return { t: c.t, i: c.i, kind: 'army', mark: String.fromCharCode(65 + n), label, layers: LAYERS_FOR.army,
+        who: a > b ? 1 : b > a ? 2 : (ord[1][c.i] >= ord[2][c.i] ? 1 : 2) };
     });
+    // housing hits: the first enemy order onto each House/TC/Castle, merged when within 90s (strongest building named)
+    const hits = [];
+    [1, 2].forEach(v => hit[v].filter(e => e.first).forEach(e => {
+      const last = hits.filter(h => h.v === v).at(-1), rank = n => (n === 'Castle' ? 3 : n === 'Town Center' ? 2 : 1);
+      if (last && e.t - last.t1 < 90000) { last.n++; last.t1 = e.t; if (rank(e.name) > rank(last.name)) last.name = e.name; }
+      else hits.push({ v, t: e.t, t1: e.t, n: 1, name: e.name });
+    }));
+    const hitM = hits.filter(h => h.name !== 'House' || h.n >= 3).map(h => ({ t: h.t, kind: 'hit', mark: '▾', who: OPP(h.v), layers: LAYERS_FOR.pop,
+      label: `${PN[OPP(h.v)].name} hits ${PN[h.v].name} ${h.name.toLowerCase()}${h.n > 1 ? ` +${h.n - 1}` : ''}` }));
+    // villager-delete bursts: minutes with >= 3 villager deletes (lower bound)
+    const delM = [];
+    [1, 2].forEach(p => del[p].vil.forEach((v, b) => { if (v >= 3) delM.push({ t: b * BIN, kind: 'del', mark: '✕', who: p, layers: LAYERS_FOR.del,
+      label: `${PN[p].name} deletes ${v}+ villagers` }); }));
+    // housing gaps: >= 8 min without placing a house, after the first 10 min, while below the pop limit by placements
+    const gapM = [];
+    [1, 2].forEach(p => { const hs = byP[p].filter(e => e.k === 'BUILD' && e.name === 'House' && e.t > 600000).map(e => e.t).concat([D]);
+      hs.reduce((prev, t) => { if (prev !== null && t - prev >= 480000) gapM.push({ t: prev, kind: 'gap', mark: '⌂', who: p, layers: LAYERS_FOR.pop,
+        label: `${PN[p].name} no houses ${fmt(prev)}–${t >= D ? 'end' : fmt(t)}` }); return t; }, null); });
+    delM.sort((a, b) => parseInt(b.label.split('deletes ')[1]) - parseInt(a.label.split('deletes ')[1])).splice(4);
+    return army.concat(hitM, delM, gapM).sort((a, b) => a.t - b.t);
   }
-  const MOM = moments();
 
   /* ---------- canvas layout ---------- */
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  const PADL = 84, PADR = 14, GAP = 24;
+  const PADL = 84, PADR = 14, GAP = 24, BANDH = 26;
+  const UD = `▲ ${PN[1].name} ▼ ${PN[2].name}`;
+  // band = reading group; key = how to read the marks; note = the caveat (hover ⓘ); est = an estimate (≈); layers = map deep link
   const SECS = [
-    { id: 'age', title: 'Age lanes', h: 78 },
-    { id: 'prod', title: 'Production / min   ▲ ' + PN[1].name + '   ▼ ' + PN[2].name + '   solid=army  dim=villagers', h: 170 },
-    { id: 'cum', title: 'Cumulative queued   solid=villagers  dashed=army', h: 130 },
-    { id: 'bld', title: 'Buildings placed / min   ▲ ' + PN[1].name + '   ▼ ' + PN[2].name + '   solid=military  dim=eco  line=tech', h: 130 },
-    { id: 'apm', title: 'Actions / min (rolling 60s)', h: 110 },
-    { id: 'army', title: 'Army orders / 30s   ▲ ' + PN[1].name + '   ▼ ' + PN[2].name + '   solid=toward enemy base  dim=all', h: 170 },
+    { id: 'age', title: 'Age lanes', h: 78, layers: 'start,build' },
+    { band: 'Economy', id: 'prod', title: 'Production / min', key: `${UD} · solid army · dim villagers`, h: 150, layers: 'build,dots',
+      note: 'Production orders queued, not units that finished: cancelled and dequeued units still count.' },
+    { id: 'cum', title: 'Cumulative queued', key: 'solid villagers · dashed army', h: 110, layers: 'build,dots' },
+    { id: 'del', title: 'Units deleted / min', key: `${UD} · solid villagers (at least) · dim other`, h: 100, layers: 'build,dots',
+      note: 'A deleted id counts as a villager only if it ever built or repaired, so villagers are a lower bound.' },
+    { id: 'pop', title: 'Housing placed', est: true, key: `line capacity · ticks houses · ▾ enemy hits (attacker colour) · dotted limit ${M.pop}`, h: 120, layers: 'start,build',
+      note: 'Counts every House, TC and Castle placed as if it still stood. Destroyed, deleted and unfinished buildings are not subtracted; ▾ are enemy orders onto them, not confirmed kills.' },
+    { band: 'Tech', id: 'tech', title: 'Upgrades researched', key: `${UD.replace(' ▼', ' upper · ▼')} lower`, h: CATS.length * 16 + 4, layers: 'build',
+      note: 'First research click per tech. A research that was later cancelled still shows.' },
+    { band: 'Map', id: 'bld', title: 'Buildings placed / min', key: `${UD} · solid military · dim eco · yellow tech/TC`, h: 120, layers: 'build', mode: 'cum' },
+    { id: 'dist', title: 'Distance from own start (tiles)', key: '█ military · ▪ eco/tech · dotted enemy start', h: 140, layers: 'start,build', mode: 'cum' },
+    { id: 'scout', title: 'Vision explored %', est: true, key: 'share of map tiles seen at least once', h: 100, layers: 'fog,build,start',
+      note: 'Sight-range model: units walk straight between ordered points, base line of sight from tools/specs.py, units made mid-game count as 4 tiles.' },
+    { band: 'Army', id: 'army', title: 'Army orders / 30s', est: true, key: `${UD} · solid toward enemy base · dim all · A-H moments`, h: 150, layers: 'oheat,dots,build',
+      note: `Units ordered per 30s. "Toward enemy" = orders landing within ${ZONE} tiles of the enemy start: a proxy for fights, not proof of one.` },
+    { id: 'apm', title: 'Actions / min', key: 'rolling 60s', h: 100, layers: 'cheat,ctrail' },
   ];
+  const LAYERS_FOR = { army: 'oheat,dots,build', pop: 'start,build', del: 'build,dots' };
+  const MOM = moments();
+  const hot = [];   // canvas hit boxes rebuilt each draw: { x0, x1, y0, y1, s, what: 'map' | 'note' }
+  const mapUrl = (t, s) => K.url('map.html', `t=${Math.floor(t / 1000)}&l=${s.layers || 'start,build,dots'}${s.mode ? '&m=' + s.mode : ''}`);
   let W = 0, H = 0, dpr = 1;
   const S = { cur: null, pin: null };
   const X = t => PADL + (t / D) * (W - PADL - PADR);
   const T = x => Math.max(0, Math.min(D, ((x - PADL) / (W - PADL - PADR)) * D));
-  function tops() { let y = 22; return SECS.map(s => { const o = y; y += s.h + GAP; return o; }); }
+  function tops() { let y = 22; return SECS.map(s => { if (s.band) y += BANDH; const o = y; y += s.h + GAP; return o; }); }
   function layout() {
     dpr = window.devicePixelRatio || 1; W = document.getElementById('chartwrap').clientWidth;
     H = tops()[SECS.length - 1] + SECS[SECS.length - 1].h + 34;
@@ -115,7 +205,22 @@
 
   function frameSec(s, top) {
     ctx.strokeStyle = COL.border; ctx.lineWidth = 1; ctx.strokeRect(PADL + 0.5, top + 0.5, W - PADL - PADR, s.h);
-    ctx.fillStyle = COL.amber; ctx.font = font(10); ctx.textAlign = 'left'; ctx.fillText(s.title.toUpperCase(), PADL + 4, top - 6);
+    if (s.band) {   // band header: ━━ ECONOMY ━━━━━━
+      const yb = top - BANDH + 2; ctx.font = font(11, 700); ctx.textAlign = 'left'; ctx.fillStyle = COL.text;
+      const lbl = s.band.toUpperCase().split('').join(' '), lw = ctx.measureText(lbl).width;
+      ctx.fillText(lbl, 8, yb + 4);
+      ctx.strokeStyle = COL.dim; ctx.beginPath(); ctx.moveTo(14 + lw, yb + 0.5); ctx.lineTo(W - PADR, yb + 0.5); ctx.stroke();
+    }
+    const ty = top - 6; let x = PADL + 4;
+    ctx.textAlign = 'left'; ctx.font = font(10); ctx.fillStyle = COL.amber;
+    const ttl = (s.est ? '≈ ' : '') + s.title.toUpperCase(); ctx.fillText(ttl, x, ty); x += ctx.measureText(ttl).width + 12;
+    if (s.key) { ctx.font = font(9); ctx.fillStyle = COL.dim; ctx.fillText(s.key, x, ty); x += ctx.measureText(s.key).width + 10; }
+    // right side: [ⓘ] note and map ▸ link
+    ctx.textAlign = 'right'; ctx.font = font(10); let xr = W - PADR - 2;
+    ctx.fillStyle = COL.orange; const ml = 'map ▸', mw = ctx.measureText(ml).width; ctx.fillText(ml, xr, ty);
+    hot.push({ x0: xr - mw - 2, x1: xr + 2, y0: ty - 11, y1: ty + 3, s, what: 'map' }); xr -= mw + 12;
+    if (s.note) { ctx.fillStyle = COL.dim; const nw = ctx.measureText('ⓘ').width; ctx.fillText('ⓘ', xr, ty);
+      hot.push({ x0: xr - nw - 3, x1: xr + 3, y0: ty - 11, y1: ty + 3, s, what: 'note' }); }
     // vertical gridlines every 10 minutes
     ctx.strokeStyle = COL.border;
     for (let m = 10; m * 60000 < D; m += 10) { const x = Math.round(X(m * 60000)) + 0.5; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + s.h); ctx.stroke(); }
@@ -183,6 +288,48 @@
     // tech/TC placements as small ticks on the baseline
     [1, 2].forEach(p => { ctx.fillStyle = COL.yellow; byP[p].forEach(e => { if (e.k === 'BUILD' && e.c === 'tech') { const x = X(e.t), mid = top + h / 2, d = p === 1 ? -1 : 1; ctx.fillRect(x - 1, mid + d * (h / 2 - 7) - 2, 2, 4); } }); });
   }
+  function drawDel(top, h) {
+    const max = niceMax(Math.max(...del[1].vil.map((v, i) => v + del[1].oth[i]), ...del[2].vil.map((v, i) => v + del[2].oth[i]), 1));
+    yAxis(top, h, max, true);
+    barsMirror(top, h, [
+      { p: 1, arr: del[1].vil, alpha: 1 }, { p: 1, arr: del[1].oth, alpha: 0.35, base: del[1].vil },
+      { p: 2, arr: del[2].vil, alpha: 1 }, { p: 2, arr: del[2].oth, alpha: 0.35, base: del[2].vil },
+    ], max, BIN);
+  }
+  function drawPop(top, h) {
+    const max = niceMax(Math.max(...cap[1], ...cap[2], M.pop)); yAxis(top, h, max, false);
+    const yl = Math.round(top + h - 2 - (M.pop / max) * (h - 6)) + 0.5;
+    ctx.strokeStyle = COL.dim; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(PADL, yl); ctx.lineTo(W - PADR, yl); ctx.stroke(); ctx.setLineDash([]);
+    [1, 2].forEach(p => line(top, h, cap[p], PCOL[p], max));
+    [1, 2].forEach((p, li) => { ctx.fillStyle = PCOL[p];
+      byP[p].forEach(e => { if (e.k === 'BUILD' && e.name === 'House') ctx.fillRect(Math.round(X(e.t)), top + 4 + li * 8, 1, 6); }); });
+    // ▾ enemy attack orders on this player's housing, in the attacker's colour; taller mark = first hit on that building
+    [1, 2].forEach((v, li) => { ctx.fillStyle = PCOL[OPP(v)];
+      hit[v].forEach(e => { const x = Math.round(X(e.t)), y = top + h - 6 - li * 9, s = e.first ? 4 : 2;
+        ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y - s); ctx.lineTo(x, y + 1); ctx.closePath(); ctx.fill(); }); });
+  }
+  function drawScout(top, h) {
+    yAxis(top, h, 100, false);
+    [1, 2].forEach(p => line(top, h, reach[p], PCOL[p], 100));
+  }
+  function drawTech(top, h) {
+    const rh = 16;
+    CATS.forEach((c, ri) => {
+      const y = top + 2 + ri * rh;
+      ctx.fillStyle = COL.dim; ctx.font = font(9); ctx.textAlign = 'right'; ctx.fillText(CAT_NAME[c], PADL - 5, y + 11);
+      if (ri) { ctx.strokeStyle = COL.border; ctx.beginPath(); ctx.moveTo(PADL, y + 0.5); ctx.lineTo(W - PADR, y + 0.5); ctx.stroke(); }
+      [1, 2].forEach(p => { ctx.fillStyle = PCOL[p];
+        techs[p].forEach(e => { if (e.c === c) ctx.fillRect(Math.round(X(e.t)) - 1, p === 1 ? y + 2 : y + 8, 3, 6); }); });
+    });
+  }
+  function drawDist(top, h) {
+    const max = niceMax(Math.max(SEP * 1.1, ...blds[1].map(b => b.d), ...blds[2].map(b => b.d))); yAxis(top, h, Math.round(max), false);
+    const Y = d => top + h - 3 - (d / max) * (h - 8);
+    ctx.strokeStyle = COL.dim; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(PADL, Math.round(Y(SEP)) + 0.5); ctx.lineTo(W - PADR, Math.round(Y(SEP)) + 0.5); ctx.stroke(); ctx.setLineDash([]);
+    [1, 2].forEach(p => { ctx.fillStyle = PCOL[p];
+      blds[p].forEach(b => { const m = b.c === 'mil', s = m ? 4 : 2; ctx.globalAlpha = m ? 1 : 0.45; ctx.fillRect(Math.round(X(b.t)) - s / 2, Math.round(Y(b.d)) - s / 2, s, s); }); });
+    ctx.globalAlpha = 1;
+  }
   function drawApm(top, h) {
     const max = niceMax(Math.max(...apm[1], ...apm[2])); yAxis(top, h, max, false);
     [1, 2].forEach(p => line(top, h, apm[p], PCOL[p], max));
@@ -190,12 +337,14 @@
   function drawArmy(top, h) {
     const max = niceMax(Math.max(...ord[1], ...ord[2])); yAxis(top, h, max, true);
     barsMirror(top, h, [{ p: 1, arr: ord[1], alpha: 0.35 }, { p: 1, arr: prs[1], alpha: 1 }, { p: 2, arr: ord[2], alpha: 0.35 }, { p: 2, arr: prs[2], alpha: 1 }], max, B30);
-    MOM.forEach((m, i) => { ctx.fillStyle = COL.yellow; ctx.font = font(9, 700); ctx.textAlign = 'center'; ctx.fillText(String.fromCharCode(65 + i), X(m.t + B30 / 2), top + h + 11); });
+    MOM.forEach(m => { if (m.kind !== 'army') return; ctx.fillStyle = COL.yellow; ctx.font = font(9, 700); ctx.textAlign = 'center'; ctx.fillText(m.mark, X(m.t + B30 / 2), top + h + 11); });
   }
 
   function draw() {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const tp = tops(), fns = [drawAge, drawProd, drawCum, drawBld, drawApm, drawArmy];
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); hot.length = 0;
+    const FN = { age: drawAge, prod: drawProd, cum: drawCum, del: drawDel, pop: drawPop, bld: drawBld, apm: drawApm, scout: drawScout,
+      tech: drawTech, dist: drawDist, army: drawArmy };
+    const tp = tops(), fns = SECS.map(s => FN[s.id]);
     SECS.forEach((s, i) => { frameSec(s, tp[i]); fns[i](tp[i], s.h); });
     // time axis
     const ya = tp[SECS.length - 1] + SECS[SECS.length - 1].h + 24;
@@ -210,49 +359,105 @@
   }
 
   /* ---------- panel ---------- */
-  function totals() {
-    const r = p => `<td class="r ${K.PCLS[p]}">`;
-    const rows = [['villagers queued', 'vil'], ['army queued', 'army'], ['eco bldgs', 'eco'], ['mil bldgs', 'mil'], ['tech bldgs', 'tech'], ['actions', 'acts'], ['units ordered', 'orders']];
-    document.getElementById('totals').innerHTML = `<table><tr><th></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
-      rows.map(([l, k]) => `<tr><td class="dim">${l}</td>${r(1)}${tot[1][k]}</td>${r(2)}${tot[2][k]}</td></tr>`).join('') +
-      `<tr><td class="dim">avg actions/min</td>${r(1)}${(tot[1].acts / (D / 60000)).toFixed(1)}</td>${r(2)}${(tot[2].acts / (D / 60000)).toFixed(1)}</td></tr></table>`;
+  /* One row list for both "At <cursor>" and "Totals", grouped like the chart bands.
+     Counts are running totals up to t (Totals = t at game end); "/min" rows are the rate at t (Totals = game average). */
+  const upto = (arr, t, f) => arr.reduce((n, e) => n + (e.t <= t && (!f || f(e)) ? 1 : 0), 0);
+  const perMin = v => (v / (D / 60000)).toFixed(1), sum = a => a.reduce((x, y) => x + y, 0);
+  const DELS = { 1: byP[1].filter(e => e.k === 'DELETE'), 2: byP[2].filter(e => e.k === 'DELETE') };
+  const HOUSES = { 1: byP[1].filter(e => e.k === 'BUILD' && e.name === 'House'), 2: byP[2].filter(e => e.k === 'BUILD' && e.name === 'House') };
+  const ROWS = [
+    ['Economy'],
+    ['age', (p, t) => ageAt(p, t)],
+    ['villagers queued', (p, t, i) => cum[p].vil[i.si]],
+    ['villagers deleted ≥', (p, t) => upto(DELS[p], t, e => e.c === 'vil')],
+    ['other deletes', (p, t) => upto(DELS[p], t, e => e.c !== 'vil')],
+    ['houses placed', (p, t) => upto(HOUSES[p], t)],
+    ['≈ housing placed', (p, t, i) => cap[p][i.si]],
+    ['Tech'],
+    ['upgrades', (p, t) => upto(techs[p], t, e => e.c !== 'age')],
+    ['blacksmith', (p, t) => upto(techs[p], t, e => e.c === 'smith')],
+    ['university', (p, t) => upto(techs[p], t, e => e.c === 'univ')],
+    ['Map'],
+    ['buildings placed', (p, t) => upto(blds[p], t)],
+    ['forward', (p, t) => upto(blds[p], t, b => b.fwd)],
+    ['forward military', (p, t) => upto(blds[p], t, b => b.fwd && b.c === 'mil')],
+    ['≈ explored %', (p, t, i) => reach[p][i.si].toFixed(0)],
+    ['Army'],
+    ['army queued', (p, t, i) => cum[p].army[i.si]],
+    ['units ordered /min', (p, t, i) => i.end ? perMin(sum(ord[p])) : ord[p][i.b3] * 2],
+    ['≈ toward enemy /min', (p, t, i) => i.end ? perMin(sum(prs[p])) : prs[p][i.b3] * 2],
+    ['≈ own housing hit', (p, t) => upto(hit[p], t, e => e.first)],
+    ['actions /min', (p, t, i) => i.end ? perMin(tot[p].acts) : apm[p][i.si]],
+  ];
+  function rowsTable(t, end) {
+    const i = { si: Math.min(NS - 1, Math.floor(t / STEP)), b3: Math.min(N30 - 1, Math.floor(t / B30)), end };
+    const cell = (p, v) => `<td class="r ${K.PCLS[p]}">${v}</td>`;
+    return `<table><tr><th></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
+      ROWS.map(([l, f]) => f ? `<tr><td class="dim">${l}</td>${cell(1, f(1, t, i))}${cell(2, f(2, t, i))}</tr>`
+        : `<tr class="band"><td colspan="3">${l.toUpperCase()}</td></tr>`).join('') + '</table>';
   }
+  function totals() { document.getElementById('totals').innerHTML = rowsTable(D, true); }
   function readout() {
     const t = S.pin !== null ? S.pin : S.cur;
     document.getElementById('rdT').textContent = t === null ? '—' : fmt(t);
     document.getElementById('pin').textContent = S.pin !== null ? '[pinned]' : '';
     if (t === null) return;
-    const b = Math.min(NB - 1, Math.floor(t / BIN)), b3 = Math.min(N30 - 1, Math.floor(t / B30)), si = Math.min(NS - 1, Math.floor(t / STEP));
-    const cell = (p, v) => `<td class="r ${K.PCLS[p]}">${v}</td>`;
-    const rows = [
-      ['age', p => ageAt(p, t)], ['vill queued (min)', p => prod[p].vil[b]], ['army queued (min)', p => prod[p].mil[b]],
-      ['bldgs placed (min)', p => bld[p].eco[b] + bld[p].mil[b] + bld[p].tech[b]], ['cum villagers', p => cum[p].vil[si]],
-      ['cum army', p => cum[p].army[si]], ['actions/min', p => apm[p][si]], ['units ordered (30s)', p => ord[p][b3]], ['toward enemy (30s)', p => prs[p][b3]],
-    ];
-    document.getElementById('readout').innerHTML = `<table>${rows.map(([l, f]) => `<tr><td class="dim">${l}</td>${cell(1, f(1))}${cell(2, f(2))}</tr>`).join('')}</table>` +
-      `<div style="margin-top:6px"><a class="link" href="map.html#t=${Math.floor(t / 1000)}">[ open ${fmt(t)} on map ▸ ]</a></div>`;
+    document.getElementById('readout').innerHTML = rowsTable(t, false) +
+      `<div style="margin-top:6px"><a class="link" href="${K.url('map.html', 't=' + Math.floor(t / 1000))}">[ open ${fmt(t)} on map ▸ ]</a></div>`;
+  }
+  function spreadUI() {
+    const r = p => `<td class="r ${K.PCLS[p]}">`, med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+    const far = p => blds[p].reduce((m, b) => (b.d > (m ? m.d : -1) ? b : m), null);
+    const rows = [['placed', p => blds[p].length], ['median dist', p => med(blds[p].map(b => b.d)).toFixed(0)],
+      ['forward (closer to enemy)', p => blds[p].filter(b => b.fwd).length], ['forward military', p => blds[p].filter(b => b.fwd && b.c === 'mil').length],
+      ['farthest', p => { const f = far(p); return f ? `${f.name} ${f.d.toFixed(0)}` : '—'; }]];
+    const types = {}; [1, 2].forEach(p => blds[p].forEach(b => { (types[b.name] = types[b.name] || { 1: 0, 2: 0 })[p]++; }));
+    document.getElementById('spread').innerHTML = `<table><tr><th></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
+      rows.map(([l, f]) => `<tr><td class="dim">${l}</td>${r(1)}${f(1)}</td>${r(2)}${f(2)}</td></tr>`).join('') +
+      `<tr><td colspan="3" class="dim" style="padding-top:4px">by type</td></tr>` +
+      Object.entries(types).sort((a, b) => (b[1][1] + b[1][2]) - (a[1][1] + a[1][2])).map(([n, c]) => `<tr><td class="dim">${n}</td>${r(1)}${c[1]}</td>${r(2)}${c[2]}</td></tr>`).join('') +
+      `</table><div class="dim" style="font-size:10px;margin-top:4px">enemy starts ${SEP.toFixed(0)} tiles apart</div>`;
+  }
+  function upgUI() {
+    const r = p => `<td class="r ${K.PCLS[p]}">`;
+    document.getElementById('upg').innerHTML = `<table><tr><th></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
+      CATS.map(c => `<tr><td class="dim">${CAT_NAME[c]}</td>${r(1)}${techs[1].filter(e => e.c === c).length}</td>${r(2)}${techs[2].filter(e => e.c === c).length}</td></tr>`).join('') + '</table>' +
+      [1, 2].map(p => `<div style="margin-top:6px" class="${K.PCLS[p]}">${PN[p].name}</div>` +
+        techs[p].filter(e => e.c !== 'age').map(e => `<div class="dim" style="font-size:10px"><span class="val">${fmt(e.t)}</span> ${e.name} <span>· ${CAT_NAME[e.c]}</span></div>`).join('')).join('') +
+      '<div class="dim" style="font-size:10px;margin-top:4px">first research click per tech; a cancelled research still shows</div>';
   }
   function momentsUI() {
     const el = document.getElementById('moments');
-    el.innerHTML = MOM.map((m, i) => `<div class="mom" data-t="${m.t}"><span class="t">${String.fromCharCode(65 + i)} ${fmt(m.t)}</span><span class="${K.PCLS[m.who]}">${m.label}</span><a class="link" href="map.html#t=${Math.floor(m.t / 1000)}">map ▸</a></div>`).join('') ||
-      '<div class="dim">no army activity found</div>';
+    el.innerHTML = MOM.map(m => `<div class="mom" data-t="${m.t}"><span class="t">${m.mark} ${fmt(m.t)}</span><span class="${K.PCLS[m.who]}">${m.label}</span>` +
+      `<a class="link" href="${mapUrl(m.t, { layers: m.layers })}">map ▸</a></div>`).join('') ||
+      '<div class="dim">nothing stood out</div>';
+    el.insertAdjacentHTML('beforeend', `<div class="dim" style="font-size:10px;margin-top:4px">A-H army windows · ▾ first enemy orders onto castles/TCs (houses if 3+) ≈ · ✕ top minutes of villager deletes · ⌂ 8+ min without a house</div>`);
     el.querySelectorAll('.mom').forEach(d => d.addEventListener('click', ev => { if (ev.target.tagName === 'A') return; S.pin = +d.dataset.t + B30 / 2; draw(); readout(); }));
   }
+  const hotAt = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    return hot.find(h => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) || null; };
+  const STATUS = ['hover to read values · click to pin', `${NB} min bins · ${N30} × 30s order windows · enemy zone r=${ZONE} tiles`];
 
-  cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.cur = T(e.clientX - r.left); if (S.pin === null) { draw(); readout(); } });
+  cv.addEventListener('mousemove', e => {
+    const h = hotAt(e); cv.style.cursor = h ? 'pointer' : 'crosshair';
+    if (h && h.what === 'note') K.status('ⓘ ' + h.s.title + ': ' + h.s.note, ''); else K.status(...STATUS);
+    const r = cv.getBoundingClientRect(); S.cur = T(e.clientX - r.left); if (S.pin === null) { draw(); readout(); } });
   cv.addEventListener('mouseleave', () => { S.cur = null; if (S.pin === null) { draw(); readout(); } });
-  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); S.pin = S.pin === null ? T(e.clientX - r.left) : null; draw(); readout(); });
+  cv.addEventListener('click', e => {
+    const h = hotAt(e);
+    if (h) { if (h.what === 'map') { const t = S.pin !== null ? S.pin : D / 2; /* pinned time, else mid-game */ location.href = mapUrl(t, h.s); } return; }
+    const r = cv.getBoundingClientRect(); S.pin = S.pin === null ? T(e.clientX - r.left) : null; draw(); readout(); });
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') { S.pin = null; draw(); readout(); }
-    else if (e.key === 'm') { const t = S.pin !== null ? S.pin : S.cur; if (t !== null) location.href = `map.html#t=${Math.floor(t / 1000)}`; }
+    else if (e.key === 'm') { const t = S.pin !== null ? S.pin : S.cur; if (t !== null) location.href = K.url('map.html', 't=' + Math.floor(t / 1000)); }
   });
   window.addEventListener('resize', layout);
 
   K.boot(K.bootLines('time flows'), () => {
-    layout(); totals(); momentsUI(); readout();
-    K.status('hover to read values · click to pin', `${NB} min bins · ${N30} × 30s order windows · enemy zone r=${ZONE} tiles`);
+    layout(); totals(); momentsUI(); spreadUI(); upgUI(); readout();
+    K.status(...STATUS);
   });
-})();
+});
 </script>
 </body>
 </html>

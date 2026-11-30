@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hawkeye — Map Layers</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/common.css">
 <style>
   #main { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
@@ -18,6 +19,8 @@
   #track input { position: absolute; left: 0; right: 0; top: 0; width: 100%; margin: 0; height: 14px; }
   #track .tick { position: absolute; top: 14px; width: 1px; height: 6px; }
   #track .tick span { position: absolute; top: 5px; left: -4px; font-size: 8px; }
+  .lgrp { color: var(--amber); font-size: 9px; letter-spacing: .1em; padding-top: 4px; cursor: pointer; }
+  .lgrp:hover { color: var(--yellow); }
   .layer { display: flex; justify-content: space-between; cursor: pointer; padding: 1px 0; }
   .layer .k { color: var(--amber); }
   .layer.off { color: var(--dim); }
@@ -53,8 +56,12 @@
         <div id="hover" class="dim">hover the map</div>
       </section>
       <section>
+        <h2>Relics</h2>
+        <div id="relicList"></div>
+      </section>
+      <section>
         <h2>Keys</h2>
-        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-7</kbd> layers · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>k</kbd><kbd>f</kbd> players</div>
+        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>k</kbd><kbd>f</kbd> players</div>
       </section>
     </aside>
   </main>
@@ -69,22 +76,24 @@
   <footer id="status"></footer>
 </div>
 
-<script src="data/match.js"></script>
-<script src="assets/common.js"></script>
+<script src="assets/load.js"></script>
 <script>
-(() => {
+HK.page(() => {
   const { M, COL, PCOL, PN, ME, byP, fmt, upper, ageAt, nextAge, resignOf, winner, tag, ORDER_KINDS, bsize } = K;
   const DIM = M.dim;
+  const CAM = M.spectated ? 'recorder' : PN[ME].name;
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const SPEEDS = [1, 8, 30, 60, 120, 300];
   const LAYERS = [
-    { id: 'start', name: 'Start objects', on: true },
-    { id: 'build', name: 'Buildings placed', on: true },
-    { id: 'dots', name: 'Order dots (recent)', on: true },
-    { id: 'oheat', name: 'Order heat', on: false },
-    { id: 'cheat', name: 'Camera heat (kaaro)', on: false },
-    { id: 'ctrail', name: 'Camera trail (kaaro)', on: true },
-    { id: 'gather', name: 'Gather points', on: false },
+    { g: 'Static', id: 'start', name: 'Start objects', on: true },
+    { g: 'Static', id: 'relics', name: 'Relics', on: true },
+    { g: 'Build', id: 'build', name: 'Buildings placed', on: true },
+    { g: 'Build', id: 'gather', name: 'Gather points', on: false },
+    { g: 'Orders', id: 'dots', name: 'Order dots (recent)', on: true },
+    { g: 'Orders', id: 'oheat', name: 'Order heat', on: false },
+    { g: 'Camera', id: 'ctrail', name: `Camera trail (${CAM})`, on: true },
+    { g: 'Camera', id: 'cheat', name: `Camera heat (${CAM})`, on: false },
+    { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
   ];
   const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, show: { 1: true, 2: true }, hover: null };
   const L = {}; LAYERS.forEach(l => { L[l.id] = l.on; });
@@ -248,6 +257,31 @@
     });
     ctx.globalAlpha = 1;
   }
+  // fog: tiles NOT yet seen by any shown player are darkened. One pixel per tile, drawn through the tile transform.
+  const VIS = K.vision(), fogC = document.createElement('canvas'); fogC.width = DIM; fogC.height = DIM;
+  let fogKey = '';
+  function fog() {
+    const sec = Math.floor(S.t / 1000), key = sec + '|' + S.show[1] + S.show[2];
+    if (key !== fogKey) {
+      fogKey = key; const fc = fogC.getContext('2d'), img = fc.createImageData(DIM, DIM);
+      for (let i = 0; i < DIM * DIM; i++) {
+        const seen = [1, 2].some(p => S.show[p] && VIS[p] && VIS[p][i] <= sec);
+        if (!seen) img.data[i * 4 + 3] = 170;                       // black, ~67% opaque
+      }
+      fc.putImageData(img, 0, 0);
+    }
+    ctx.save(); ctx.setTransform(dpr * A.a, dpr * A.b, dpr * A.c, dpr * A.d, dpr * A.e, dpr * A.f);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(fogC, 0, 0); ctx.restore();
+  }
+  function relicOwner(r, t) { const o = r.orders.find(o => o.t <= t); return o ? o.p : 0; }
+  function relics() {
+    (M.relics || []).forEach(r => {
+      const [x, y] = P(r.x, r.y), p = relicOwner(r, S.t), s = 5;
+      ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = p ? PCOL[p] : COL.text; ctx.stroke();
+      if (p) { ctx.fillStyle = PCOL[p]; ctx.fill(); }
+    });
+  }
   function starts() {
     M.players.forEach(pl => {
       if (!S.show[pl.n]) return;
@@ -268,11 +302,13 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(terrainLayer(), 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (L.fog) fog();
     if (L.cheat) cameraHeat();
     if (L.oheat) orderHeat();
     if (L.gather) gatherPts();
     if (L.build) buildings();
     if (L.start) starts();
+    if (L.relics) relics();
     if (L.dots) orderDots();
     if (L.ctrail) cameraTrail();
     const r = resignOf(2) || M.resign[0];
@@ -313,17 +349,35 @@
     const i = Math.floor(y) * DIM + Math.floor(x), cls = ['grass', 'forest', 'water', 'beach', 'other'][M.terrain[i]];
     let best = null, bd = 3.2;
     [1, 2].forEach(p => buildsP[p].forEach(e => { if (e.t > S.t) return; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }));
+    const sv = [1, 2].map(p => { const v = VIS[p] ? VIS[p][i] : 65535; return `${tag(p)} <span class="${v <= S.t / 1000 ? 'val' : 'dim'}">${v === 65535 ? 'never' : fmt(v * 1000)}</span>`; }).join(' · ');
+    const rl = (M.relics || []).find(r => Math.hypot(r.x - x, r.y - y) < 2);
     el.innerHTML = `<div><span class="lbl">tile</span> <span class="val">${Math.floor(x)},${Math.floor(y)}</span> <span class="dim">· ${cls} · elev ${M.elev[i]}</span></div>` +
+      `<div><span class="lbl">first seen</span> ${sv}</div>` +
+      (rl ? `<div><span class="lbl">relic</span> ${rl.orders.length ? rl.orders.map(o => `${tag(o.p)} ${o.k === 'GATHER_POINT' ? 'rally' : 'order'} <span class="val">${fmt(o.t)}</span>`).join(' · ') : '<span class="dim">never ordered</span>'}</div>` : '') +
       (best ? `<div><span class="lbl">nearest</span> ${tag(best.p)} <span class="val">${best.name}</span> <span class="dim">@ ${fmt(best.t)}</span></div>` : '<div class="dim">no building nearby</div>');
+  }
+  function relicUI() {
+    const R = M.relics || [], ords = R.flatMap(r => r.orders.map(o => ({ ...o, r }))).sort((a, b) => a.t - b.t);
+    const el = document.getElementById('relicList');
+    el.innerHTML = `<div class="dim">${R.length} on the map · ${ords.length} orders</div>` +
+      ords.map(o => `<div class="layer" data-t="${o.t}"><span><span class="val">${fmt(o.t)}</span> ${tag(o.p)} <span class="dim">${o.k === 'GATHER_POINT' ? 'rally on' : 'unit to'} ${o.r.x.toFixed(0)},${o.r.y.toFixed(0)}</span></span><span class="dim">▸</span></div>`).join('') +
+      '<div class="dim" style="font-size:10px;margin-top:4px">orders only: pickups and deposits are not recorded · click to jump</div>';
+    el.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { setT(+d.dataset.t); L.relics = true; layersUI(); });
   }
   function legend() {
     document.getElementById('legend').innerHTML =
       `<div>${tag(1)} ■ eco ░ · ■ military █ · ▢ tech/TC</div><div>${tag(2)} same marks · yellow ring = placed &lt; 4s ago</div>` +
+      `<div>◇ relic · ◆ filled = a player ordered it${L.fog ? ' · dark = unexplored by shown players (LOS model)' : ''}</div>` +
       `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>`;
   }
   function layersUI() {
     const box = document.getElementById('layers'); box.innerHTML = '';
     LAYERS.forEach((l, i) => {
+      if (!i || LAYERS[i - 1].g !== l.g) {   // group header: click toggles the whole group
+        const ls = LAYERS.filter(x => x.g === l.g), on = ls.some(x => L[x.id]), g = document.createElement('div');
+        g.className = 'lgrp'; g.textContent = l.g.toUpperCase() + (on ? '' : ' · off');
+        g.onclick = () => { ls.forEach(x => { L[x.id] = !on; }); layersUI(); }; box.appendChild(g);
+      }
       const d = document.createElement('div'); d.className = 'layer' + (L[l.id] ? '' : ' off');
       d.innerHTML = `<span><span class="k">${i + 1}</span> ${l.name}</span><span>${L[l.id] ? '[x]' : '[ ]'}</span>`;
       d.onclick = () => { L[l.id] = !L[l.id]; layersUI(); };
@@ -385,11 +439,11 @@
     if (hp.has('l')) { const on = hp.get('l').split(','); LAYERS.forEach(l => { L[l.id] = on.includes(l.id); }); }
     if (hp.get('v') === 'top') S.iso = false;
     if (hp.get('m') === 'cum') S.win = false;
-    layout(); layersUI(); ticks();
+    layout(); layersUI(); ticks(); relicUI();
     const h = K.hashT(); setT(h !== null ? h : M.duration * 0.5);
     requestAnimationFrame(frame);
   });
-})();
+});
 </script>
 </body>
 </html>

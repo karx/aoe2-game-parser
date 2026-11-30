@@ -1,17 +1,13 @@
-/* Shared helpers for the hawkeye pages. Exposes window.K. Data: window.MATCH (data/match.js). */
+/* Shared helpers for the match pages. Exposes window.K. Loaded by load.js once window.MATCH is ready. */
 (function () {
   const M = window.MATCH;
-  if (!M) {
-    document.body.innerHTML = '<pre style="color:#ff6600;padding:24px;font:12px monospace">◈ HAWKEYE\n\n&gt; no match data (data/match.js missing).\n&gt; run: venv\\Scripts\\python tools\\analyze.py</pre>';
-    throw new Error('MATCH data missing');
-  }
   const COL = { bg: '#000000', panel: '#080800', card: '#101008', border: '#1e1e00', orange: '#ff6600',
     amber: '#ffaa00', yellow: '#e8e000', cyan: '#00cccc', green: '#00ff88', dim: '#445544', text: '#ccccaa' };
   const PCOL = { 1: COL.orange, 2: COL.cyan };
   const PCLS = { 1: 'p1', 2: 'p2' };
   const PN = {};
   M.players.forEach(p => { PN[p.n] = p; });
-  const ME = M.recorder || 1;                      // camera data belongs to the recorder
+  const ME = 1;                                    // load.js numbers the recorder 1; camera data is theirs
   const OPP = n => (n === 1 ? 2 : 1);
 
   // Actions whose x,y is a destination/target for units (army/worker orders).
@@ -54,12 +50,15 @@
   function pname(p) { return PN[p] ? PN[p].name : '?'; }
   function tag(p) { return `<span class="${PCLS[p]}">${pname(p)}</span>`; }
 
+  // link to another view of the same match (keeps ?m=)
+  const url = (page, hash) => page + location.search.replace(/["'<>]/g, '') + (hash ? '#' + hash : '');
+
   function chrome(pageName) {
     const w = winner();
     document.getElementById('top').innerHTML =
       `<span class="brand">◈ Hawkeye</span><span class="crumb">▸ ${tag(1)} <span class="dim">(${PN[1].civ})</span> vs ${tag(2)} <span class="dim">(${PN[2].civ})</span>` +
       ` › ${M.map.name} › <b>${pageName}</b></span>` +
-      `<span class="nav"><a href="index.html" data-p="Overview">Overview</a><a href="map.html" data-p="Map Layers">Map</a><a href="flows.html" data-p="Time Flows">Flows</a></span>` +
+      `<span class="nav"><a href="index.html">◈ Library</a><a href="${url('match.html')}" data-p="Overview">Overview</a><a href="${url('map.html')}" data-p="Map Layers">Map</a><a href="${url('flows.html')}" data-p="Time Flows">Flows</a></span>` +
       `<span class="meta">save v${M.save_version} · ${fmt(M.duration)}</span>`;
     document.querySelectorAll('#top .nav a').forEach(a => { if (a.dataset.p === pageName) a.classList.add('cur'); });
     document.title = `Hawkeye — ${pageName}`;
@@ -69,23 +68,6 @@
     el.innerHTML = `<span class="msg">${html}</span><span style="margin-left:auto">${right || ''}</span>`;
   }
 
-  function boot(lines, done) {
-    const el = document.createElement('div');
-    el.id = 'boot';
-    document.body.appendChild(el);
-    let i = 0, finished = false;
-    const finish = () => { if (finished) return; finished = true; el.remove(); done && done(); };
-    el.addEventListener('click', finish);
-    window.addEventListener('keydown', finish, { once: true });
-    (function next() {
-      if (finished) return;
-      if (i >= lines.length) { setTimeout(finish, 180); return; }
-      const d = document.createElement('div');
-      d.innerHTML = '&gt; ' + lines[i++] + (i === lines.length ? ' <span class="cursor">█</span>' : '');
-      el.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
-      setTimeout(next, 120);
-    })();
-  }
   const bootLines = what => [
     `open ${M.file.replace(/\s*\(\d+\)/, '')}`,
     `parser aoc-mgz + PR#147 · save v${M.save_version}`,
@@ -93,9 +75,18 @@
     `${what} ready`
   ];
 
+  // vision model (extract.py): per player a Uint16Array of first-seen seconds per tile, 65535 = never; cached
+  let VIS = null;
+  function vision() {
+    if (VIS) return VIS; VIS = {};
+    Object.entries(M.vision || {}).forEach(([p, b64]) => { const bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); VIS[p] = new Uint16Array(u8.buffer); });
+    return VIS;
+  }
+
   // time from location hash  #t=seconds
   const hashT = () => { const m = /t=(\d+(\.\d+)?)/.exec(location.hash); return m ? +m[1] * 1000 : null; };
 
   window.K = { M, COL, PCOL, PCLS, PN, ME, OPP, ORDER_KINDS, bsize, AGES, byP, fmt, upper, ageAt, nextAge,
-    resignOf, winner, pname, tag, chrome, status, boot, bootLines, hashT };
+    resignOf, winner, pname, tag, url, chrome, status, boot: HK.boot, bootLines, hashT, vision };
 })();

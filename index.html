@@ -3,59 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hawkeye — Overview</title>
-<meta name="description" content="Hawkeye: a top-down, time-scrubbed review of an Age of Empires II DE recorded game, rebuilt from the replay's commands.">
+<title>Hawkeye — Library</title>
+<meta name="description" content="Hawkeye: a top-down, time-scrubbed review of Age of Empires II DE recorded games, rebuilt from each replay's commands. Browse games or open your own replay in the browser.">
 <meta property="og:title" content="Hawkeye — AoE2 game review">
 <meta property="og:description" content="Isometric map layers, time-flow charts and key moments from an AoE2 DE replay.">
 <meta property="og:image" content="https://karx.github.io/aoe2-game-parser/docs/map.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/common.css">
 <style>
-  #shell { grid-template-rows: 28px 1fr 18px; }
-  #wrap { overflow-y: auto; padding: 20px; max-width: 920px; }
+  #shell { grid-template-rows: 28px 1fr 18px; grid-template-columns: minmax(0, 1fr); }
+  #wrap { overflow-y: auto; padding: 20px; }
+  #col { max-width: 1200px; }
   .card { border: 1px solid var(--border); background: var(--card); padding: 10px 12px; margin-bottom: 12px; }
-  .big { font-size: 18px; letter-spacing: .06em; }
-  .vs { color: var(--dim); padding: 0 8px; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .go { display: block; border: 1px solid var(--border); background: var(--card); padding: 10px 12px; }
-  .go:hover { border-color: var(--orange); }
-  .go b { color: var(--orange); letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+  .cols .card { margin: 0 0 16px; min-width: 0; }
   p { margin: 4px 0; }
-  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+  pre.cmd { margin: 6px 0; padding: 6px 8px; border: 1px solid var(--border); background: var(--bg); color: var(--yellow); overflow-x: auto; font: inherit; }
+  #drop { border: 1px dashed var(--dim); padding: 10px; margin: 6px 0; cursor: pointer; }
+  #drop.over, #drop:hover, #drop:focus-visible { border-color: var(--orange); outline: 0; }
+  #drop.off { cursor: default; border-color: var(--border); }
+  #log div { margin-top: 2px; }
+  .ok { color: var(--green); }
+  .err { color: var(--orange); }
+  #filterRow { display: flex; gap: 8px; align-items: center; margin: 4px 0 14px; }
+  #filterRow label { white-space: nowrap; }
+  #filter { flex: 0 1 320px; font: inherit; color: var(--yellow); background: var(--bg); border: 1px solid var(--border); padding: 2px 6px; }
+  #filter:focus { outline: 0; border-color: var(--orange); }
+  section { margin-bottom: 18px; }
+  .scroll { overflow-x: auto; }
+  .games td { padding: 3px 12px 3px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .games tr:hover td { background: var(--card); }
+  .games td.links { text-align: right; padding-right: 0; }
+  .games td.links > * { margin-left: 8px; }
+  /* same column widths in all three tables; the matchup takes the rest */
+  .games td:nth-child(1) { min-width: 128px; }
+  .games td:nth-child(2) { width: 100%; }
+  .games td:nth-child(3) { min-width: 128px; }
+  .games td:nth-child(4) { min-width: 72px; }
+  .games td:nth-child(5) { min-width: 48px; }
+  .games td.links { min-width: 300px; }
+  @media (max-width: 820px) {
+    .cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    #wrap { padding: 12px; }
+    .games, .games tbody { display: block; }
+    .games tr { display: flex; flex-wrap: wrap; column-gap: 10px; border-bottom: 1px solid var(--border); padding: 4px 0; }
+    .games td { min-width: 0 !important; border: 0; padding: 0; white-space: normal; }
+    .games td:nth-child(2) { order: -1; }
+    .games td.links { flex-basis: 100%; text-align: left; }
+    .games td.links > * { margin: 0 12px 0 0; }
+  }
 </style>
 </head>
 <body>
 <div id="shell">
-  <header id="top"></header>
-  <div id="wrap">
-    <div class="card" id="match"></div>
+  <header id="top">
+    <span class="brand">◈ Hawkeye</span><span class="crumb">▸ <b>Library</b></span>
+    <span class="nav"><a href="https://github.com/karx/aoe2-game-parser">GitHub</a></span>
+    <span class="meta" id="count"></span>
+  </header>
+  <div id="wrap"><div id="col">
     <div class="cols">
-      <a class="go" href="map.html"><b>▸ Map layers</b><p class="dim">Isometric / top-down map with a time scrubber. Buildings placed, order dots, order heat, kaaro's camera heat and trail, gather points.</p></a>
-      <a class="go" href="flows.html"><b>▸ Time flows</b><p class="dim">Age lanes, production per minute, cumulative queues, build rate, APM and army-order pressure, with candidate fight moments.</p></a>
+      <div class="card">
+        <h2>Your games, on your machine</h2>
+        <p>Run it locally to turn <span class="val">every 1v1 replay</span> you have into a library. Needs git and Python.</p>
+<pre class="cmd">git clone https://github.com/karx/aoe2-game-parser.git
+cd aoe2-game-parser
+python tools/bootstrap.py
+venv\Scripts\python tools\analyze.py --all</pre>
+        <p class="dim">Then open <span class="val">index.html</span>. Nothing is published unless you choose to. On macOS/Linux use venv/bin/python and pass --savegame.</p>
+      </div>
+      <div class="card">
+        <h2>Open one replay here</h2>
+        <div id="drop" tabindex="0" role="button">▸ drop <span class="val">.aoe2record</span> files here, or click to choose</div>
+        <input id="file" type="file" accept=".aoe2record" multiple hidden>
+        <div id="log"></div>
+        <p class="dim">Parsed in your browser: the replay is not sent anywhere and is stored only here. First use downloads a Python runtime (about 6 MB) from cdn.jsdelivr.net. 1v1 only.</p>
+      </div>
     </div>
-    <div class="card" style="margin-top:12px">
-      <h2>What this can and can't show</h2>
-      <p>A recorded game stores <span class="val">player commands</span>, not game state. Everything here is rebuilt from those commands plus the starting header.</p>
-      <p class="dim">▸ Real: build placements, unit orders (target tiles + units selected), production queues, techs, age-ups (from chat), resign, the recorder's camera.</p>
-      <p class="dim">▸ Not available: resources, kills, unit positions, current population, the opponent's camera. "Pressure" is orders aimed at the enemy base, a proxy for fights rather than proof of one.</p>
-      <p class="dim">▸ Time is the replay's own sync clock (the in-game clock). Camera data is kaaro's only (the recorder).</p>
-    </div>
-  </div>
+    <div id="filterRow"><label for="filter" class="lbl">filter ▸</label><input id="filter" type="text" autocomplete="off"><span class="dim">player · profile id · civ · map · date</span></div>
+    <section id="secShowcase" hidden><h2>Showcase</h2><div class="scroll"><table class="games"></table></div></section>
+    <section id="secMine"><h2>My games</h2><div class="scroll"><table class="games"></table></div><div class="dim" id="mineNote"></div></section>
+    <section id="secUp" hidden><h2>Your uploads <span class="dim">(this browser)</span></h2><div class="scroll"><table class="games"></table></div></section>
+    <p class="dim">A recorded game stores commands, not state: no resources, kills or unit positions. Results come from a resign; anything else shows as —.</p>
+  </div></div>
   <footer id="status"></footer>
 </div>
-<script src="data/match.js"></script>
-<script src="assets/common.js"></script>
+<script src="assets/load.js"></script>
 <script>
-  const { M, PN, fmt, winner, tag } = K;
-  K.chrome('Overview');
-  const w = winner();
-  document.getElementById('match').innerHTML =
-    `<div class="big">${tag(1)}<span class="vs">vs</span>${tag(2)}</div>` +
-    `<div class="dim">${PN[1].civ} vs ${PN[2].civ} · ${M.map.name} · ${M.dim}×${M.dim} · pop ${M.pop} · speed ${M.speed.toFixed(2)}</div>` +
-    `<div style="margin-top:6px"><span class="lbl">duration</span> <span class="val">${fmt(M.duration)}</span> · <span class="lbl">result</span> <span class="val">${w ? K.pname(w) + ' wins (opponent resigned)' : 'unknown'}</span></div>` +
-    `<div class="dim" style="margin-top:4px">` + M.ages.slice().sort((a, b) => a.t - b.t).map(a => `${tag(a.p)} ${a.age} <span class="val">${fmt(a.t)}</span>`).join(' · ') + `</div>`;
-  K.boot(K.bootLines('overview'), () => K.status('select a view', M.file));
+(() => {
+  const $ = id => document.getElementById(id);
+  // everything from a match is written with textContent: player names are untrusted
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`; };
+  const status = (msg, right) => { $('status').replaceChildren(el('span', 'msg', msg), el('span', '', right || '')); $('status').lastChild.style.marginLeft = 'auto'; };
+
+  let games = [], ups = [], lib = null;
+
+  function row(g, upload) {
+    const tr = el('tr'), q = '?m=' + encodeURIComponent((upload ? 'up:' : '') + g.slug);
+    tr.appendChild(el('td', 'dim', g.date));
+    const vs = el('td');
+    g.players.forEach((p, i) => {
+      if (i) vs.appendChild(el('span', 'dim', ' vs '));
+      vs.append(el('span', i ? 'p2' : 'p1', p.name), el('span', 'dim', ` (${p.civ})`));
+    });
+    if (g.game_name) vs.appendChild(el('span', 'val', ` · ${g.game_name}`));
+    tr.append(vs, el('td', '', g.map), el('td', 'val', fmt(g.duration)),
+      el('td', g.result === 'win' ? 'val' : 'dim', g.result === 'unknown' ? '—' : g.result));
+    const links = el('td', 'links');
+    if (!upload && g.published === false) links.appendChild(el('span', 'dim', 'local'));
+    [['match.html', 'overview'], ['map.html', 'map'], ['flows.html', 'flows']].forEach(([page, name]) => {
+      const a = el('a', '', name + ' ▸'); a.href = page + q; links.appendChild(a);
+    });
+    if (upload) {
+      const x = el('button', '', '×'); x.title = 'remove from this browser';
+      x.onclick = async () => { await HK.uploads.remove(g.slug); await refreshUploads(); };
+      links.appendChild(x);
+    }
+    tr.appendChild(links);
+    return tr;
+  }
+
+  function section(id, list, upload) {
+    const q = $('filter').value.trim().toLowerCase();
+    const hit = list.filter(g => !q || [g.date, g.map, g.slug, g.game_name, ...g.players.flatMap(p => [p.name, p.civ, p.profile_id])].join(' ').toLowerCase().includes(q));
+    $(id).querySelector('table').replaceChildren(...hit.map(g => row(g, upload)));
+    return hit.length;
+  }
+
+  function render() {
+    const show = games.filter(g => g.group === 'showcase'), mine = games.filter(g => g.group === 'mine');
+    $('secShowcase').hidden = !show.length;
+    $('secUp').hidden = !ups.length;
+    const shown = section('secShowcase', show) + section('secMine', mine) + section('secUp', ups, true);
+    const total = games.length + ups.length, notes = [];
+    if (!lib) notes.push('data/index.js is missing. run: python tools/build.py');
+    else if (!mine.length) notes.push('none yet. run tools/analyze.py --all locally, or open a replay above.');
+    const sk = (lib && lib.skipped) || {};
+    if (sk.team || sk.short || sk.error) notes.push(`not listed: ${sk.team || 0} not 1v1 · ${sk.short || 0} too short · ${sk.error || 0} unreadable`);
+    $('mineNote').textContent = notes.join(' — ');
+    $('count').textContent = `${total} game${total === 1 ? '' : 's'}`;
+    status($('filter').value ? `${shown} of ${total} match the filter` : 'select a game', '/ filter · esc clear');
+  }
+
+  async function refreshUploads() {
+    try { ups = (await HK.uploads.list()).sort((a, b) => b.date.localeCompare(a.date)); }
+    catch (e) { ups = []; console.warn('browser storage unavailable', e); }
+    render();
+  }
+
+  /* ---------- upload: one worker, one file at a time ---------- */
+  let worker = null, queue = Promise.resolve();
+  const line = text => { const d = el('div', 'dim', text); $('log').appendChild(d); return d; };
+
+  function parse(file, note) {
+    return new Promise((ok, no) => {
+      worker = worker || new Worker('assets/parse-worker.js', { type: 'module' });
+      worker.onmessage = ({ data }) => { if (data.status) note.textContent = `▸ ${file.name}: ${data.status}…`; else if (data.error) no(new Error(data.error)); else ok(data.done); };
+      worker.onerror = e => { worker.terminate(); worker = null; no(new Error(e.message || 'the parser worker failed to start')); };
+      file.arrayBuffer().then(buffer => worker.postMessage({ name: file.name, mtime: file.lastModified / 1000, buffer }, [buffer]), no);
+    });
+  }
+
+  function add(files) {
+    [...files].forEach(file => {
+      const note = line(`▸ ${file.name}: queued`);
+      queue = queue.then(async () => {
+        try {
+          if (!/\.aoe2record$/i.test(file.name)) throw new Error('not an .aoe2record file');
+          if (file.size > 60e6) throw new Error('file is larger than 60 MB');
+          const { meta, match } = await parse(file, note);
+          await HK.uploads.put(meta, match);
+          const a = el('a', '', '[ open ▸ ]'); a.href = 'match.html?m=' + encodeURIComponent('up:' + meta.slug);
+          note.className = 'ok'; note.replaceChildren(el('span', '', `✓ ${meta.players.map(p => p.name).join(' vs ')} · ${meta.map} · ${fmt(meta.duration)} `), a);
+          await refreshUploads();
+        } catch (e) { note.className = 'err'; note.textContent = `× ${file.name}: ${e.message}`; }
+      });
+    });
+  }
+
+  const drop = $('drop');
+  if (location.protocol === 'file:') {                       // browsers block workers and fetch on file://
+    drop.classList.add('off'); drop.removeAttribute('tabindex'); drop.removeAttribute('role');
+    drop.textContent = '▸ opened from disk: for upload run  python tools/build.py --serve';
+  } else {
+    drop.onclick = () => $('file').click();
+    drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
+    $('file').onchange = e => { add(e.target.files); e.target.value = ''; };
+    ['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); add(e.dataTransfer.files); });
+    // a drop that misses the box must not navigate away from the page
+    ['dragover', 'drop'].forEach(n => window.addEventListener(n, e => e.preventDefault()));
+  }
+
+  $('filter').addEventListener('input', render);
+  window.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== $('filter')) { e.preventDefault(); $('filter').focus(); }
+    else if (e.key === 'Escape') { $('filter').value = ''; $('filter').blur(); render(); }
+  });
+
+  HK.library().then(async l => {
+    lib = l; games = l ? l.matches : [];
+    await refreshUploads();
+  });
+})();
 </script>
 </body>
 </html>

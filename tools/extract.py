@@ -45,6 +45,15 @@ def ucat(n):
     return 'mil'
 
 
+def map_name(de):
+    """Dataset name, or the script's file name for maps the dataset doesn't list (tournament and custom maps)."""
+    n = name_of(MAPS, de['rms_map_id'])
+    script = dec(de.get('rms_filename')) or ''
+    if n.startswith('#') and script:
+        return re.sub(r'\.rms2?$', '', script, flags=re.I)
+    return n
+
+
 def terr_class(tid):
     n = name_of(TERR, tid).lower()
     if 'forest' in n or 'bush' in n or 'palm' in n or 'jungle' in n or 'bamboo' in n: return 1
@@ -223,11 +232,12 @@ def extract(path):
         row['c'] = next((k for k in ('vil', 'bld', 'mil') if oid in role[k]), 'unk')
 
     # Age-ups come from system chat; keep only a strict Dark→Feudal→Castle→Imperial progression per player
-    # (stray lobby/pre-game lines otherwise show up as e.g. "Imperial at 0:00").
+    # (stray lobby/pre-game lines otherwise show up as e.g. "Imperial at 0:00"; no age can be researched in the
+    # first minute, so earlier lines are ignored: tournament replays carry "Feudal" and "Castle" ones at 0.1 s).
     ORDER = ['Dark', 'Feudal', 'Castle', 'Imperial']
     ages, cur = [], {}
     for c in chats:
-        m = re.search(r'advanced to the (\w+) Age', c['msg'] or '')
+        m = c['t'] >= 60000 and re.search(r'advanced to the (\w+) Age', c['msg'] or '')
         if m and m.group(1) in ORDER and ORDER.index(m.group(1)) == cur.get(c['p'], 0) + 1:
             cur[c['p']] = ORDER.index(m.group(1))
             ages.append(dict(t=c['t'], p=c['p'], age=m.group(1)))
@@ -236,7 +246,7 @@ def extract(path):
 
     return dict(
         file=os.path.basename(path), game_name=dec(de.get('lobby')) or '', save_version=h['save_version'], dim=dim,
-        map=dict(id=de['rms_map_id'], name=name_of(MAPS, de['rms_map_id'])),
+        map=dict(id=de['rms_map_id'], name=map_name(de)),
         speed=de['speed'], pop=de['population_limit'], recorder=owner,
         duration=t, players=players, ages=ages,
         resign=[dict(t=e['t'], p=e['p']) for e in resign],

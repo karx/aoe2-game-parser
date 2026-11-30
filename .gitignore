@@ -4,3 +4,8 @@ vendor-aoc-mgz/
 __pycache__/
 *.pyc
 .sentry-native/
+# per-machine games and build output
+data/local/
+data/index.js
+data/parser.zip
+_site/

@@ -1,17 +1,18 @@
 name: Deploy Hawkeye to GitHub Pages
 
-# Publishes ONLY the static site (pages, assets, data, docs). Tools, skill, patches and replays stay out.
+# Builds the static site with tools/build.py: pages, assets, docs, PUBLISHED games (data/showcase, data/matches)
+# and the browser parser bundle for uploads. Replays, local games, tools and the skill stay out.
 # One-time repo setting: Settings > Pages > Build and deployment > Source = "GitHub Actions".
 on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
-      - 'map.html'
-      - 'flows.html'
+      - '*.html'
       - 'assets/**'
       - 'data/**'
       - 'docs/**'
+      - 'tools/**'
+      - 'vendor-patches/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -32,12 +33,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble site
-        run: |
-          mkdir _site
-          cp index.html map.html flows.html .nojekyll _site/
-          cp -r assets data docs _site/
-          test -f _site/data/match.js || { echo "data/match.js missing — run tools/analyze.py and commit it"; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Fetch, patch and install the parser
+        run: python tools/bootstrap.py --no-venv
+      - name: Build site
+        run: python tools/build.py --out _site --require-parser
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

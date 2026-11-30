@@ -1,9 +1,16 @@
 # Changelog
 
 ## Unreleased
+- Match library: `index.html` lists Showcase, My games and browser uploads; the overview moved to `match.html`; pages take `?m=<slug>`.
+- In-browser upload: a replay is parsed on the page (Pyodide) with the same extractor and stored only in that browser.
+- Local pipeline: `tools/bootstrap.py` (setup), `analyze.py --all` (every 1v1 replay into git-ignored `data/local/`), `publish.py`, `build.py`.
+- GitHub Actions builds the site with `build.py`; published files carry no chat.
+- Match data now includes each player's profile id and the lobby game name; the overview shows them with the replay file name, and the library filter matches them. Replaces the earlier removal of profile ids.
+- Breaking: `data/match.js` is gone; the pages load games through `data/index.js`.
+- Fixed: the recorder is always orange and owns the camera layers (was whoever had player number 1); player names can no longer inject HTML.
 - GitHub Pages deploy workflow (`.github/workflows/pages.yml`), publishes only the static site.
 - Share readiness: LICENSE (MIT), README screenshots, OG meta, narrow-screen layout, missing-data message.
-- Privacy: player profile ids are no longer written to `match.js`.
+- Privacy: player profile ids are no longer written to match data.
 
 ## 0.1.0 — 2026-11-20
 - Fast-parser extraction of DE save v68.9 replays (upstream aoc-mgz + PR #147, tracked as a diff).

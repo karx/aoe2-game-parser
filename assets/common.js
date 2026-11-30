@@ -62,6 +62,8 @@
       `<span class="meta">save v${M.save_version} · ${fmt(M.duration)}</span>`;
     document.querySelectorAll('#top .nav a').forEach(a => { if (a.dataset.p === pageName) a.classList.add('cur'); });
     document.title = `Hawkeye — ${pageName}`;
+    const own = HK.publicLink(location.pathname.split('/').pop() || 'index.html'), canon = document.querySelector('link[rel=canonical]');
+    if (own && canon) canon.href = own;                        // each public game is its own page to a search engine
   }
   function status(html, right) {
     const el = document.getElementById('status');

@@ -7,7 +7,8 @@
 The index needs only the standard library. The parser bundle needs vendor-aoc-mgz and its dependencies,
 so run with the venv python (tools/bootstrap.py sets both up).
 """
-import argparse, functools, http.server, importlib.util, os, shutil, sys, zipfile
+import argparse, functools, http.server, importlib.util, os, shutil, sys, urllib.parse, zipfile
+from xml.sax.saxutils import escape
 
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -16,9 +17,10 @@ except Exception:
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import library as L
+import seo
 
 ROOT = L.ROOT
-PAGES = ('index.html', 'match.html', 'map.html', 'flows.html', '.nojekyll')
+PAGES = ('index.html', 'match.html', 'map.html', 'flows.html', 'robots.txt', '.nojekyll')
 MARKER = '.hawkeye-site'
 DATASET = 'data/datasets/100.json'
 
@@ -77,13 +79,25 @@ def assemble(out):
         m = L.load(os.path.join(ROOT, e['path']))
         m.pop('chat', None)                              # belt and braces: chat never ships
         L.write(os.path.join(out, e['path']), m)
+    sitemap(out, es)
     return out, es
+
+
+def sitemap(out, es):
+    """The library plus one address per published game."""
+    site = seo.SITE
+    urls = [(site, max((e['date'][:10] for e in es), default=''))]
+    urls += [(f"{site}match.html?m={urllib.parse.quote(e['slug'])}", e['date'][:10]) for e in es]
+    body = ''.join(f'  <url><loc>{escape(u)}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>\n' for u, d in urls)
+    with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as fh:
+        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + '</urlset>\n')
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     # Windows' registry can map .js to text/plain, which browsers refuse to run as a module worker.
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
-                      '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css'}
+                      '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml',
+                      '.webmanifest': 'application/manifest+json'}
 
     def end_headers(self):
         self.send_header('Cache-Control', 'no-cache')

@@ -8,6 +8,9 @@ on:
     branches: [main]
     paths:
       - '*.html'
+      - 'robots.txt'
+      - 'package.json'
+      - 'test/**'
       - 'assets/**'
       - 'data/**'
       - 'docs/**'
@@ -38,8 +41,12 @@ jobs:
           python-version: '3.13'
       - name: Fetch, patch and install the parser
         run: python tools/bootstrap.py --no-venv
+      - name: Test
+        run: node --test test/share.test.mjs
       - name: Build site
         run: python tools/build.py --out _site --require-parser
+      - name: Check search and share tags
+        run: python tools/seo.py --check _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

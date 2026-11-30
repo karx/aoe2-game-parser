@@ -9,3 +9,6 @@
 7. **Anonymise option** — `--anonymize` to replace player names for sharing other people's games.
 8. **Team games** — the pages assume two players.
 9. **Self-host Pyodide** — drop the CDN dependency for upload.
+10. **Per-game share pages** — static pages with their own title and image, so a pasted game link previews that game.
+11. **Distributions over averages** — spread of actions/min and villager queue gaps.
+12. **`?` shortcut sheet** — every key in one place.

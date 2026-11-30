@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Share card on the match overview (1200×630 PNG via Web Share or download, plus text); map `[ link ]` / `c` copies a moment.
+- Search and social: generated head tags, JSON-LD, Open Graph and Twitter cards, icons, web manifest, `robots.txt`, sitemap; checked in CI.
+- Interaction: boot sequence once per tab, undo for removed uploads, a clock on long parses, scrubbing pauses playback, single-step slider arrows (see `docs/INTERACTION-NOTES.md`).
+- Showcase games can carry an event link, shown in the library and overview.
 - Docs: README rewritten around running it locally, with a copyable agent prompt (also on the library page); maintainer notes moved to `CONTRIBUTING.md`.
 - npm package `aoe2-hawkeye`: `npm run start` / `npx aoe2-hawkeye` serves the library on port 61000 and parses local replays with Pyodide, no Python needed.
 - Match library: `index.html` lists Showcase, My games and browser uploads; the overview moved to `match.html`; pages take `?m=<slug>`.

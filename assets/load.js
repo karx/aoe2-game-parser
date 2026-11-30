@@ -36,9 +36,19 @@
   // fresh: bypass the cache, for re-reading while the local app is still scanning
   const library = fresh => script('data/index.js' + (fresh ? '?t=' + Date.now() : '')).then(() => window.LIBRARY, () => null);
 
+  let slug = '';                                                  // the game on this page
+
+  /* A link someone else can open: only from a public web page, and never for a browser-only upload. */
+  function publicLink(page, hash) {
+    const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname);
+    if (local || !slug || (want && want.startsWith('up:'))) return null;
+    return new URL(`${page}?m=${encodeURIComponent(slug)}${hash ? '#' + hash : ''}`, location.href).href;
+  }
+
   async function load() {
     if (want && want.startsWith('up:')) {
-      const json = await uploads.get(want.slice(3));
+      slug = want.slice(3);
+      const json = await uploads.get(slug);
       if (!json) throw new Error('that upload is not stored in this browser');
       return JSON.parse(json);
     }
@@ -46,6 +56,7 @@
     if (!lib) throw new Error('data/index.js is missing. run: python tools/build.py');
     const entry = want ? lib.matches.find(e => e.slug === want) : lib.matches[0];
     if (!entry) throw new Error(want ? `no match named "${want}" in the library` : 'the library is empty');
+    slug = entry.slug;
     await script(entry.path);
     return window.MATCH;
   }
@@ -59,10 +70,22 @@
     return v;
   }
 
+  /* An event link keeps its address intact (clean() would break "&"), but only as a parsed https URL. */
+  function https(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+  /* A link or plain text for {name, stage, url}; written with textContent. */
+  function eventLink(ev) {
+    if (!ev || !ev.name) return null;
+    const url = https(ev.url), e = document.createElement(url ? 'a' : 'span');
+    e.textContent = [ev.name, ev.stage].filter(Boolean).join(' · ') + (url ? ' ▸' : '');
+    if (url) { e.href = url; e.rel = 'noopener noreferrer'; e.target = '_blank'; }
+    return e;
+  }
+
   /* The pages assume two players numbered 1 and 2, with 1 = the recorder (orange, owns the camera data). */
   function normalize(raw) {
     const { terrain, elev, ...rest } = raw;                      // large numeric grids: nothing to clean
     const m = Object.assign(clean(rest), { terrain, elev });
+    if (m.event && raw.event) m.event.url = https(raw.event.url);
     if (m.players.length !== 2) throw new Error(`only 1v1 games are supported so far (this one has ${m.players.length} players)`);
     const nums = m.players.map(p => p.n), rec = nums.includes(m.recorder) ? m.recorder : null;
     const first = rec === null ? Math.min(...nums) : rec, other = nums.find(n => n !== first);
@@ -78,7 +101,12 @@
     return m;
   }
 
+  /* The boot ritual greets a visit once. It never stands between a click and its result: later pages in the
+     same tab and deep links (#t=…) start at once. */
   function boot(lines, done) {
+    let seen = false;
+    try { seen = sessionStorage.getItem('hk-booted'); sessionStorage.setItem('hk-booted', '1'); } catch { /* private mode */ }
+    if (seen || location.hash) return void (done && done());
     const el = document.createElement('div');
     el.id = 'boot';
     document.body.appendChild(el);
@@ -110,5 +138,5 @@
     load().then(m => { window.MATCH = normalize(m); return script('assets/common.js'); }).then(run).catch(fail);
   }
 
-  window.HK = { page, library, uploads, boot };
+  window.HK = { page, library, uploads, boot, publicLink, eventLink, slug: () => slug };
 })();

@@ -20,7 +20,8 @@
   ],
   "scripts": {
     "start": "node bin/hawkeye.js",
-    "prepack": "node lib/bundle.js"
+    "prepack": "node lib/bundle.js",
+    "test": "node --test test/share.test.mjs"
   },
   "dependencies": {
     "pyodide": "314.0.8"

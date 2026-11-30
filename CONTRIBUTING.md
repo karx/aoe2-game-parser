@@ -23,6 +23,24 @@ venv\Scripts\python tools\build.py --out _site   # the public website, as GitHub
 ```
 Pages opened from disk (`file://`) can't upload replays; use `npm run start` for that.
 
+## Checks
+```
+npm test                                          # share card and share text, against the showcase game
+venv\Scripts\python tools\seo.py --check _site     # after build.py --out _site
+```
+Both run in the Pages workflow before deploying.
+
+## Search and share tags
+The `<!-- seo -->` block in each page is generated: edit the table in `tools/seo.py`, run `python tools/seo.py`, commit.
+The public address comes from `homepage` in `package.json`; `robots.txt` repeats it. `build.py --out` writes `sitemap.xml`
+from the published games. On GitHub project pages crawlers read `robots.txt` only at the domain root, so submit the
+sitemap in Search Console. The social image and PNG icons are drawn by `tools/brand.html` (instructions at the top).
+
+The share card follows one path: `buildCardData()` → `generateShareCardSVG()` → PNG, share or text. Add facts to the
+assembler, not to the page. It never makes up a link: only games on a public web page get one.
+
+Interaction decisions and their sources: [docs/INTERACTION-NOTES.md](docs/INTERACTION-NOTES.md).
+
 ## Layout
 | Path | What | In git |
 |---|---|---|
@@ -31,6 +49,8 @@ Pages opened from disk (`file://`) can't upload replays; use `npm run start` for
 | `tools/extract.py`, `tools/specs.py` | replay → match data | yes |
 | `tools/library.py`, `tools/ingest.py` | names, summaries, index, incremental parse | yes |
 | `tools/web.py` | browser upload entry point | yes |
+| `assets/share-card.js`, `assets/share-text.js` | share card and its text | yes |
+| `tools/seo.py`, `tools/brand.html` | head tags, social image and icons | yes |
 | `tools/probe.py` | raw header and action counts | yes |
 | `data/showcase/`, `data/matches/` | published games | yes |
 | `data/local/` | every game parsed on this machine | no |
@@ -61,7 +81,7 @@ git add data && git commit -m "Publish games" && git push
 lobby game name when set); chat is removed. Every push to `main` that touches the site, tools or patch runs
 `.github/workflows/pages.yml`, which deploys what `tools/build.py --out _site` assembles. Replays and local games are never part of it.
 
-Forks: delete the games in `data/showcase/` and `data/matches/`, publish your own, and change the repo links in `index.html`.
+Forks: delete the games in `data/showcase/` and `data/matches/`, publish your own, change the repo links in `index.html`, set `homepage` in `package.json` and `robots.txt`, then run `python tools/seo.py`.
 
 ## Release the npm package
 ```

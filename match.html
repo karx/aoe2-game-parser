@@ -81,9 +81,9 @@
   .seg .short { display: none; }
   .p1s .seg { color: var(--text); }
   .p1s .seg.a0 { background: rgba(255, 102, 0, .10); } .p1s .seg.a1 { background: rgba(255, 102, 0, .22); }
-  .p1s .seg.a2 { background: rgba(255, 102, 0, .40); } .p1s .seg.a3 { background: rgba(255, 102, 0, .70); color: #000; }
+  .p1s .seg.a2 { background: rgba(255, 102, 0, .40); } .p1s .seg.a3 { background: var(--orange); color: #000; }
   .p2s .seg.a0 { background: rgba(0, 204, 204, .10); } .p2s .seg.a1 { background: rgba(0, 204, 204, .22); }
-  .p2s .seg.a2 { background: rgba(0, 204, 204, .40); } .p2s .seg.a3 { background: rgba(0, 204, 204, .70); color: #000; }
+  .p2s .seg.a2 { background: rgba(0, 204, 204, .40); } .p2s .seg.a3 { background: var(--cyan); color: #000; }
   .axis { grid-column: 2; position: relative; height: 16px; color: var(--dim-text); font-size: 10px; }
   .axis span { position: absolute; top: 0; transform: translateX(-50%); }
   .axis span:first-child { transform: none; }
@@ -146,7 +146,7 @@
 <div id="shell">
   <header id="top"></header>
   <main id="wrap"><div id="col">
-    <section class="card" id="summary" aria-labelledby="title"></section>
+    <section class="card" id="summary" aria-labelledby="title" data-h1></section>
     <section class="card" aria-labelledby="hAges"><h2 id="hAges">Age-ups</h2><div id="ages"></div></section>
     <section class="card" aria-labelledby="hH2h"><h2 id="hH2h">Head to head · whole game</h2><div id="h2h"></div>
       <p class="note">Counted from the commands in the replay: orders given, not units alive. Actions per minute use the game clock.</p></section>

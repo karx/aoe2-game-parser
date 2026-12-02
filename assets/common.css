@@ -44,9 +44,10 @@ input[type=range] { accent-color: var(--orange); }
 #top .crumb { color: var(--dim-text); }
 #top .crumb b { font-weight: 400; color: var(--amber); }
 #top .nav { margin-left: auto; display: flex; gap: 10px; }
-#top .nav a { text-transform: uppercase; letter-spacing: .08em; font-size: 10px; color: var(--dim); }
+#top .nav a:hover { color: var(--yellow); }
+#top .nav a { text-transform: uppercase; letter-spacing: .08em; font-size: 10px; color: var(--dim-text); }
 #top .nav a.cur { color: var(--orange); }
-#top .meta { color: var(--dim); font-size: 10px; }
+#top .meta { color: var(--dim-text); font-size: 10px; }
 
 #status { border-top: 1px solid var(--border); background: var(--panel); color: var(--dim-text);
   font-size: 10px; padding: 0 10px; display: flex; align-items: center; gap: 14px; overflow: hidden; white-space: nowrap; }

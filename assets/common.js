@@ -62,10 +62,10 @@
       `<span class="meta">save v${M.save_version} · ${fmt(M.duration)}</span>`;
     document.querySelectorAll('#top .nav a').forEach(a => { if (a.dataset.p === pageName) a.classList.add('cur'); });
     document.title = `Hawkeye — ${pageName}`;
-    if (!document.querySelector('h1')) {                 // screen readers get a page title; pages with a visible h1 keep theirs
+    if (!document.querySelector('h1, [data-h1]')) {                 // screen readers get a page title; pages with a visible h1 keep theirs
       const h = document.createElement('h1'); h.className = 'sr-only';
       h.textContent = `${pname(1)} vs ${pname(2)}, ${M.map.name}: ${pageName}`;
-      document.getElementById('top').after(h);
+      (document.querySelector('main') || document.body).prepend(h);
     }
     const own = HK.publicLink(location.pathname.split('/').pop() || 'index.html'), canon = document.querySelector('link[rel=canonical]');
     if (own && canon) canon.href = own;                        // each public game is its own page to a search engine

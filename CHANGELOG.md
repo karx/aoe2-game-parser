@@ -5,6 +5,12 @@
 - Search and social: generated head tags, JSON-LD, Open Graph and Twitter cards, icons, web manifest, `robots.txt`, sitemap; checked in CI.
 - Interaction: boot sequence once per tab, undo for removed uploads, a clock on long parses, scrubbing pauses playback, single-step slider arrows (see `docs/INTERACTION-NOTES.md`).
 - Showcase games can carry an event link, shown in the library and overview.
+- Polish: the library says what Hawkeye is ("Drop an AoE2 replay. See how it really went."), with one Choose button, a page-wide drop target, a visible "stays on your computer" line, step-by-step upload progress and readable errors.
+- Overview rebuilt around the match: players, civs and the winner first, age-up strips on one clock, head-to-head strips (APM, villagers and army queued, buildings, researches).
+- Library rows mark the winner (was "win"/"loss" from the first player's side); links no longer clip at 1440px; filter has an empty state.
+- Accessibility: readable secondary text (was 2.5:1), a visible focus ring, labelled map scrubber, one h1 per page, a real "game not found" page; axe reports 0 issues on all pages.
+- IBM Plex Mono is now self-hosted (it was named but never loaded); construct's SyntaxWarnings no longer flood the console on upload.
+- `npm run smoke`: headless Chrome test of the built site.
 - Docs: README rewritten around running it locally, with a copyable agent prompt (also on the library page); maintainer notes moved to `CONTRIBUTING.md`.
 - npm package `aoe2-hawkeye`: `npm run start` / `npx aoe2-hawkeye` serves the library on port 61000 and parses local replays with Pyodide, no Python needed.
 - Match library: `index.html` lists Showcase, My games and browser uploads; the overview moved to `match.html`; pages take `?m=<slug>`.

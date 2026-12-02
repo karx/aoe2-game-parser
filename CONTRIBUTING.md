@@ -30,6 +30,14 @@ venv\Scripts\python tools\seo.py --check _site     # after build.py --out _site
 ```
 Both run in the Pages workflow before deploying.
 
+Browser smoke test (landing, a real upload, the three match views, errors, clean console, no outside requests besides
+the Pyodide runtime). Needs Google Chrome; the sample replay is aoc-mgz's own test file, so run bootstrap first:
+```
+venv\Scripts\python tools\build.py --out _site
+npm install
+npm run smoke                    # CHROME=<path> and SAMPLE=<.aoe2record> to override
+```
+
 ## Search and share tags
 The `<!-- seo -->` block in each page is generated: edit the table in `tools/seo.py`, run `python tools/seo.py`, commit.
 The public address comes from `homepage` in `package.json`; `robots.txt` repeats it. `build.py --out` writes `sitemap.xml`

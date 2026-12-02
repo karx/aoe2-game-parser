@@ -18,5 +18,6 @@ AoE2 DE replay → hawkeye review pages. Skill: `aoe2-hawkeye` (canonical in `sk
 - **Transparency:** match data carries each player's in-game name and profile id, plus the lobby game name when the replay has one (owner's decision, 2026-12-01). Opponents therefore appear in shared data; flag that before publishing other people's games. Published files carry no chat. Player names are untrusted: use `textContent`, or rely on `load.js` cleaning.
 - **Orientation:** isometric = tile (0,0) at the LEFT corner, x up-right, y down-right (verified against a live game frame). Don't change without re-verifying.
 - **Honesty:** replays hold commands, not state. No resources/kills/positions. Label proxies (pressure, queued) as proxies.
+- **Share and search:** head tags come from `tools/seo.py` (never edit the generated block by hand). Share cards use the one assembler in `assets/share-card.js`; no invented links for local or uploaded games. `npm test` and `tools/seo.py --check` run in CI.
 - **Design:** kaaro Register A (invoke `/kaaro-design` before UI changes). kaaro = orange, opponent = cyan, cursor = yellow.
 - **Publishing:** GitHub Pages deploys via `.github/workflows/pages.yml` from `main`; only what `tools/build.py --out` assembles is published (never `data/local/` or replays).

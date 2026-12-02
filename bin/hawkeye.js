@@ -23,7 +23,11 @@ const HELP = `aoe2-hawkeye: your AoE2 DE games as a local library
   --no-scan           do not read replays
   --no-open           do not open the browser
   -v, --version
-  -h, --help`;
+  -h, --help
+
+  examples
+    aoe2-hawkeye --savegame "D:\\replays"
+    aoe2-hawkeye --port 61001 --no-open`;
 
 function die(message) { console.error(message); process.exit(1); }
 
@@ -86,6 +90,7 @@ function startScan() {
     if (problem) console.warn(`using the existing parser bundle (${problem})`);
   }
   if (!args['no-scan']) console.log(folders.length ? `reading replays in ${folders.join(', ')}` : 'no replay folder found; pass --savegame <dir>');
+  console.log('starting the parser…');
   const worker = new Worker(path.join(APP, 'lib', 'scan-worker.js'), { workerData: {
     zip, root: data, showcase: showcase === ownShowcase ? null : showcase, folders, scan: !args['no-scan'] } });
   const fail = error => { Object.assign(scan, { state: 'error', error }); console.error(`scan failed: ${error}`); };

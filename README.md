@@ -70,11 +70,12 @@ Tested on Windows. macOS and Linux are untested; there you will probably need `-
 
 ## What you get
 - **Library**: showcase games, your games and browser uploads; filter by player, profile id, civ, map or date.
-- **Overview**: players, civs, result, age-up times.
+- **Overview**: players, civs, result, age-up times, and a **share card**: a 1200×630 picture of the game to share or save, with a text version.
 - **Map layers**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics.
 - **Time flows**: age lanes, production, cumulative queues, build rate, actions per minute, army-order pressure, candidate moments.
 
-The recorder of the replay is always orange, the opponent cyan. Link to a moment: `map.html?m=<game>#t=1500`.
+The recorder of the replay is always orange, the opponent cyan. On the map, `[ link ]` (or `c`) copies a link to the moment and layers on screen;
+links from your own computer open only there. Share cards show both players' names.
 
 ## Without installing
 The [website](https://karx.github.io/aoe2-game-parser/) parses a dropped `.aoe2record` in your browser. The replay is not sent

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://karx.github.io/aoe2-game-parser/sitemap.xml

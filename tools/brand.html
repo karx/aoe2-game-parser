@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- Draws the social image and PNG icons (web-seo skill helper). Serve the project (npm run start does not
+     serve tools/, so use: python -m http.server 8000), open /tools/brand.html, click a link to save each PNG
+     into assets/. The map is the showcase game's own, drawn by the share card's renderer. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Hawkeye brand assets</title>
+<style>body { background: #000; color: #ccccaa; font: 12px 'IBM Plex Mono', 'Courier New', monospace; } a { color: #ff6600; display: block; margin: 12px 0 4px; } canvas { border: 1px solid #1e1e00; max-width: 100%; }</style>
+</head>
+<body>
+<script src="../data/index.js"></script>
+<script src="../assets/share-text.js"></script>
+<script src="../assets/share-card.js"></script>
+<script>
+(async () => {
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  await load('../' + window.LIBRARY.matches.find(m => m.group === 'showcase').path);
+  const map = await image(HKShare.renderMapImage(window.MATCH));
+  const F = (px, w = 400) => `${w} ${px}px 'IBM Plex Mono','Courier New',monospace`;
+  function offer(name, cv) {
+    const a = document.createElement('a'); a.id = name; a.download = name; a.href = cv.toDataURL('image/png'); a.textContent = '[ save ' + name + ' ]';
+    document.body.append(a, cv);
+  }
+
+  const og = document.createElement('canvas'); og.width = 1200; og.height = 630;
+  const c = og.getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, 1200, 630);
+  c.drawImage(map, 500, 130, 680, 340);
+  c.fillStyle = '#ff6600'; c.fillRect(0, 0, 1200, 6); c.fillRect(0, 624, 1200, 6);
+  c.font = F(64, 700); c.fillText('◈ HAWKEYE', 60, 130);
+  c.fillStyle = '#ccccaa'; c.font = F(30); c.fillText('AoE2 DE replay review', 62, 184);
+  c.fillStyle = '#ffaa00'; c.font = F(20); c.fillText('rebuilt from the replay’s commands', 62, 222);
+  c.font = F(20, 700);
+  ['MAP LAYERS', 'TIME FLOWS', 'SHARE CARDS', 'RUNS ON YOUR PC'].forEach((t, i) => {
+    const y = 280 + i * 50; c.strokeStyle = '#3a3a10'; c.lineWidth = 2; c.strokeRect(62, y - 28, c.measureText(t).width + 28, 40);
+    c.fillStyle = '#e8e000'; c.fillText(t, 76, y);
+  });
+  c.fillStyle = '#080800'; c.fillRect(0, 536, 1200, 88);
+  c.fillStyle = '#ff6600'; c.font = F(28, 700); c.fillText('npx aoe2-hawkeye', 62, 590);
+  c.fillStyle = '#667766'; c.font = F(20); c.textAlign = 'right'; c.fillText('karx.github.io/aoe2-game-parser', 1140, 590);
+  offer('og-image.png', og);
+
+  for (const [name, n] of [['favicon-32x32.png', 32], ['apple-touch-icon.png', 180], ['favicon-192.png', 192], ['favicon-512.png', 512]]) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = n;
+    cv.getContext('2d').drawImage(await image('../assets/favicon.svg'), 0, 0, n, n);
+    offer(name, cv);
+  }
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>

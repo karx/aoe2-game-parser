@@ -12,6 +12,7 @@
     "lib/",
     "assets/",
     "index.html",
+    "about.html",
     "match.html",
     "map.html",
     "flows.html",

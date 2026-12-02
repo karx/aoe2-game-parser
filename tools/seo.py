@@ -1,4 +1,4 @@
-"""Head tags for the four pages (web-seo skill), from one table, plus the check CI runs on the built site.
+"""Head tags for the five pages (web-seo skill), from one table, plus the check CI runs on the built site.
 
   python tools/seo.py                 # rewrite the <!-- seo --> block in each page
   python tools/seo.py --check _site   # verify the built site; non-zero exit on any failure
@@ -29,6 +29,8 @@ PAGES = {
                    'One Age of Empires II DE game at a glance: players, civilisations, result and age-up times rebuilt from the replay, with a share card to pass around.'),
     'map.html': ('Hawkeye — AoE2 Replay Map Layers',
                  'Scrub through an Age of Empires II DE replay on an isometric map: buildings placed, unit orders, camera path, relics and the ground each side explored.'),
+    'about.html': ('About Hawkeye — AoE2 Replay Reviewer, Privacy, Self-host',
+                   'How Hawkeye rebuilds an Age of Empires II DE game from replay commands, what stays in your browser, a glossary, and how to run it on your own PC.'),
     'flows.html': ('Hawkeye — AoE2 Replay Time Flows',
                    'Age of Empires II DE time charts from a replay: production, upgrades, building spread, army orders toward the enemy and actions per minute for both.'),
 }

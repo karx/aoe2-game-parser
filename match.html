@@ -129,7 +129,7 @@
   .kv dt { color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding-top: 2px; }
   .kv dd { margin: 0; overflow-wrap: anywhere; }
   @media (max-width: 640px) {
-    #summary { min-height: 420px; } #ages { min-height: 227px; } #h2h { min-height: 296px; }
+    #summary { min-height: 420px; } #ages { min-height: 227px; } #h2h { min-height: 330px; }
     #wrap { padding: 16px 16px 40px; }
     .views { grid-template-columns: 1fr; }
     .matchup { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -141,7 +141,11 @@
     .seg { padding: 0 4px; }
     .seg .full { display: none; } .seg .short { display: inline; }
     .seg b { margin-right: 4px; }
-    .h2h td.v { width: 48px; }
+    .h2h, .h2h tbody { display: block; }
+    .h2h tr { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; padding-bottom: 8px; }
+    .h2h th { grid-column: 1 / -1; width: auto; padding: 4px 0; }
+    .h2h td { padding: 0; }
+    .h2h td.v { width: auto; }
   }
 </style>
 </head>

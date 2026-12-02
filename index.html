@@ -116,6 +116,8 @@
   #controls input::placeholder { color: var(--dim-text); }
   #controls input:focus, #controls select:focus { border-color: var(--orange); }
   #libHelp { margin: 0 0 24px; font-size: 12px; }
+  #moreCtl { display: none; }
+  @media (max-width: 820px) { #moreCtl { display: inline-flex; } }
   #undo:empty { display: none; }
   #undo { margin-bottom: 16px; }
   #undo button { min-height: 44px; }
@@ -154,7 +156,9 @@
     #controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     #controls .ctl.grow { grid-column: 1 / -1; max-width: none; }
     #controls select { width: 100%; }
-    #clearAll { grid-column: 1 / -1; }
+    #clearAll, #moreCtl { grid-column: 1 / -1; }
+    #controls .ctl.grow { order: -2; } #moreCtl { order: -1; }
+    #controls:not(.open) .ctl:not(.grow) { display: none; }   /* phones: search first, the rest one tap away */
     .games thead { display: none; }
     .games, .games tbody { display: block; }
     .games tr { display: flex; flex-wrap: wrap; column-gap: 12px; border-bottom: 1px solid var(--border); padding: 8px 0; }
@@ -210,6 +214,7 @@
         <div class="ctl"><label for="fResult" class="lbl">result</label><select id="fResult" aria-describedby="libHelp"><option value="">any result</option><option value="win">recorder won</option><option value="loss">recorder lost</option><option value="unknown">no result</option></select></div>
         <div class="ctl"><label for="fSort" class="lbl">sort</label><select id="fSort"><option value="new">newest first</option><option value="old">oldest first</option><option value="long">longest first</option><option value="short">shortest first</option></select></div>
         <div class="ctl"><label for="fGroup" class="lbl">group</label><select id="fGroup"><option value="source">by source</option><option value="day">by day</option><option value="map">by map</option><option value="matchup">by matchup</option><option value="none">no groups</option></select></div>
+        <button type="button" class="btn" id="moreCtl" aria-expanded="false" aria-controls="controls">Filters, sort, group</button>
         <button type="button" class="btn" id="clearAll" hidden>Clear filters</button>
       </form>
       <p class="dim" id="libHelp">Result is the <a class="inline" href="about.html#g-recorder">recorder</a>'s, the player who saved the replay, shown first in orange. <kbd>/</kbd> search · <kbd>esc</kbd> clear. The address keeps these settings, so you can link a list.</p>
@@ -378,6 +383,8 @@
       $('emptyMsg').textContent = `No game matches ${said.join(' · ')}.`;
       $('empty').querySelector('.emptyActs').replaceChildren(clearBtn);
     }
+    const set = ['map', 'civ', 'result', 'sort', 'group'].filter(k => st[k] !== DEF[k]).length;
+    $('moreCtl').textContent = `Filters, sort, group${set ? ` (${set} set)` : ''} ${$('controls').classList.contains('open') ? '▾' : '▸'}`;
     $('clearAll').hidden = !on || !hit.length;          // the empty state carries its own
     $('libCount').textContent = on ? `${hit.length} of ${total} game${total === 1 ? '' : 's'}` : `${total} game${total === 1 ? '' : 's'}`;
     $('count').textContent = `${total} game${total === 1 ? '' : 's'}`;
@@ -497,6 +504,8 @@
   window.addEventListener('load', () => requestAnimationFrame(toUpload));   // after the browser's own jump to #upload, which drops focus
   document.querySelector('#top a[href$="#upload"]').addEventListener('click', () => setTimeout(toUpload));   // already at #upload: no hashchange
 
+  $('moreCtl').onclick = () => { const o = $('controls').classList.toggle('open'); $('moreCtl').setAttribute('aria-expanded', o); render(); };
+  if (['map', 'civ', 'result', 'sort', 'group'].some(k => want.has(k))) { $('controls').classList.add('open'); $('moreCtl').setAttribute('aria-expanded', 'true'); }
   const clearBtn = $('clearFilter');
   const clear = () => { ['q', 'map', 'civ', 'result'].forEach(k => { F[k].value = ''; }); render(); F.q.focus(); };
   clearBtn.onclick = clear; $('clearAll').onclick = clear;

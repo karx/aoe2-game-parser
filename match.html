@@ -321,186 +321,190 @@ HK.page(() => {
   });
   $('ages').append(ages, deltas);
 
-  /* ---- head to head ---- */
-  const mins = D / 60000;
-  const tally = p => {
-    const s = { acts: 0, vil: 0, army: 0, eco: 0, mil: 0, tech: 0 };
-    byP[p].forEach(x => {
-      s.acts++;
-      if (x.k === 'BUILD') { if (x.c === 'eco') s.eco++; else if (x.c === 'mil') s.mil++; }
-      else if (x.k === 'DE_QUEUE') { if (x.c === 'vil') s.vil += x.n || 0; else if (x.c === 'mil') s.army += x.n || 0; }
-      else if (x.k === 'RESEARCH') s.tech++;
-    });
-    s.apm = Math.round(s.acts / mins);
-    return s;
-  };
-  const S = { 1: tally(1), 2: tally(2) };
-  const rows = [['apm', 'actions / min'], ['vil', 'villagers queued'], ['army', 'army queued'], ['eco', 'eco buildings placed'], ['mil', 'military buildings placed'], ['tech', 'researches']];
-  const table = h('table', 'h2h grow'), body = h('tbody');
-  const cap = h('caption', 'sr-only', `${PN[1].name} on the left, ${PN[2].name} on the right`); table.appendChild(cap);
-  rows.forEach(([k, label], i) => {
-    const a = S[1][k], b = S[2][k], tot = a + b || 1, tug = h('div', 'tug');
-    const ia = h('i', 'a'), ib = h('i', 'b');
-    ia.style.width = `${a / tot * 100}%`; ib.style.width = `${b / tot * 100}%`;
-    ia.style.animationDelay = ib.style.animationDelay = `${i * 60}ms`;
-    tug.append(ia, ib); tug.setAttribute('aria-hidden', 'true');
-    const tr = h('tr', a > b ? 'lead-1' : b > a ? 'lead-2' : '', h('th', '', label), h('td', 'v l p1', a), h('td', '', tug), h('td', 'v r p2', b));
-    tr.firstChild.setAttribute('scope', 'row');
-    body.appendChild(tr);
-  });
-  table.appendChild(body);
-  $('h2h').appendChild(table);
-
-  /* ---- key moments: facts read straight from the commands, each a link into the map ---- */
-  const sec = t => Math.floor(t / 1000);
-  const firstOf = (p, test) => byP[p].find(test) || null;
-  const label = (n, what) => (/^#\d+$/.test(n) ? `${what || 'tech'} ${n}` : n);   // ids the parser has no name for
-  const moments = [];
-  [1, 2].forEach(p => {
-    const reached = Object.fromEntries(M.ages.filter(a => a.p === p).map(a => [a.age + ' Age', a.t]));
-    ['Feudal Age', 'Castle Age', 'Imperial Age'].forEach(age => {
-      const clicks = byP[p].filter(e => e.k === 'RESEARCH' && e.name === age), r = reached[age];
-      const click = r != null ? clicks.filter(e => e.t <= r).pop() || clicks[0] : clicks[0];
-      if (click) moments.push({ t: click.t, p, what: `clicked ${age}` });
-      if (r != null) moments.push({ t: r, p, what: `reached ${age}`, big: true });
-    });
-    const mb = firstOf(p, e => e.k === 'BUILD' && e.c === 'mil');
-    if (mb) moments.push({ t: mb.t, p, what: `first military building: ${mb.name}` });
-    const army = firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil');
-    if (army) moments.push({ t: army.t, p, what: `first army queued: ${army.name}${army.n > 1 ? ' ×' + army.n : ''}` });
-    const tc = firstOf(p, e => e.k === 'BUILD' && e.name === 'Town Center');
-    if (tc) moments.push({ t: tc.t, p, what: 'extra town centre placed' });
-    const castle = firstOf(p, e => e.k === 'BUILD' && e.name === 'Castle');
-    if (castle) moments.push({ t: castle.t, p, what: 'castle placed' });
-    const r = K.resignOf(p);
-    if (r) moments.push({ t: r.t, p, what: 'resigned', big: true });
-  });
-  moments.sort((a, b) => a.t - b.t);
-  $('moments').append(...moments.map(m => {
-    const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ' + m.what), h('span', 'go', 'map ▸'));
-    a.href = K.url('map.html', `t=${sec(m.t)}`);
-    a.setAttribute('aria-label', `${fmt(m.t)}: ${K.pname(m.p)} ${m.what}. Open the map at this time`);
-    return h('li', m.big ? 'big' : '', a);
-  }));
-  if (!moments.length) $('moments').append(h('li', 'dim', 'No age-ups, military or resign in this replay.'));
-
-  /* ---- deep dives: one table per topic, the recorder on the left ---- */
-  const count = (p, test, by) => byP[p].filter(test).reduce((n, e) => n + (by ? e.n || 1 : 1), 0);
-  const tally2 = (p, test) => { const m = new Map(); byP[p].filter(test).forEach(e => m.set(e.name, (m.get(e.name) || 0) + (e.n || 1))); return [...m].sort((a, b) => b[1] - a[1]); };
-  const list = (pairs, max) => pairs.length ? pairs.slice(0, max || 99).map(([n, c]) => `${label(n)} ${c}`).join(' · ') : '—';
-  const firsts = (p, test) => { const seen = new Set(); return byP[p].filter(e => test(e) && !seen.has(e.name) && seen.add(e.name)); };   // a re-click counts once
-  const at = e => (e ? `${label(e.name)} at ${fmt(e.t)}` : '—');
-  const ageOf = (p, t) => { let i = 0; [1, 2, 3].forEach(k => { if (T[p][k] !== null && T[p][k] <= t) i = k; }); return i; };
-  function cmp(rows) {
-    const t = h('table', 'cmp'), head = h('thead', '', h('tr', '', h('th', '', ''), h('th', cls(1), PN[1].name), h('th', cls(2), PN[2].name)));
-    head.querySelector('th').append(h('span', 'sr-only', 'measure'));
-    const body = h('tbody');
-    rows.forEach(([lab, f]) => { const tr = h('tr', '', h('th', '', lab), h('td', '', f(1)), h('td', '', f(2))); tr.firstChild.setAttribute('scope', 'row'); body.appendChild(tr); });
-    t.append(head, body); return t;
-  }
-  const vilByAge = p => { const c = [0, 0, 0, 0]; byP[p].forEach(e => { if (e.k === 'DE_QUEUE' && e.c === 'vil') c[ageOf(p, e.t)] += e.n || 1; }); return c.map((n, i) => `${AGES[i][0]} ${n}`).join(' · '); };
-  $('eco').appendChild(cmp([
-    ['villagers queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'vil', true)],
-    ['… by age (D · F · C · I)', vilByAge],
-    ['Loom', p => { const e = firstOf(p, x => x.k === 'RESEARCH' && x.name === 'Loom'); return e ? fmt(e.t) : '—'; }],
-    ['extra town centres', p => count(p, e => e.k === 'BUILD' && e.name === 'Town Center')],
-    ['farms placed', p => count(p, e => e.k === 'BUILD' && e.name === 'Farm')],
-    ['houses placed', p => count(p, e => e.k === 'BUILD' && e.name === 'House')],
-    ['eco upgrades', p => firsts(p, e => e.k === 'RESEARCH' && e.c === 'eco' && e.name !== 'Loom').map(e => `${e.name} ${fmt(e.t)}`).join(' · ') || '—'],
-  ]));
-  $('mil').appendChild(cmp([
-    ['army queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'mil', true)],
-    ['most queued', p => list(tally2(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'), 6)],
-    ['first military building', p => at(firstOf(p, e => e.k === 'BUILD' && e.c === 'mil'))],
-    ['first army queued', p => at(firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'))],
-    ['military buildings', p => list(tally2(p, e => e.k === 'BUILD' && e.c === 'mil'))],
-    ['military upgrades', p => count(p, e => e.k === 'RESEARCH' && ['smith', 'unit', 'mil', 'univ'].includes(e.c))],
-  ]));
-
-  /* ---- build order: buildings, queues and researches up to the Feudal click, then to the Castle click ---- */
-  function steps(p, from, to) {
-    const out = [];
-    byP[p].forEach(e => {
-      if (e.t < from || e.t > to) return;
-      let kind, name;
-      if (e.k === 'BUILD') { kind = e.c === 'mil' ? 'mil' : 'b'; name = label(e.name, 'building'); }
-      else if (e.k === 'DE_QUEUE') { kind = e.c === 'vil' ? 'vil' : e.c === 'mil' ? 'mil' : 'q'; name = label(e.name, 'unit'); }
-      else if (e.k === 'RESEARCH') { kind = e.c === 'age' ? 'age' : 'r'; name = label(e.name); }
-      else return;
-      const last = out[out.length - 1];
-      if (last && last.name === name && kind !== 'age') { last.n += e.n || 1; return; }   // runs of the same thing read as one line
-      out.push({ t: e.t, kind, name, n: e.n || 1 });
-    });
-    return out;
-  }
-  const clickOf = (p, age, after) => (byP[p].filter(e => e.k === 'RESEARCH' && e.name === age && e.t >= after).find(e => {
-    const r = M.ages.find(a => a.p === p && a.age + ' Age' === age); return !r || e.t <= r.t; }) || null);
-  const bo = h('div', 'bo');
-  [1, 2].forEach(p => {
-    const col = h('div', ''), feudal = clickOf(p, 'Feudal Age', 0), castle = feudal && clickOf(p, 'Castle Age', feudal.t);
-    col.append(h('h3', cls(p), PN[p].name));
-    const phase = (title, from, to, cap) => {
-      const st = steps(p, from, to), ol = h('ol');
-      st.slice(0, cap).forEach(x => ol.appendChild(h('li', 'k-' + x.kind, h('span', 't', fmt(x.t)), `${x.name}${x.n > 1 ? ' ×' + x.n : ''}`)));
-      if (st.length > cap) ol.appendChild(h('li', 'dim', h('span', 't', '…'), `${st.length - cap} more until ${fmt(to)}`));
-      col.append(h('h4', '', title), ol);
+  /* everything below the first screen is built after the summary has painted */
+  requestAnimationFrame(() => setTimeout(rest, 0));
+  function rest() {
+    /* ---- head to head ---- */
+    const mins = D / 60000;
+    const tally = p => {
+      const s = { acts: 0, vil: 0, army: 0, eco: 0, mil: 0, tech: 0 };
+      byP[p].forEach(x => {
+        s.acts++;
+        if (x.k === 'BUILD') { if (x.c === 'eco') s.eco++; else if (x.c === 'mil') s.mil++; }
+        else if (x.k === 'DE_QUEUE') { if (x.c === 'vil') s.vil += x.n || 0; else if (x.c === 'mil') s.army += x.n || 0; }
+        else if (x.k === 'RESEARCH') s.tech++;
+      });
+      s.apm = Math.round(s.acts / mins);
+      return s;
     };
-    phase(feudal ? `Dark Age · to the Feudal click at ${fmt(feudal.t)}` : 'Dark Age · first 30 steps', 0, feudal ? feudal.t : D, 40);
-    if (feudal) phase(castle ? `Feudal Age · to the Castle click at ${fmt(castle.t)}` : 'Feudal Age · next 30 steps', feudal.t + 1, castle ? castle.t : D, castle ? 40 : 30);
-    bo.appendChild(col);
-  });
-  $('bo').append(bo, h('p', 'note', 'Placed and queued, not finished: a cancelled order still shows. Runs of the same unit or building are folded into one line (×n).'));
+    const S = { 1: tally(1), 2: tally(2) };
+    const rows = [['apm', 'actions / min'], ['vil', 'villagers queued'], ['army', 'army queued'], ['eco', 'eco buildings placed'], ['mil', 'military buildings placed'], ['tech', 'researches']];
+    const table = h('table', 'h2h grow'), body = h('tbody');
+    const cap = h('caption', 'sr-only', `${PN[1].name} on the left, ${PN[2].name} on the right`); table.appendChild(cap);
+    rows.forEach(([k, label], i) => {
+      const a = S[1][k], b = S[2][k], tot = a + b || 1, tug = h('div', 'tug');
+      const ia = h('i', 'a'), ib = h('i', 'b');
+      ia.style.width = `${a / tot * 100}%`; ib.style.width = `${b / tot * 100}%`;
+      ia.style.animationDelay = ib.style.animationDelay = `${i * 60}ms`;
+      tug.append(ia, ib); tug.setAttribute('aria-hidden', 'true');
+      const tr = h('tr', a > b ? 'lead-1' : b > a ? 'lead-2' : '', h('th', '', label), h('td', 'v l p1', a), h('td', '', tug), h('td', 'v r p2', b));
+      tr.firstChild.setAttribute('scope', 'row');
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+    $('h2h').appendChild(table);
 
-  /* ---- details ---- */
-  const kv = (k, v) => [h('dt', '', k), h('dd', '', v)];
-  $('kv').append(
-    ...[1, 2].flatMap(p => kv(`profile id`, h('span', '', h('span', cls(p), PN[p].name), ' ', h('span', 'val', PN[p].profile_id || '—')))),
-    ...(M.game_name ? kv('game name', M.game_name) : []),
-    ...kv('replay', M.file),
-    ...kv('save version', String(M.save_version)));
+    /* ---- key moments: facts read straight from the commands, each a link into the map ---- */
+    const sec = t => Math.floor(t / 1000);
+    const firstOf = (p, test) => byP[p].find(test) || null;
+    const label = (n, what) => (/^#\d+$/.test(n) ? `${what || 'tech'} ${n}` : n);   // ids the parser has no name for
+    const moments = [];
+    [1, 2].forEach(p => {
+      const reached = Object.fromEntries(M.ages.filter(a => a.p === p).map(a => [a.age + ' Age', a.t]));
+      ['Feudal Age', 'Castle Age', 'Imperial Age'].forEach(age => {
+        const clicks = byP[p].filter(e => e.k === 'RESEARCH' && e.name === age), r = reached[age];
+        const click = r != null ? clicks.filter(e => e.t <= r).pop() || clicks[0] : clicks[0];
+        if (click) moments.push({ t: click.t, p, what: `clicked ${age}` });
+        if (r != null) moments.push({ t: r, p, what: `reached ${age}`, big: true });
+      });
+      const mb = firstOf(p, e => e.k === 'BUILD' && e.c === 'mil');
+      if (mb) moments.push({ t: mb.t, p, what: `first military building: ${mb.name}` });
+      const army = firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil');
+      if (army) moments.push({ t: army.t, p, what: `first army queued: ${army.name}${army.n > 1 ? ' ×' + army.n : ''}` });
+      const tc = firstOf(p, e => e.k === 'BUILD' && e.name === 'Town Center');
+      if (tc) moments.push({ t: tc.t, p, what: 'extra town centre placed' });
+      const castle = firstOf(p, e => e.k === 'BUILD' && e.name === 'Castle');
+      if (castle) moments.push({ t: castle.t, p, what: 'castle placed' });
+      const r = K.resignOf(p);
+      if (r) moments.push({ t: r.t, p, what: 'resigned', big: true });
+    });
+    moments.sort((a, b) => a.t - b.t);
+    $('moments').append(...moments.map(m => {
+      const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ' + m.what), h('span', 'go', 'map ▸'));
+      a.href = K.url('map.html', `t=${sec(m.t)}`);
+      a.setAttribute('aria-label', `${fmt(m.t)}: ${K.pname(m.p)} ${m.what}. Open the map at this time`);
+      return h('li', m.big ? 'big' : '', a);
+    }));
+    if (!moments.length) $('moments').append(h('li', 'dim', 'No age-ups, military or resign in this replay.'));
 
-  /* share card (#4): built on first open from the one assembler, then reused by preview, share and text */
-  let card = null;
-  function build() {
-    if (card) return card;
-    const data = HKShare.buildCardData(M, { slug: HK.slug(), link: HK.publicLink('match.html'), mapImage: HKShare.renderMapImage(M) });
-    return (card = { data, svg: HKShare.generateShareCardSVG(data), text: HKShareText.buildShareText(data), file: `hawkeye-${data.slug || 'game'}.png` });
+    /* ---- deep dives: one table per topic, the recorder on the left ---- */
+    const count = (p, test, by) => byP[p].filter(test).reduce((n, e) => n + (by ? e.n || 1 : 1), 0);
+    const tally2 = (p, test) => { const m = new Map(); byP[p].filter(test).forEach(e => m.set(e.name, (m.get(e.name) || 0) + (e.n || 1))); return [...m].sort((a, b) => b[1] - a[1]); };
+    const list = (pairs, max) => pairs.length ? pairs.slice(0, max || 99).map(([n, c]) => `${label(n)} ${c}`).join(' · ') : '—';
+    const firsts = (p, test) => { const seen = new Set(); return byP[p].filter(e => test(e) && !seen.has(e.name) && seen.add(e.name)); };   // a re-click counts once
+    const at = e => (e ? `${label(e.name)} at ${fmt(e.t)}` : '—');
+    const ageOf = (p, t) => { let i = 0; [1, 2, 3].forEach(k => { if (T[p][k] !== null && T[p][k] <= t) i = k; }); return i; };
+    function cmp(rows) {
+      const t = h('table', 'cmp'), head = h('thead', '', h('tr', '', h('th', '', ''), h('th', cls(1), PN[1].name), h('th', cls(2), PN[2].name)));
+      head.querySelector('th').append(h('span', 'sr-only', 'measure'));
+      const body = h('tbody');
+      rows.forEach(([lab, f]) => { const tr = h('tr', '', h('th', '', lab), h('td', '', f(1)), h('td', '', f(2))); tr.firstChild.setAttribute('scope', 'row'); body.appendChild(tr); });
+      t.append(head, body); return t;
+    }
+    const vilByAge = p => { const c = [0, 0, 0, 0]; byP[p].forEach(e => { if (e.k === 'DE_QUEUE' && e.c === 'vil') c[ageOf(p, e.t)] += e.n || 1; }); return c.map((n, i) => `${AGES[i][0]} ${n}`).join(' · '); };
+    $('eco').appendChild(cmp([
+      ['villagers queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'vil', true)],
+      ['… by age (D · F · C · I)', vilByAge],
+      ['Loom', p => { const e = firstOf(p, x => x.k === 'RESEARCH' && x.name === 'Loom'); return e ? fmt(e.t) : '—'; }],
+      ['extra town centres', p => count(p, e => e.k === 'BUILD' && e.name === 'Town Center')],
+      ['farms placed', p => count(p, e => e.k === 'BUILD' && e.name === 'Farm')],
+      ['houses placed', p => count(p, e => e.k === 'BUILD' && e.name === 'House')],
+      ['eco upgrades', p => firsts(p, e => e.k === 'RESEARCH' && e.c === 'eco' && e.name !== 'Loom').map(e => `${e.name} ${fmt(e.t)}`).join(' · ') || '—'],
+    ]));
+    $('mil').appendChild(cmp([
+      ['army queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'mil', true)],
+      ['most queued', p => list(tally2(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'), 6)],
+      ['first military building', p => at(firstOf(p, e => e.k === 'BUILD' && e.c === 'mil'))],
+      ['first army queued', p => at(firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'))],
+      ['military buildings', p => list(tally2(p, e => e.k === 'BUILD' && e.c === 'mil'))],
+      ['military upgrades', p => count(p, e => e.k === 'RESEARCH' && ['smith', 'unit', 'mil', 'univ'].includes(e.c))],
+    ]));
+
+    /* ---- build order: buildings, queues and researches up to the Feudal click, then to the Castle click ---- */
+    function steps(p, from, to) {
+      const out = [];
+      byP[p].forEach(e => {
+        if (e.t < from || e.t > to) return;
+        let kind, name;
+        if (e.k === 'BUILD') { kind = e.c === 'mil' ? 'mil' : 'b'; name = label(e.name, 'building'); }
+        else if (e.k === 'DE_QUEUE') { kind = e.c === 'vil' ? 'vil' : e.c === 'mil' ? 'mil' : 'q'; name = label(e.name, 'unit'); }
+        else if (e.k === 'RESEARCH') { kind = e.c === 'age' ? 'age' : 'r'; name = label(e.name); }
+        else return;
+        const last = out[out.length - 1];
+        if (last && last.name === name && kind !== 'age') { last.n += e.n || 1; return; }   // runs of the same thing read as one line
+        out.push({ t: e.t, kind, name, n: e.n || 1 });
+      });
+      return out;
+    }
+    const clickOf = (p, age, after) => (byP[p].filter(e => e.k === 'RESEARCH' && e.name === age && e.t >= after).find(e => {
+      const r = M.ages.find(a => a.p === p && a.age + ' Age' === age); return !r || e.t <= r.t; }) || null);
+    const bo = h('div', 'bo');
+    [1, 2].forEach(p => {
+      const col = h('div', ''), feudal = clickOf(p, 'Feudal Age', 0), castle = feudal && clickOf(p, 'Castle Age', feudal.t);
+      col.append(h('h3', cls(p), PN[p].name));
+      const phase = (title, from, to, cap) => {
+        const st = steps(p, from, to), ol = h('ol');
+        st.slice(0, cap).forEach(x => ol.appendChild(h('li', 'k-' + x.kind, h('span', 't', fmt(x.t)), `${x.name}${x.n > 1 ? ' ×' + x.n : ''}`)));
+        if (st.length > cap) ol.appendChild(h('li', 'dim', h('span', 't', '…'), `${st.length - cap} more until ${fmt(to)}`));
+        col.append(h('h4', '', title), ol);
+      };
+      phase(feudal ? `Dark Age · to the Feudal click at ${fmt(feudal.t)}` : 'Dark Age · first 30 steps', 0, feudal ? feudal.t : D, 40);
+      if (feudal) phase(castle ? `Feudal Age · to the Castle click at ${fmt(castle.t)}` : 'Feudal Age · next 30 steps', feudal.t + 1, castle ? castle.t : D, castle ? 40 : 30);
+      bo.appendChild(col);
+    });
+    $('bo').append(bo, h('p', 'note', 'Placed and queued, not finished: a cancelled order still shows. Runs of the same unit or building are folded into one line (×n).'));
+
+    /* ---- details ---- */
+    const kv = (k, v) => [h('dt', '', k), h('dd', '', v)];
+    $('kv').append(
+      ...[1, 2].flatMap(p => kv(`profile id`, h('span', '', h('span', cls(p), PN[p].name), ' ', h('span', 'val', PN[p].profile_id || '—')))),
+      ...(M.game_name ? kv('game name', M.game_name) : []),
+      ...kv('replay', M.file),
+      ...kv('save version', String(M.save_version)));
+
+    /* share card (#4): built on first open from the one assembler, then reused by preview, share and text */
+    let card = null;
+    function build() {
+      if (card) return card;
+      const data = HKShare.buildCardData(M, { slug: HK.slug(), link: HK.publicLink('match.html'), mapImage: HKShare.renderMapImage(M) });
+      return (card = { data, svg: HKShare.generateShareCardSVG(data), text: HKShareText.buildShareText(data), file: `hawkeye-${data.slug || 'game'}.png` });
+    }
+    const note = msg => { $('shareNote').textContent = msg; };
+    function toggle() {
+      const open = $('shareBody').hidden;
+      $('shareBody').hidden = !open; $('bShare').setAttribute('aria-expanded', open); $('bShare').textContent = open ? 'Hide the card ▾' : 'Show the card ▸';
+      if (open) { const c = build(); $('shareImg').src = HKShare.svgToDataURL(c.svg); $('shareImg').alt = c.text; }
+    }
+    $('bShare').onclick = toggle;
+    $('bSend').onclick = async () => {
+      note('minting…');
+      try { const c = build(), r = await HKShare.shareCard(c.svg, 'Hawkeye', c.text, c.file); note(r === 'shared' ? '✓ shared' : r === 'downloaded' ? `✓ saved ${c.file}` : 'cancelled'); }
+      catch (e) { note('× ' + e.message); }
+    };
+    $('bText').onclick = async () => {
+      try { await navigator.clipboard.writeText(build().text); note('✓ text copied'); }
+      catch { note(build().text); }
+    };
+    window.addEventListener('keydown', e => { if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target.tagName)) toggle(); });
+
+    /* ---- in-page index: marks where you are, opens a closed deep dive it points at, honours #section links ---- */
+    const toc = [...document.querySelectorAll('#toc a')];
+    const reveal = hash => { const t = hash && hash.length > 1 && document.getElementById(hash.slice(1)); if (t && t.tagName === 'DETAILS') t.open = true; return t; };
+    toc.forEach(a => a.addEventListener('click', () => reveal(a.hash)));
+    let here = null;
+    const mark = () => {
+      let cur = toc[0];
+      toc.forEach(a => { const t = document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 130) cur = a; });
+      if (cur === here) return; here = cur;
+      toc.forEach(a => (a === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      $('toc').scrollLeft = Math.max(0, cur.offsetLeft - 24);        // keep the current chip in sight on phones
+    };
+    $('wrap').addEventListener('scroll', mark, { passive: true }); window.addEventListener('scroll', mark, { passive: true });
+    window.addEventListener('hashchange', () => reveal(location.hash));
+    const deep = reveal(location.hash);
+    if (deep) deep.scrollIntoView();                                 // the content arrived after the browser tried
+    mark();
   }
-  const note = msg => { $('shareNote').textContent = msg; };
-  function toggle() {
-    const open = $('shareBody').hidden;
-    $('shareBody').hidden = !open; $('bShare').setAttribute('aria-expanded', open); $('bShare').textContent = open ? 'Hide the card ▾' : 'Show the card ▸';
-    if (open) { const c = build(); $('shareImg').src = HKShare.svgToDataURL(c.svg); $('shareImg').alt = c.text; }
-  }
-  $('bShare').onclick = toggle;
-  $('bSend').onclick = async () => {
-    note('minting…');
-    try { const c = build(), r = await HKShare.shareCard(c.svg, 'Hawkeye', c.text, c.file); note(r === 'shared' ? '✓ shared' : r === 'downloaded' ? `✓ saved ${c.file}` : 'cancelled'); }
-    catch (e) { note('× ' + e.message); }
-  };
-  $('bText').onclick = async () => {
-    try { await navigator.clipboard.writeText(build().text); note('✓ text copied'); }
-    catch { note(build().text); }
-  };
-  window.addEventListener('keydown', e => { if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target.tagName)) toggle(); });
-
-  /* ---- in-page index: marks where you are, opens a closed deep dive it points at, honours #section links ---- */
-  const toc = [...document.querySelectorAll('#toc a')];
-  const reveal = hash => { const t = hash && hash.length > 1 && document.getElementById(hash.slice(1)); if (t && t.tagName === 'DETAILS') t.open = true; return t; };
-  toc.forEach(a => a.addEventListener('click', () => reveal(a.hash)));
-  let here = null;
-  const mark = () => {
-    let cur = toc[0];
-    toc.forEach(a => { const t = document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 130) cur = a; });
-    if (cur === here) return; here = cur;
-    toc.forEach(a => (a === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    $('toc').scrollLeft = Math.max(0, cur.offsetLeft - 24);        // keep the current chip in sight on phones
-  };
-  $('wrap').addEventListener('scroll', mark, { passive: true }); window.addEventListener('scroll', mark, { passive: true });
-  window.addEventListener('hashchange', () => reveal(location.hash));
-  const deep = reveal(location.hash);
-  if (deep) deep.scrollIntoView();                                 // the content arrived after the browser tried
-  mark();
 
   K.boot(K.bootLines('overview'), () => K.status('overview · open the map or flows for more', M.file));
 });

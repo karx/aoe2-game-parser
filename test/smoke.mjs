@@ -146,6 +146,12 @@ pp.on('pageerror', e => logs.push('phone pageerror: ' + e.message));
 await pp.goto(BASE + showcaseGame);
 await pp.waitForSelector('#moments li');
 check(await pp.$$eval('details.dd', ds => ds.every(d => !d.open)), 'phone: deep dives start closed');
+const wide = [];
+for (const u of ['', 'about.html', showcaseGame, showcaseGame.replace('match.html', 'map.html'), showcaseGame.replace('match.html', 'flows.html')]) {
+  const pg = await phone.newPage(); await pg.goto(BASE + u); await pg.waitForTimeout(1500);
+  if (await pg.evaluate(() => innerWidth) !== 390) wide.push(u || 'index'); await pg.close();
+}
+check(!wide.length, 'phone: no page is wider than the screen' + (wide.length ? ': ' + wide.join(', ') : ''));
 await pp.evaluate(() => scrollTo(0, 1500)); await pp.waitForTimeout(200);
 check(await pp.$eval('#toc', t => Math.round(t.getBoundingClientRect().top)) === 0, 'phone: the in-page index sticks to the top');
 check(await pp.$$eval('#top a', as => as.filter(a => a.offsetParent && !a.classList.contains('skip')).every(a => a.getBoundingClientRect().height >= 44)), 'phone: header targets are 44px');

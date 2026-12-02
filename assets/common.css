@@ -36,7 +36,7 @@ button:hover, button:focus-visible { color: var(--yellow); }
 button.on { color: var(--yellow); }
 input[type=range] { accent-color: var(--orange); }
 
-#shell { display: grid; grid-template-rows: auto 1fr auto 18px; height: 100vh; }
+#shell { display: grid; grid-template-rows: auto 1fr auto 18px; grid-template-columns: minmax(0, 1fr); height: 100vh; }   /* the column never grows to fit a wide child */
 #shell.two { grid-template-rows: auto 1fr 18px; }
 
 /* ---- the one header: brand · breadcrumb · views of this game · site places · meta. Current = amber + 2px rule. ---- */

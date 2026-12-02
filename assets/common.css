@@ -107,6 +107,7 @@ kbd { color: var(--amber); font: inherit; }
 .btn:hover { color: var(--orange); border-color: var(--orange); }
 .btn.primary { color: #000; background: var(--orange); border-color: var(--orange); font-weight: 700; }
 .btn.primary:hover { background: var(--yellow); border-color: var(--yellow); color: #000; }
+.btn[hidden] { display: none; }
 .fail { max-width: 640px; margin: 0 auto; padding: 64px 24px; font: 14px/1.5 var(--font); }
 .fail .eyebrow { color: var(--orange); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; margin: 0 0 24px; }
 .fail h1 { font-size: 20px; font-weight: 400; color: var(--text); margin: 0 0 8px; overflow-wrap: anywhere; }

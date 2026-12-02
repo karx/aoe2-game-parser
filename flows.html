@@ -433,7 +433,7 @@ HK.page(() => {
   function rowsTable(t, end) {
     const i = { si: Math.min(NS - 1, Math.floor(t / STEP)), b3: Math.min(N30 - 1, Math.floor(t / B30)), end };
     const cell = (p, v) => `<td class="r ${K.PCLS[p]}">${v}</td>`;
-    return `<table><tr><th></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
+    return `<table><tr><th><span class="sr-only">measure</span></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
       ROWS.map(([l, f]) => f ? `<tr><td class="dim">${l}</td>${cell(1, f(1, t, i))}${cell(2, f(2, t, i))}</tr>`
         : `<tr class="band"><td colspan="3">${l.toUpperCase()}</td></tr>`).join('') + '</table>';
   }
@@ -460,7 +460,7 @@ HK.page(() => {
       ['forward (closer to enemy)', p => blds[p].filter(b => b.fwd).length], ['forward military', p => blds[p].filter(b => b.fwd && b.c === 'mil').length],
       ['farthest', p => { const f = far(p); return f ? `${f.name} ${f.d.toFixed(0)}` : '—'; }]];
     const types = {}; [1, 2].forEach(p => blds[p].forEach(b => { (types[b.name] = types[b.name] || { 1: 0, 2: 0 })[p]++; }));
-    document.getElementById('spread').innerHTML = `<table><tr><th></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
+    document.getElementById('spread').innerHTML = `<table><tr><th><span class="sr-only">measure</span></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
       rows.map(([l, f]) => `<tr><td class="dim">${l}</td>${r(1)}${f(1)}</td>${r(2)}${f(2)}</td></tr>`).join('') +
       `<tr><td colspan="3" class="dim" style="padding-top:4px">by type</td></tr>` +
       Object.entries(types).sort((a, b) => (b[1][1] + b[1][2]) - (a[1][1] + a[1][2])).map(([n, c]) => `<tr><td class="dim">${n}</td>${r(1)}${c[1]}</td>${r(2)}${c[2]}</td></tr>`).join('') +
@@ -468,7 +468,7 @@ HK.page(() => {
   }
   function upgUI() {
     const r = p => `<td class="r ${K.PCLS[p]}">`;
-    document.getElementById('upg').innerHTML = `<table><tr><th></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
+    document.getElementById('upg').innerHTML = `<table><tr><th><span class="sr-only">measure</span></th><th class="r p1">${PN[1].name}</th><th class="r p2">${PN[2].name}</th></tr>` +
       CATS.map(c => `<tr><td class="dim">${CAT_NAME[c]}</td>${r(1)}${techs[1].filter(e => e.c === c).length}</td>${r(2)}${techs[2].filter(e => e.c === c).length}</td></tr>`).join('') + '</table>' +
       [1, 2].map(p => `<div style="margin-top:6px" class="${K.PCLS[p]}">${PN[p].name}</div>` +
         techs[p].filter(e => e.c !== 'age').map(e => `<div class="dim" style="font-size:10px"><span class="val">${fmt(e.t)}</span> ${e.name} <span>· ${CAT_NAME[e.c]}</span></div>`).join('')).join('') +

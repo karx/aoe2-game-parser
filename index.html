@@ -64,6 +64,7 @@
   .facts a { display: inline-block; padding: 2px 0; }
   .facts li::before { content: "▸ "; color: var(--amber); }
   .sample { display: inline-block; padding: 12px 0; }
+  .sample[hidden] { visibility: hidden; }   /* keep its line: the drop card below must not jump on phones */
   .sample .vsn { color: var(--dim-text); }
 
   #upload { margin: 0; scroll-margin-top: 16px; }
@@ -195,6 +196,7 @@
     </section>
 
 
+    <div id="libwrap" hidden>  <!-- shown once the library is read, so nothing below the hero jumps -->
     <div id="filterRow"><label for="filter" class="lbl">filter ▸</label><input id="filter" type="search" autocomplete="off" placeholder="player, profile id, civ, map or date" aria-describedby="filterKeys"><span class="dim" id="filterKeys"><kbd>/</kbd> to focus · <kbd>esc</kbd> to clear</span></div>
     <section class="lib" id="secUp" hidden aria-labelledby="hUp"><h2 id="hUp">Your uploads <span class="dim">(this browser)</span></h2><div class="scroll"><table class="games"></table></div><div id="undo"></div></section>
     <section class="lib" id="secShowcase" hidden aria-labelledby="hShow"><h2 id="hShow">Showcase</h2><div class="scroll"><table class="games"></table></div></section>
@@ -227,6 +229,7 @@ Docs: https://github.com/karx/aoe2-game-parser#readme</pre>
       <p class="full"><a class="more" href="https://github.com/karx/aoe2-game-parser#run-it-on-your-machine">options and troubleshooting ▸</a></p>
     </section>
     <p class="foot">A recorded game stores commands, not state: no resources, kills or unit positions. The winner comes from a resign; anything else shows as —.</p>
+    </div>
   </div></main>
   <footer id="status"></footer>
 </div>
@@ -293,6 +296,7 @@ Docs: https://github.com/karx/aoe2-game-parser#readme</pre>
   }
 
   function render() {
+    $('libwrap').hidden = false;
     const show = games.filter(g => g.group === 'showcase'), mine = games.filter(g => g.group === 'mine');
     $('secShowcase').hidden = !show.length;
     $('secUp').hidden = !ups.length && !removed.length;

@@ -54,6 +54,8 @@
   .card { border: 1px solid var(--border); background: var(--card); padding: 16px; margin-bottom: 16px; }
   .eyebrow { color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 12px; }
   .card > h2 { font-size: 11px; margin-bottom: 12px; }
+  /* room reserved for what the game data fills in, so the static cards below don't jump when it lands */
+  #summary { min-height: 240px; } #ages { min-height: 128px; } #h2h { min-height: 264px; }
   p { margin: 4px 0; }
 
   /* ---- match summary: who, which civ, who won, how long ---- */
@@ -127,6 +129,7 @@
   .kv dt { color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding-top: 2px; }
   .kv dd { margin: 0; overflow-wrap: anywhere; }
   @media (max-width: 640px) {
+    #summary { min-height: 420px; } #ages { min-height: 227px; } #h2h { min-height: 296px; }
     #wrap { padding: 16px 16px 40px; }
     .views { grid-template-columns: 1fr; }
     .matchup { grid-template-columns: minmax(0, 1fr); gap: 8px; }

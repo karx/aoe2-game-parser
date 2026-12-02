@@ -45,6 +45,7 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Hawkeye","url":"https://karx.github.io/aoe2-game-parser/flows.html","description":"Age of Empires II DE time charts from a replay: production, upgrades, building spread, army orders toward the enemy and actions per minute for both.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"kaaro"},"image":"https://karx.github.io/aoe2-game-parser/assets/og-image.png","featureList":["Isometric map layers with a time scrubber","Age-up lanes and production charts","Candidate fight moments","Share card for each game","In-browser replay upload","Local library through npx aoe2-hawkeye"],"inLanguage":"en","isAccessibleForFree":true,"potentialAction":[{"@type":"ViewAction","name":"Browse showcase games","target":"https://karx.github.io/aoe2-game-parser/"},{"@type":"UseAction","name":"Open your own replay","target":"https://karx.github.io/aoe2-game-parser/#upload"}]}</script>
 <!-- /seo -->
+<link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/common.css">
 <style>
   #shell { grid-template-rows: 28px 1fr 18px; }
@@ -55,7 +56,7 @@
   .mom:hover { background: var(--card); }
   .mom .t { color: var(--yellow); }
   .mom > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
-  .link { font-size: 10px; }
+  .link { font-size: 10px; display: inline-flex; align-items: center; min-height: 24px; padding: 0 4px; }
   summary { list-style: none; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
   summary h2 { display: inline; }
@@ -69,7 +70,7 @@
 <div id="shell">
   <header id="top"></header>
   <main id="main">
-    <div id="chartwrap"><canvas id="cv"></canvas></div>
+    <div id="chartwrap" tabindex="0" role="region" aria-label="time-flow charts, scrollable"><canvas id="cv"></canvas></div>
     <aside class="panel">
       <section><h2>At <span class="val" id="rdT">—</span> <span class="dim" id="pin"></span></h2><div id="readout" class="dim">move over the charts</div></section>
       <section><h2>Moments</h2><div id="moments"></div></section>

@@ -96,7 +96,7 @@ kbd { color: var(--amber); font: inherit; }
 
 /* narrow screens: stack the side panel under the main view and let the page scroll */
 @media (max-width: 820px) {
-  html, body { overflow: auto; }
+  html, body { overflow: visible; height: auto; }     /* the document scrolls, not a body box: fixes clipped pages and full-page capture */
   #shell { height: auto; min-height: 100vh; }
   #main { grid-template-columns: 1fr !important; }
   #stage { height: 62vh; }

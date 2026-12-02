@@ -178,7 +178,7 @@
         <ul class="facts">
           <li>1v1 <span class="val">.aoe2record</span> files from DE</li>
           <li>works in this browser, nothing to install</li>
-          <li>every game you've played: <a href="#mineCard">run it on your computer</a></li>
+          <li id="runLocal">every game you've played: <a href="#mineCard">run it on your computer</a></li>
         </ul>
         <a class="sample" id="sample" href="match.html" hidden>Or open a showcase game <span class="vsn" id="sampleName"></span> ▸</a>
       </div>
@@ -459,6 +459,7 @@ Docs: https://github.com/karx/aoe2-game-parser#readme</pre>
     const kids = [head, el('p', s.state === 'error' ? 'err' : 'ok', msg), el('p', 'dim', `games kept in ${app.data}`), note];
     kids.forEach(k => k.classList.add('full'));
     $('mineCard').replaceChildren(...kids);
+    $('runLocal').hidden = true;                                 // already running it
     if ($('mineCard').nextElementSibling !== $('filterRow')) $('filterRow').before($('mineCard'));   // the app's own status goes first
     return running;
   }

@@ -2,8 +2,8 @@
 
 Top-down "hawkeye" reviews of your Age of Empires II: Definitive Edition 1v1 games, rebuilt from each replay's commands.
 
-![Map layers](docs/map.png)
-![Time flows](docs/flows.png)
+![Map](docs/map.png)
+![Flows](docs/flows.png)
 
 [Run it on your machine](#run-it-on-your-machine) · [Ask your agent](#or-ask-your-agent) · [Troubleshooting](#troubleshooting) ·
 [Website](https://karx.github.io/aoe2-game-parser/) (showcase games, or open one replay in the browser) ·
@@ -69,12 +69,12 @@ Example: `npx aoe2-hawkeye --savegame "D:\replays" --port 61001`
 Tested on Windows. macOS and Linux are untested; there you will probably need `--savegame`.
 
 ## What you get
-- **Library**: showcase games, your games and browser uploads; filter by player, profile id, civ, map or date.
-- **Overview**: players, civs, result, age-up times, and a **share card**: a 1200×630 picture of the game to share or save, with a text version.
-- **Map layers**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics.
-- **Time flows**: age lanes, production, cumulative queues, build rate, actions per minute, army-order pressure, candidate moments.
+- **Library**: showcase games, your games and browser uploads; search, filter by map, civ or result, sort, and group by day, map or matchup. The address keeps the view, so a filtered list is a link.
+- **Overview**: the summary (players, civs, result, length, map), the story (age-ups and key moments, each a link into the map) and deep dives on economy, military and build order, plus a **share card**: a 1200×630 picture of the game to share or save, with a text version.
+- **Map**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics.
+- **Flows**: age lanes, production, cumulative queues, build rate, actions per minute, army-order pressure, candidate moments.
 
-The recorder of the replay is always orange, the opponent cyan. On the map, `[ link ]` (or `c`) copies a link to the moment and layers on screen;
+The recorder of the replay is always orange, the opponent cyan. The site's **About** page covers what a replay holds, privacy, a glossary and running it locally. On the map, `[ link ]` (or `c`) copies a link to the moment and layers on screen;
 links from your own computer open only there. Share cards show both players' names.
 
 ## Without installing

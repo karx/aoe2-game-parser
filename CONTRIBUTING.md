@@ -30,6 +30,15 @@ venv\Scripts\python tools\seo.py --check _site     # after build.py --out _site
 ```
 Both run in the Pages workflow before deploying.
 
+Browser smoke test (landing, library settings in the address, About, a real upload, the three match views and their
+deep links (#story, #build, map and flows #t=), the header on every page, a phone pass, errors, clean console, no outside requests besides
+the Pyodide runtime). Needs Google Chrome; the sample replay is aoc-mgz's own test file, so run bootstrap first:
+```
+venv\Scripts\python tools\build.py --out _site
+npm install
+npm run smoke                    # CHROME=<path> and SAMPLE=<.aoe2record> to override
+```
+
 ## Search and share tags
 The `<!-- seo -->` block in each page is generated: edit the table in `tools/seo.py`, run `python tools/seo.py`, commit.
 The public address comes from `homepage` in `package.json`; `robots.txt` repeats it. `build.py --out` writes `sitemap.xml`
@@ -44,7 +53,7 @@ Interaction decisions and their sources: [docs/INTERACTION-NOTES.md](docs/INTERA
 ## Layout
 | Path | What | In git |
 |---|---|---|
-| `index.html`, `match.html`, `map.html`, `flows.html`, `assets/` | the pages | yes |
+| `index.html`, `about.html`, `match.html`, `map.html`, `flows.html`, `assets/` | the pages | yes |
 | `bin/`, `lib/`, `package.json` | the npm app: server and replay scan | yes |
 | `tools/extract.py`, `tools/specs.py` | replay → match data | yes |
 | `tools/library.py`, `tools/ingest.py` | names, summaries, index, incremental parse | yes |
@@ -60,7 +69,7 @@ Interaction decisions and their sources: [docs/INTERACTION-NOTES.md](docs/INTERA
 and in the npm app: keep them to the standard library and the parser's dependencies. The Pyodide version is pinned in both
 `package.json` and `assets/parse-worker.js`; change them together.
 
-The "ask your agent" prompt appears in `README.md` and in `index.html`; keep the two identical.
+The "ask your agent" prompt appears in `README.md` and in `about.html`; keep the two identical (`npm run smoke` compares them).
 
 ## Parser
 Released `mgz` (PyPI 1.8.51) cannot read DE save v67.2+. `tools/bootstrap.py` clones
@@ -81,7 +90,7 @@ git add data && git commit -m "Publish games" && git push
 lobby game name when set); chat is removed. Every push to `main` that touches the site, tools or patch runs
 `.github/workflows/pages.yml`, which deploys what `tools/build.py --out _site` assembles. Replays and local games are never part of it.
 
-Forks: delete the games in `data/showcase/` and `data/matches/`, publish your own, change the repo links in `index.html`, set `homepage` in `package.json` and `robots.txt`, then run `python tools/seo.py`.
+Forks: delete the games in `data/showcase/` and `data/matches/`, publish your own, change the repo links in `about.html`, set `homepage` in `package.json` and `robots.txt`, then run `python tools/seo.py`.
 
 ## Release the npm package
 ```

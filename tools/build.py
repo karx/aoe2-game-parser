@@ -20,7 +20,7 @@ import library as L
 import seo
 
 ROOT = L.ROOT
-PAGES = ('index.html', 'match.html', 'map.html', 'flows.html', 'robots.txt', '.nojekyll')
+PAGES = ('index.html', 'about.html', 'match.html', 'map.html', 'flows.html', 'robots.txt', '.nojekyll')
 MARKER = '.hawkeye-site'
 DATASET = 'data/datasets/100.json'
 
@@ -84,9 +84,9 @@ def assemble(out):
 
 
 def sitemap(out, es):
-    """The library plus one address per published game."""
+    """The library, About, and one address per published game."""
     site = seo.SITE
-    urls = [(site, max((e['date'][:10] for e in es), default=''))]
+    urls = [(site, max((e['date'][:10] for e in es), default='')), (site + 'about.html', '')]
     urls += [(f"{site}match.html?m={urllib.parse.quote(e['slug'])}", e['date'][:10]) for e in es]
     body = ''.join(f'  <url><loc>{escape(u)}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>\n' for u, d in urls)
     with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as fh:

@@ -1,0 +1,173 @@
+// Browser smoke test for the built site: landing, library, About, upload a real replay, the three match views,
+// the header on every page, deep links (library settings, overview sections, map and flows #t=), errors.
+// Checks a clean console and that the only outside request is the Pyodide runtime.
+//
+//   python tools/build.py --out _site        (venv python; needs tools/bootstrap.py once)
+//   npm install && npm run smoke
+//
+// Env: SITE (default _site), CHROME (default: installed Google Chrome),
+//      SAMPLE (a 1v1 .aoe2record; default: aoc-mgz's de-66.3 test replay from vendor-aoc-mgz).
+import { createServer } from 'node:http';
+import { readFile, stat, writeFile, mkdtemp } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const SITE = path.resolve(ROOT, process.env.SITE || '_site');
+const SAMPLE = process.env.SAMPLE || path.join(ROOT, 'vendor-aoc-mgz/tests/recs/de-66.3.aoe2record');
+const RUNTIME = 'https://cdn.jsdelivr.net/pyodide/';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.zip': 'application/zip', '.woff2': 'font/woff2', '.txt': 'text/plain', '.json': 'application/json' };
+
+if (!existsSync(path.join(SITE, 'index.html'))) { console.error(`no site in ${SITE}: run python tools/build.py --out _site`); process.exit(2); }
+
+const server = createServer(async (req, res) => {
+  const p = path.join(SITE, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  try {
+    const f = (await stat(p)).isDirectory() ? path.join(p, 'index.html') : p;
+    res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(await readFile(f));
+  } catch { res.writeHead(404); res.end('not found'); }
+}).listen(0, '127.0.0.1');
+await new Promise(r => server.once('listening', r));
+const BASE = `http://127.0.0.1:${server.address().port}/`;
+
+let failed = 0;
+const check = (cond, msg) => { if (cond) console.log('  ok  ', msg); else { failed++; console.log('  FAIL', msg); } };
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, channel: process.env.CHROME ? undefined : 'chrome' });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const page = await ctx.newPage();
+const logs = [], outside = new Set();
+page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text())) logs.push(`${m.type()}: ${m.text()}`); });
+page.on('pageerror', e => logs.push('pageerror: ' + e.message));
+ctx.on('request', r => { const u = r.url(); if (/^https?:/.test(u) && !u.startsWith(BASE) && !u.startsWith(RUNTIME)) outside.add(u); });
+
+console.log('landing');
+await page.goto(BASE);
+check(/AoE2 replay/.test(await page.textContent('h1')), 'h1 says what it is');
+check(await page.locator('.hero .btn.primary').count() === 1, 'one orange action in the hero');
+check(/never uploaded/.test(await page.textContent('.trust')), 'trust line next to the action');
+await page.waitForSelector('#secShowcase tbody tr');
+const showcaseGame = await page.$eval('#secShowcase tbody tr a.vs', a => a.getAttribute('href'));
+check(await page.locator('#sample:not([hidden])').count() === 1, 'showcase sample link');
+check(await page.getAttribute('#top nav.site a[aria-current="page"]', 'href') === 'index.html', 'header: Library is the current place');
+check(await page.locator('#top a[href="about.html"]').count() === 1 && await page.locator('#top a[href="index.html#upload"]').count() === 1, 'header: About and Open a replay');
+await page.fill('#filter', 'zzzz-no-such-player');
+check(await page.isVisible('#empty') && /zzzz-no-such-player/.test(await page.textContent('#emptyMsg')), 'filter empty state names the filter');
+check(new URL(page.url()).searchParams.get('q') === 'zzzz-no-such-player', 'library: search kept in the address');
+await page.click('#clearFilter');
+check(!(await page.isVisible('#empty')) && !new URL(page.url()).search, 'clear filter clears the address too');
+
+console.log('library deep links');
+const showcase = await page.locator('#secShowcase tbody tr').count();
+const maps = await page.$$eval('#fMap option', o => o.length - 1);
+await page.goto(BASE + 'index.html?group=map');
+await page.waitForSelector('#groups section.lib');
+check(await page.locator('#groups section.lib').count() === maps && await page.inputValue('#fGroup') === 'map', `?group=map: one group per map (${maps})`);
+await page.goto(BASE + 'index.html?sort=long&group=none');
+await page.waitForSelector('#groups tbody tr');
+const lens = await page.$$eval('#groups tbody tr td.val', t => t.map(x => x.textContent.split(':').reduce((a, b) => a * 60 + +b, 0)));
+check(lens.length === showcase && lens.every((v, i) => !i || lens[i - 1] >= v), '?sort=long: longest first');
+await page.goto(BASE + 'index.html?result=loss');
+await page.waitForSelector('#groups tbody tr, #empty:not([hidden])');
+check(/of \d+ games/.test(await page.textContent('#libCount')) && await page.isVisible('#clearAll'), '?result=loss: filtered count and a clear button');
+const civ = await page.$eval('#fCiv option:nth-child(2)', o => o.value);
+await page.selectOption('#fCiv', civ);
+check(new URL(page.url()).searchParams.get('civ') === civ && (await page.$$eval('#groups tbody tr', r => r.map(x => x.textContent))).every(t => t.includes(civ)), 'civ filter: every row has the civ, and the address says so');
+await page.goto(BASE + 'index.html?map=No%20Such%20Map');
+await page.waitForSelector('#empty:not([hidden])');
+check(/map No Such Map/.test(await page.textContent('#emptyMsg')), 'unknown map in the address: empty state says why');
+await page.goto(BASE + '#upload');
+await page.waitForFunction(() => document.activeElement.id === 'pick', null, { timeout: 5000 }).catch(() => {});
+check(await page.evaluate(() => document.activeElement.id) === 'pick', '#upload lands on the replay picker');
+
+console.log('about');
+await page.goto(BASE + 'about.html');
+check(await page.getAttribute('#top nav.site a[aria-current="page"]', 'href') === 'about.html', 'header: About is the current place');
+check(await page.$$eval('#toc a', as => as.every(a => document.getElementById(a.hash.slice(1)))), 'about: every index link has a section');
+check(await page.locator('#self-host #runCmd').count() === 1 && await page.locator('#glossary dt').count() >= 6, 'about: self-host and glossary');
+const readme = await readFile(path.join(ROOT, 'README.md'), 'utf8');
+const prompt = (/### Or ask your agent[\s\S]*?```text\r?\n([\s\S]*?)\r?\n```/.exec(readme) || [])[1];
+check(prompt && (await page.textContent('#agentPrompt')) === prompt.replace(/\r\n/g, '\n'), 'about: agent prompt is identical to README');
+
+const dir = await mkdtemp(path.join(tmpdir(), 'hawkeye-smoke-'));
+const garbage = path.join(dir, 'garbage.aoe2record');
+await writeFile(garbage, Buffer.alloc(4096, 7));
+console.log('upload');
+await page.goto(BASE);
+await page.waitForSelector('#libwrap:not([hidden])');
+if (existsSync(SAMPLE)) {
+  const t0 = Date.now();
+  await page.setInputFiles('#file', SAMPLE);
+  await page.waitForSelector('.job.ok, .job.err', { timeout: 180000 });
+  check(await page.locator('.job.ok').count() === 1, `sample parsed in ${((Date.now() - t0) / 1000).toFixed(1)}s (cold, includes the runtime)`);
+  check(await page.locator('#secUp tbody tr').count() >= 1, 'upload listed under Your uploads');
+} else console.log('  skip  no sample replay at', SAMPLE);
+await page.setInputFiles('#file', garbage);
+await page.waitForFunction(() => document.querySelectorAll('.job.err').length >= 1, null, { timeout: 120000 });
+check(/cannot read/.test(await page.textContent('.job.err')), 'a damaged file gets a readable error');
+
+console.log('match views');
+const review = await page.getAttribute('.job.ok a.btn', 'href').catch(() => null)
+  || 'match.html?m=' + encodeURIComponent(await page.$eval('#secShowcase tbody tr a.vs', a => new URL(a.href).searchParams.get('m')));
+await page.goto(BASE + review);
+await page.waitForSelector('.h2h tbody tr');
+check(/vs/.test(await page.textContent('h1')), 'overview: matchup is the h1');
+check(await page.locator('.strip').count() === 2, 'overview: two age strips');
+check(await page.locator('.h2h tbody tr').count() === 6, 'overview: six head-to-head rows');
+const tab = async () => page.textContent('#top nav.tabs a[aria-current="page"]');
+check(await tab() === 'Overview' && await page.locator('#top .crumbs a[href="index.html"]').count() === 1, 'overview: Overview tab current, breadcrumb back to the Library');
+const ids = ['summary', 'story', 'versus', 'economy', 'military', 'build', 'views', 'share', 'details'];
+check((await page.$$eval('#toc a', as => as.map(a => a.hash.slice(1)))).join() === ids.join() && await page.evaluate(ids => ids.every(i => document.getElementById(i)), ids), 'overview: in-page index matches the sections, in order');
+check(await page.locator('#moments a[href*="map.html?m="][href*="#t="]').count() >= 3, 'overview: key moments link into the map at their time');
+check(await page.locator('#bo .bo ol li').count() > 10 && await page.locator('#eco .cmp tbody tr').count() >= 6, 'overview: build order and economy deep dives filled');
+const q = review.slice(review.indexOf('?'));
+await page.goto(BASE + 'match.html' + q + '#build');
+await page.waitForSelector('#bo .bo');
+await page.waitForTimeout(300);
+check(await page.$eval('#build', d => d.open) && await page.textContent('#toc a[aria-current]') === 'Build order', '#build: section open, index marks it');
+const mom = await page.$eval('#moments a', a => ({ href: a.getAttribute('href'), t: a.querySelector('.t').textContent }));
+await page.goto(BASE + mom.href);
+await page.waitForFunction(t => document.getElementById('clock') && document.getElementById('clock').textContent === t, mom.t, { timeout: 20000 }).catch(() => {});
+check(await page.textContent('#clock') === mom.t && await tab() === 'Map', `key moment opens the map at ${mom.t}, Map tab current`);
+check(await page.$eval('#cv', c => c.width > 0 && c.height > 0), 'map.html: canvas drawn');
+await page.goto(BASE + 'flows.html' + q + '#t=60');
+await page.waitForSelector('#top nav.tabs a[aria-current="page"]', { timeout: 20000 });
+await page.waitForTimeout(1200);
+check(await tab() === 'Flows' && await page.$eval('#cv', c => c.width > 0 && c.height > 0), 'flows.html: canvas drawn, Flows tab current');
+check(/pinned/.test(await page.textContent('#pin')) && await page.textContent('#rdT') === '1:00', 'flows #t=60: opens pinned at 1:00');
+
+console.log('phone');
+const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const pp = await phone.newPage();
+pp.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text())) logs.push(`phone ${m.type()}: ${m.text()}`); });
+pp.on('pageerror', e => logs.push('phone pageerror: ' + e.message));
+await pp.goto(BASE + showcaseGame);
+await pp.waitForSelector('#moments li');
+check(await pp.$$eval('details.dd', ds => ds.every(d => !d.open)), 'phone: deep dives start closed');
+await pp.evaluate(() => scrollTo(0, 1500)); await pp.waitForTimeout(200);
+check(await pp.$eval('#toc', t => Math.round(t.getBoundingClientRect().top)) === 0, 'phone: the in-page index sticks to the top');
+check(await pp.$$eval('#top a', as => as.filter(a => a.offsetParent && !a.classList.contains('skip')).every(a => a.getBoundingClientRect().height >= 44)), 'phone: header targets are 44px');
+await pp.goto(BASE); await pp.waitForSelector('#groups tbody tr');
+const shut = !(await pp.isVisible('#fMap'));
+await pp.click('#moreCtl');
+check(shut && await pp.isVisible('#fMap') && await pp.getAttribute('#moreCtl', 'aria-expanded') === 'true', 'phone: library filters one tap away');
+const wide = [];
+for (const u of ['', 'about.html', showcaseGame, showcaseGame.replace('match.html', 'map.html'), showcaseGame.replace('match.html', 'flows.html')]) {
+  const pg = await phone.newPage(); await pg.goto(BASE + u); await pg.waitForTimeout(1500);
+  if (await pg.evaluate(() => innerWidth) !== 390) wide.push(u || 'index'); await pg.close();
+}
+check(!wide.length, 'phone: no page is wider than the screen' + (wide.length ? ': ' + wide.join(', ') : ''));
+await phone.close();
+await page.goto(BASE + 'match.html?m=no-such-game');
+await page.waitForSelector('.fail h1');
+check(await page.locator('.fail a.btn.primary[href="index.html"]').count() === 1, 'missing game: page with a way back');
+
+console.log('hygiene');
+check(!logs.length, 'console clean' + (logs.length ? ':\n        ' + logs.join('\n        ') : ''));
+check(!outside.size, 'no outside requests besides the Pyodide runtime' + (outside.size ? ': ' + [...outside].join(', ') : ''));
+
+await browser.close(); server.close();
+console.log(failed ? `\n${failed} failed` : '\nall passed');
+process.exit(failed ? 1 : 0);

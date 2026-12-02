@@ -48,7 +48,7 @@
 <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/common.css">
 <style>
-  #shell { grid-template-rows: 28px 1fr 18px; grid-template-columns: minmax(0, 1fr); }
+  #shell { grid-template-rows: auto 1fr 18px; grid-template-columns: minmax(0, 1fr); }
   #wrap { overflow-y: auto; padding: 24px 24px 48px; font-size: 13px; line-height: 1.5; }
   #col { max-width: 1240px; margin: 0 auto; }
   .card { border: 1px solid var(--border); background: var(--card); padding: 16px; margin-bottom: 16px; }
@@ -166,8 +166,8 @@
 <body>
 <div id="shell">
   <header id="top">
-    <span class="brand">◈ Hawkeye</span><span class="crumb">▸ <b>Library</b></span>
-    <span class="nav"><a href="https://github.com/karx/aoe2-game-parser">GitHub</a></span>
+    <a class="skip" href="#wrap">Skip to content</a><a class="brand" href="index.html">◈ Hawkeye</a>
+    <nav class="site" aria-label="Hawkeye"><a href="index.html" aria-current="page">Library</a><a href="index.html#upload">Open a replay</a><a href="about.html">About</a></nav>
     <span class="meta" id="count"></span>
   </header>
   <main id="wrap"><div id="col">

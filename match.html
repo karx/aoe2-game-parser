@@ -48,7 +48,7 @@
 <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/common.css">
 <style>
-  #shell { grid-template-rows: 28px 1fr 18px; }
+  #shell { grid-template-rows: auto 1fr 18px; }
   #wrap { overflow-y: auto; padding: 24px 24px 48px; font-size: 13px; line-height: 1.5; }
   #col { max-width: 1040px; margin: 0 auto; }
   .card { border: 1px solid var(--border); background: var(--card); padding: 16px; margin-bottom: 16px; }
@@ -151,7 +151,7 @@
 </head>
 <body>
 <div id="shell">
-  <header id="top"></header>
+  <header id="top" class="game"></header>
   <main id="wrap"><div id="col">
     <section class="card" id="summary" aria-labelledby="title" data-h1></section>
     <section class="card" aria-labelledby="hAges"><h2 id="hAges">Age-ups</h2><div id="ages"></div></section>

@@ -78,7 +78,7 @@
 </head>
 <body>
 <div id="shell">
-  <header id="top"></header>
+  <header id="top" class="game"></header>
   <main id="main">
     <div id="stage">
       <canvas id="cv"></canvas>
@@ -145,7 +145,7 @@ HK.page(() => {
   const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, show: { 1: true, 2: true }, hover: null };
   const L = {}; LAYERS.forEach(l => { L[l.id] = l.on; });
 
-  K.chrome('Map Layers');
+  K.chrome('Map');
   document.getElementById('rng').max = M.duration;
 
   /* ---------- projection (affine tile -> screen) ---------- */
@@ -494,7 +494,7 @@ HK.page(() => {
     else if (k === 'f') { S.show[2] = !S.show[2]; layersUI(); }
   });
 
-  K.boot(K.bootLines('map layers'), () => {
+  K.boot(K.bootLines('map'), () => {
     const hp = new URLSearchParams(location.hash.slice(1));            // #t=1500&l=oheat,build&v=top&m=cum
     if (hp.has('l')) { const on = hp.get('l').split(','); LAYERS.forEach(l => { L[l.id] = on.includes(l.id); }); }
     if (hp.get('v') === 'top') S.iso = false;

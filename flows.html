@@ -48,7 +48,7 @@
 <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/common.css">
 <style>
-  #shell { grid-template-rows: 28px 1fr 18px; }
+  #shell { grid-template-rows: auto 1fr 18px; }
   #main { display: grid; grid-template-columns: 1fr 320px; min-height: 0; }
   #chartwrap { position: relative; overflow-y: auto; min-height: 0; }
   #cv { display: block; width: 100%; }
@@ -68,7 +68,7 @@
 </head>
 <body>
 <div id="shell">
-  <header id="top"></header>
+  <header id="top" class="game"></header>
   <main id="main">
     <div id="chartwrap" tabindex="0" role="region" aria-label="time-flow charts, scrollable"><canvas id="cv"></canvas></div>
     <aside class="panel">
@@ -87,7 +87,7 @@
 <script>
 HK.page(() => {
   const { M, COL, PCOL, PN, byP, fmt, upper, ageAt, OPP, ORDER_KINDS } = K;
-  K.chrome('Time Flows');
+  K.chrome('Flows');
   const D = M.duration, BIN = 60000, NB = Math.ceil(D / BIN), B30 = 30000, N30 = Math.ceil(D / B30);
   const ZONE = 28;   // tiles: an order "toward the enemy" lands within this radius of the enemy start
   const start = p => PN[p].start;
@@ -497,7 +497,7 @@ HK.page(() => {
   });
   window.addEventListener('resize', layout);
 
-  K.boot(K.bootLines('time flows'), () => {
+  K.boot(K.bootLines('flows'), () => {
     layout(); totals(); momentsUI(); spreadUI(); upgUI(); readout();
     K.status(...STATUS);
   });

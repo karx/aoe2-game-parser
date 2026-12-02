@@ -32,6 +32,7 @@ button:hover, button:focus-visible { color: var(--yellow); }
 /* one visible focus ring everywhere: 2px, yellow = "the cursor is here" in Hawkeye's colour grammar */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 #wrap, #main { position: relative; }   /* keeps .sr-only text inside the scroller, so the page itself never scrolls */
+#wrap { scrollbar-gutter: stable; }       /* room for the scrollbar from the start: the column does not jump sideways when the library arrives */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 button.on { color: var(--yellow); }
 input[type=range] { accent-color: var(--orange); }

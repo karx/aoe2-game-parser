@@ -45,48 +45,131 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Hawkeye","url":"https://karx.github.io/aoe2-game-parser/match.html","description":"One Age of Empires II DE game at a glance: players, civilisations, result and age-up times rebuilt from the replay, with a share card to pass around.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"kaaro"},"image":"https://karx.github.io/aoe2-game-parser/assets/og-image.png","featureList":["Isometric map layers with a time scrubber","Age-up lanes and production charts","Candidate fight moments","Share card for each game","In-browser replay upload","Local library through npx aoe2-hawkeye"],"inLanguage":"en","isAccessibleForFree":true,"potentialAction":[{"@type":"ViewAction","name":"Browse showcase games","target":"https://karx.github.io/aoe2-game-parser/"},{"@type":"UseAction","name":"Open your own replay","target":"https://karx.github.io/aoe2-game-parser/#upload"}]}</script>
 <!-- /seo -->
+<link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/common.css">
 <style>
   #shell { grid-template-rows: 28px 1fr 18px; }
-  #wrap { overflow-y: auto; padding: 20px; max-width: 920px; }
-  .card { border: 1px solid var(--border); background: var(--card); padding: 10px 12px; margin-bottom: 12px; }
-  .big { font-size: 18px; letter-spacing: .06em; }
-  .vs { color: var(--dim); padding: 0 8px; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .go { display: block; border: 1px solid var(--border); background: var(--card); padding: 10px 12px; }
-  .go:hover { border-color: var(--orange); }
-  .go b { color: var(--orange); letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+  #wrap { overflow-y: auto; padding: 24px 24px 48px; font-size: 13px; line-height: 1.5; }
+  #col { max-width: 1040px; margin: 0 auto; }
+  .card { border: 1px solid var(--border); background: var(--card); padding: 16px; margin-bottom: 16px; }
+  .eyebrow { color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 12px; }
+  .card > h2 { font-size: 11px; margin-bottom: 12px; }
   p { margin: 4px 0; }
-  #shareImg { display: block; width: 100%; height: auto; border: 1px solid var(--border); margin: 8px 0; }
+
+  /* ---- match summary: who, which civ, who won, how long ---- */
+  .matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 16px; font-weight: 400; }
+  .side { display: grid; gap: 4px; min-width: 0; }
+  .side.r { text-align: right; justify-items: end; }
+  .side .name { font-size: clamp(20px, 3vw, 32px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+  .side .civ { font-size: 14px; color: var(--text); }
+  .side .tag { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim-text); }
+  .side .tag.won { color: #000; background: var(--yellow); padding: 2px 8px; justify-self: start; font-weight: 700; }
+  .side.r .tag.won { justify-self: end; }
+  .matchup .vs { color: var(--dim-text); font-size: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 24px; margin: 0; padding-top: 16px; border-top: 1px solid var(--border); }
+  .facts div { min-width: 0; }
+  .facts dt { color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .facts dd { margin: 4px 0 0; color: var(--yellow); font-size: 16px; overflow-wrap: anywhere; }
+  .facts dd small { color: var(--dim-text); font-size: 12px; }
+
+  /* ---- age-up strips: width = time spent in each age, same clock for both players ---- */
+  .ages { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+  .ages .who { font-size: 12px; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .strip { display: flex; height: 32px; border: 1px solid var(--border); background: var(--bg); }
+  .seg { display: flex; align-items: center; padding: 0 8px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11px; border-right: 1px solid var(--bg); }
+  .seg b { font-weight: 700; margin-right: 6px; }
+  .seg .short { display: none; }
+  .p1s .seg { color: var(--text); }
+  .p1s .seg.a0 { background: rgba(255, 102, 0, .10); } .p1s .seg.a1 { background: rgba(255, 102, 0, .22); }
+  .p1s .seg.a2 { background: rgba(255, 102, 0, .40); } .p1s .seg.a3 { background: rgba(255, 102, 0, .70); color: #000; }
+  .p2s .seg.a0 { background: rgba(0, 204, 204, .10); } .p2s .seg.a1 { background: rgba(0, 204, 204, .22); }
+  .p2s .seg.a2 { background: rgba(0, 204, 204, .40); } .p2s .seg.a3 { background: rgba(0, 204, 204, .70); color: #000; }
+  .axis { grid-column: 2; position: relative; height: 16px; color: var(--dim-text); font-size: 10px; }
+  .axis span { position: absolute; top: 0; transform: translateX(-50%); }
+  .axis span:first-child { transform: none; }
+  .deltas { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+  .deltas b { color: var(--amber); font-weight: 400; }
+
+  /* ---- head to head: a tug strip per measure, orange share | cyan share ---- */
+  .h2h { width: 100%; border-collapse: collapse; }
+  .h2h th { text-align: left; color: var(--text); font-size: 12px; letter-spacing: 0; text-transform: none; padding: 8px 12px 8px 0; white-space: nowrap; width: 1%; }
+  .h2h td { padding: 8px 0; }
+  .h2h td.v { width: 64px; color: var(--yellow); font-size: 14px; }
+  .h2h td.v.l { text-align: right; padding-right: 12px; }
+  .h2h td.v.r { padding-left: 12px; }
+  .tug { display: flex; height: 12px; background: var(--bg); }
+  .tug i { display: block; height: 100%; transform-origin: left; }
+  .tug i.a { background: var(--orange); border-right: 1px solid var(--bg); }
+  .tug i.b { background: var(--cyan); transform-origin: right; }
+  .h2h tr.lead-1 td.v.l, .h2h tr.lead-2 td.v.r { font-weight: 700; }
+  .note { color: var(--dim-text); margin-top: 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .grow .tug i, .grow .seg { animation: grow 600ms cubic-bezier(.2, .7, .1, 1) both; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .grow .seg { transform-origin: left; }
+  }
+
+  /* ---- where next ---- */
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .views .card { margin: 0; display: grid; gap: 12px; align-content: start; }
+  .views h2 { margin: 0; }
+  .views p { color: var(--dim-text); margin: 0; }
+  .views .btn { justify-self: start; }
   #shareBar, .shareRow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+  #shareBar h2 { margin: 0; }
+  #shareImg { display: block; width: 100%; height: auto; border: 1px solid var(--border); margin: 12px 0; }
+  details.card summary { cursor: pointer; list-style: none; min-height: 44px; display: flex; align-items: center; }
+  details.card summary::-webkit-details-marker { display: none; }
+  details.card summary h2 { display: inline; margin: 0; }
+  details.card summary::after { content: "▸"; margin-left: 8px; color: var(--amber); }
+  details.card[open] summary::after { content: "▾"; }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 8px 0 0; }
+  .kv dt { color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding-top: 2px; }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    #wrap { padding: 16px 16px 40px; }
+    .views { grid-template-columns: 1fr; }
+    .matchup { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .side.r { text-align: left; justify-items: start; }
+    .side.r .tag.won { justify-self: start; }
+    .ages { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .ages .who { margin-top: 8px; }
+    .axis { grid-column: 1; }
+    .seg { padding: 0 4px; }
+    .seg .full { display: none; } .seg .short { display: inline; }
+    .seg b { margin-right: 4px; }
+    .h2h td.v { width: 48px; }
+  }
 </style>
 </head>
 <body>
 <div id="shell">
   <header id="top"></header>
-  <div id="wrap">
-    <div class="card" id="match"></div>
-    <div class="card" id="share">
-      <div id="shareBar"><button id="bShare" aria-expanded="false">[ share card ▸ ]</button><span class="dim">a picture of this game to pass around · key <kbd>s</kbd></span></div>
+  <main id="wrap"><div id="col">
+    <section class="card" id="summary" aria-labelledby="title"></section>
+    <section class="card" aria-labelledby="hAges"><h2 id="hAges">Age-ups</h2><div id="ages"></div></section>
+    <section class="card" aria-labelledby="hH2h"><h2 id="hH2h">Head to head · whole game</h2><div id="h2h"></div>
+      <p class="note">Counted from the commands in the replay: orders given, not units alive. Actions per minute use the game clock.</p></section>
+    <nav class="views" aria-label="Deeper views">
+      <section class="card"><h2>Map layers</h2><p>Scrub the game on the map: buildings placed, order dots and heat, the recorder's camera, gather points, relics.</p><a class="btn primary" id="goMap" href="map.html">Open the map ▸</a></section>
+      <section class="card"><h2>Time flows</h2><p>Age lanes, production per minute, queues, build rate, APM and army-order pressure, with candidate fight moments.</p><a class="btn" id="goFlows" href="flows.html">Open time flows ▸</a></section>
+    </nav>
+    <section class="card" id="share" aria-labelledby="hShare">
+      <div id="shareBar"><h2 id="hShare">Share card</h2><button class="btn" id="bShare" aria-expanded="false" aria-controls="shareBody">Show the card ▸</button><span class="dim">a picture of this game to pass around · key <kbd>s</kbd></span></div>
       <div id="shareBody" hidden>
         <img id="shareImg" alt="" width="1200" height="630">
-        <div class="shareRow"><button id="bSend">[ share / save png ]</button><button id="bText">[ copy text ]</button><span id="shareNote" class="dim"></span></div>
+        <div class="shareRow"><button class="btn" id="bSend">Share / save PNG</button><button class="btn" id="bText">Copy text</button><span id="shareNote" class="dim" aria-live="polite"></span></div>
         <p class="dim">The card shows both players’ in-game names. It is made in your browser and goes only where you send it.</p>
       </div>
-    </div>
-    <div class="cols">
-      <a class="go" id="goMap" href="map.html"><b>▸ Map layers</b><p class="dim">Isometric / top-down map with a time scrubber. Buildings placed, order dots, order heat, the recorder's camera heat and trail, gather points.</p></a>
-      <a class="go" id="goFlows" href="flows.html"><b>▸ Time flows</b><p class="dim">Age lanes, production per minute, cumulative queues, build rate, APM and army-order pressure, with candidate fight moments.</p></a>
-    </div>
-    <div class="card" style="margin-top:12px">
-      <h2>What this can and can't show</h2>
+    </section>
+    <details class="card" id="details"><summary><h2>Replay details</h2></summary><dl class="kv" id="kv"></dl></details>
+    <details class="card"><summary><h2>What this can and can't show</h2></summary>
       <p>A recorded game stores <span class="val">player commands</span>, not game state. Everything here is rebuilt from those commands plus the starting header.</p>
       <p class="dim">▸ Real: build placements, unit orders (target tiles + units selected), production queues, techs, age-ups (from chat), resign, the recorder's camera.</p>
       <p class="dim">▸ Not available: resources, kills, unit positions, current population, the opponent's camera. "Pressure" is orders aimed at the enemy base, a proxy for fights rather than proof of one.</p>
       <p class="dim">▸ Time is the replay's own sync clock (the in-game clock). Camera data is the recorder's only.</p>
-    </div>
-  </div>
+    </details>
+  </div></main>
   <footer id="status"></footer>
 </div>
 <script src="assets/load.js"></script>
@@ -94,28 +177,115 @@
 <script src="assets/share-card.js"></script>
 <script>
 HK.page(() => {
-  const { M, PN, fmt, winner, tag } = K;
+  const { M, PN, fmt, winner, byP, AGES } = K;
   K.chrome('Overview');
-  const w = winner();
-  document.getElementById('goMap').href = K.url('map.html');
-  document.getElementById('goFlows').href = K.url('flows.html');
-  document.getElementById('match').innerHTML =
-    `<div class="big">${tag(1)}<span class="vs">vs</span>${tag(2)}</div>` +
-    `<div class="dim">${PN[1].civ} vs ${PN[2].civ} · ${M.map.name} · ${M.dim}×${M.dim} · pop ${M.pop} · speed ${M.speed.toFixed(2)}</div>` +
-    `<div style="margin-top:6px"><span class="lbl">duration</span> <span class="val">${fmt(M.duration)}</span> · <span class="lbl">result</span> <span class="val">${w ? `${K.pname(w)} wins (${K.pname(K.OPP(w))} resigned)` : 'unknown'}</span></div>` +
-    `<div class="dim" style="margin-top:4px">` + M.ages.slice().sort((a, b) => a.t - b.t).map(a => `${tag(a.p)} ${a.age} <span class="val">${fmt(a.t)}</span>`).join(' · ') + `</div>` +
-    `<div style="margin-top:6px"><span class="lbl">profile id</span> ` + [1, 2].map(p => `${tag(p)} <span class="val">${PN[p].profile_id || '—'}</span>`).join(' · ') + `</div>` +
-    (M.game_name ? `<div><span class="lbl">game name</span> <span class="val">${M.game_name}</span></div>` : '') +
-    `<div><span class="lbl">replay</span> <span class="dim">${M.file}</span></div>`;
-  const event = HK.eventLink(M.event);
-  if (event) {
-    const row = document.createElement('div'), label = document.createElement('span');
-    label.className = 'lbl'; label.textContent = 'event '; row.append(label, event);
-    document.getElementById('match').appendChild(row);
-  }
-
-  /* share card: built on first open from the one assembler, then reused by preview, share and text */
   const $ = id => document.getElementById(id);
+  // DOM only: player names, game names and file names come from the replay
+  function h(tag, cls, ...kids) {
+    const e = document.createElement(tag); if (cls) e.className = cls;
+    kids.forEach(k => k != null && e.append(k instanceof Node ? k : String(k)));
+    return e;
+  }
+  const w = winner(), cls = p => K.PCLS[p];
+  $('goMap').href = K.url('map.html');
+  $('goFlows').href = K.url('flows.html');
+
+  /* ---- summary ---- */
+  const side = (p, right) => {
+    const r = K.resignOf(p);
+    const tag = w === p ? h('span', 'tag won', 'Won') : r ? h('span', 'tag', `resigned ${fmt(r.t)}`) : h('span', 'tag', w ? '' : 'result unknown');
+    return h('div', 'side' + (right ? ' r' : ''), h('span', 'name ' + cls(p), PN[p].name), h('span', 'civ', PN[p].civ), tag);
+  };
+  const title = h('h1', 'matchup', side(1), h('span', 'vs', 'vs'), side(2));
+  title.id = 'title';
+  const fact = (k, v, small) => h('div', '', h('dt', '', k), h('dd', '', v, small ? h('small', '', ' ' + small) : null));
+  $('summary').append(
+    h('p', 'eyebrow', `1v1 · ${M.map.name}`),
+    title,
+    h('dl', 'facts',
+      fact('result', w ? `${K.pname(w)} won` : 'unknown', w ? `${K.pname(K.OPP(w))} resigned` : 'no resign recorded'),
+      fact('length', fmt(M.duration), 'game time'),
+      fact('map', M.map.name, `${M.dim}×${M.dim}`),
+      fact('settings', `pop ${M.pop}`, `speed ${M.speed.toFixed(2)}`),
+      HK.eventLink(M.event) ? fact('event', HK.eventLink(M.event)) : null));
+  document.title = `${K.pname(1)} vs ${K.pname(2)} · ${M.map.name} — Hawkeye`;
+
+  /* ---- age-ups ---- */
+  const D = M.duration || 1;
+  const ageTimes = p => { const t = [0, null, null, null]; M.ages.filter(a => a.p === p).forEach(a => { const i = AGES.indexOf(a.age); if (i > 0 && (t[i] === null || a.t < t[i])) t[i] = a.t; }); return t; };
+  const T = { 1: ageTimes(1), 2: ageTimes(2) };
+  const ages = h('div', 'ages grow');
+  [1, 2].forEach(p => {
+    const strip = h('div', `strip ${cls(p)}s`), t = T[p];
+    strip.setAttribute('role', 'img');
+    const said = [];
+    t.forEach((start, i) => {
+      if (start === null) return;
+      const next = t.slice(i + 1).find(x => x !== null), end = next == null ? D : next;
+      const seg = h('div', `seg a${i}`, h('b', '', h('span', 'full', AGES[i]), h('span', 'short', AGES[i][0])), i ? fmt(start) : '');
+      seg.style.width = `${Math.max(0, (end - start) / D * 100)}%`;
+      seg.style.animationDelay = `${i * 90}ms`;
+      seg.title = `${AGES[i]} ${fmt(start)}–${fmt(end)}`;
+      strip.appendChild(seg);
+      if (i) said.push(`${AGES[i]} at ${fmt(start)}`);
+    });
+    strip.setAttribute('aria-label', `${PN[p].name}: ${said.join(', ') || 'stayed in Dark Age'}`);
+    ages.append(h('div', 'who ' + cls(p), PN[p].name), strip);
+  });
+  const axis = h('div', 'axis'); axis.setAttribute('aria-hidden', 'true');
+  const step = D > 3.6e6 ? 15 * 60e3 : D > 1.2e6 ? 10 * 60e3 : 5 * 60e3;
+  for (let x = 0; x <= D - step / 3; x += step) { const s = h('span', '', fmt(x)); s.style.left = `${x / D * 100}%`; axis.appendChild(s); }
+  ages.appendChild(axis);
+  const deltas = h('ul', 'deltas');
+  [1, 2, 3].forEach(i => {
+    const a = T[1][i], b = T[2][i];
+    if (a === null && b === null) return;
+    let li;
+    if (a !== null && b !== null) { const first = a <= b ? 1 : 2; li = h('li', '', h('b', '', AGES[i]), ' ', h('span', cls(first), K.pname(first)), a === b ? ' level' : ` first by ${fmt(Math.abs(a - b))}`); }
+    else { const only = a !== null ? 1 : 2; li = h('li', '', h('b', '', AGES[i]), ' only ', h('span', cls(only), K.pname(only))); }
+    deltas.appendChild(li);
+  });
+  $('ages').append(ages, deltas);
+
+  /* ---- head to head ---- */
+  const mins = D / 60000;
+  const tally = p => {
+    const s = { acts: 0, vil: 0, army: 0, eco: 0, mil: 0, tech: 0 };
+    byP[p].forEach(x => {
+      s.acts++;
+      if (x.k === 'BUILD') { if (x.c === 'eco') s.eco++; else if (x.c === 'mil') s.mil++; }
+      else if (x.k === 'DE_QUEUE') { if (x.c === 'vil') s.vil += x.n || 0; else if (x.c === 'mil') s.army += x.n || 0; }
+      else if (x.k === 'RESEARCH') s.tech++;
+    });
+    s.apm = Math.round(s.acts / mins);
+    return s;
+  };
+  const S = { 1: tally(1), 2: tally(2) };
+  const rows = [['apm', 'actions / min'], ['vil', 'villagers queued'], ['army', 'army queued'], ['eco', 'eco buildings placed'], ['mil', 'military buildings placed'], ['tech', 'researches']];
+  const table = h('table', 'h2h grow'), body = h('tbody');
+  const cap = h('caption', 'sr-only', `${PN[1].name} on the left, ${PN[2].name} on the right`); table.appendChild(cap);
+  rows.forEach(([k, label], i) => {
+    const a = S[1][k], b = S[2][k], tot = a + b || 1, tug = h('div', 'tug');
+    const ia = h('i', 'a'), ib = h('i', 'b');
+    ia.style.width = `${a / tot * 100}%`; ib.style.width = `${b / tot * 100}%`;
+    ia.style.animationDelay = ib.style.animationDelay = `${i * 60}ms`;
+    tug.append(ia, ib); tug.setAttribute('aria-hidden', 'true');
+    const tr = h('tr', a > b ? 'lead-1' : b > a ? 'lead-2' : '', h('th', '', label), h('td', 'v l p1', a), h('td', '', tug), h('td', 'v r p2', b));
+    tr.firstChild.setAttribute('scope', 'row');
+    body.appendChild(tr);
+  });
+  table.appendChild(body);
+  $('h2h').appendChild(table);
+
+  /* ---- details ---- */
+  const kv = (k, v) => [h('dt', '', k), h('dd', '', v)];
+  $('kv').append(
+    ...[1, 2].flatMap(p => kv(`profile id`, h('span', '', h('span', cls(p), PN[p].name), ' ', h('span', 'val', PN[p].profile_id || '—')))),
+    ...(M.game_name ? kv('game name', M.game_name) : []),
+    ...kv('replay', M.file),
+    ...kv('save version', String(M.save_version)));
+
+  /* share card (#4): built on first open from the one assembler, then reused by preview, share and text */
   let card = null;
   function build() {
     if (card) return card;
@@ -125,7 +295,7 @@ HK.page(() => {
   const note = msg => { $('shareNote').textContent = msg; };
   function toggle() {
     const open = $('shareBody').hidden;
-    $('shareBody').hidden = !open; $('bShare').setAttribute('aria-expanded', open); $('bShare').textContent = open ? '[ share card ▼ ]' : '[ share card ▸ ]';
+    $('shareBody').hidden = !open; $('bShare').setAttribute('aria-expanded', open); $('bShare').textContent = open ? 'Hide the card ▾' : 'Show the card ▸';
     if (open) { const c = build(); $('shareImg').src = HKShare.svgToDataURL(c.svg); $('shareImg').alt = c.text; }
   }
   $('bShare').onclick = toggle;
@@ -138,8 +308,9 @@ HK.page(() => {
     try { await navigator.clipboard.writeText(build().text); note('✓ text copied'); }
     catch { note(build().text); }
   };
-  window.addEventListener('keydown', e => { if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey) toggle(); });
-  K.boot(K.bootLines('overview'), () => K.status('select a view', M.file));
+  window.addEventListener('keydown', e => { if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target.tagName)) toggle(); });
+
+  K.boot(K.bootLines('overview'), () => K.status('overview · open the map or time flows for more', M.file));
 });
 </script>
 </body>

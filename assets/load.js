@@ -81,6 +81,40 @@
     return e;
   }
 
+  /* One header for every page: brand, where you are, the views of this game, and the site's three places.
+     Written with textContent: player names and map names come from the replay. */
+  const VIEWS = [['match.html', 'Overview'], ['map.html', 'Map'], ['flows.html', 'Flows']];
+  const SITE = [['index.html', 'Library', 'library'], ['index.html#upload', 'Open a replay', 'upload'], ['about.html', 'About', 'about']];
+  function nav(o) {
+    const top = document.getElementById('top'); if (!top) return;
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const link = (href, text, cur, cls) => { const a = make('a', cls, text); a.href = href; if (cur) a.setAttribute('aria-current', 'page'); return a; };
+    const kids = [link('#' + (o.main || 'wrap'), 'Skip to content', false, 'skip'), link('index.html', '◈ Hawkeye', false, 'brand')];
+    if (o.game) {                                                  // a match page: breadcrumb + the three views
+      const q = location.search.replace(/["'<>]/g, ''), here = VIEWS.find(v => v[1] === o.view) || VIEWS[0];
+      const crumbs = make('nav', 'crumbs'), ol = make('ol');
+      crumbs.setAttribute('aria-label', 'Breadcrumb');
+      const game = make('li'), g = link('match.html' + q, '', false);
+      g.append(make('span', 'p1', o.game.p1), make('span', 'dim', ' vs '), make('span', 'p2', o.game.p2));
+      game.append(g, make('span', 'dim', '\u00a0· ' + o.game.map));
+      const cur = make('li'); cur.append(make('span', '', here[1])); cur.firstChild.setAttribute('aria-current', 'page');
+      ol.append(make('li'), game, cur); ol.firstChild.append(link('index.html', 'Library'));
+      crumbs.append(ol);
+      const tabs = make('nav', 'tabs'); tabs.setAttribute('aria-label', 'Views of this game');
+      VIEWS.forEach(([page, name]) => tabs.append(link(page + q, name, page === here[0])));
+      kids.push(crumbs, tabs);
+    }
+    const site = make('nav', 'site'); site.setAttribute('aria-label', 'Hawkeye');
+    SITE.forEach(([href, name, id]) => site.append(link(href, name, id === o.section)));
+    kids.push(site, make('span', 'meta', o.meta || ''));
+    if (o.metaId) kids[kids.length - 1].id = o.metaId;
+    top.replaceChildren(...kids);
+    kids[0].onclick = e => {                                       // focus the content without touching the hash (map/flows keep #t= there)
+      const m = document.getElementById(o.main || 'wrap'); if (!m) return;
+      e.preventDefault(); m.tabIndex = -1; m.focus();
+    };
+  }
+
   /* The pages assume two players numbered 1 and 2, with 1 = the recorder (orange, owns the camera data). */
   function normalize(raw) {
     const { terrain, elev, ...rest } = raw;                      // large numeric grids: nothing to clean
@@ -144,6 +178,7 @@
         ? '. Uploads live only in the browser that parsed them: open the replay again here.' : '.')),
       nav);
     document.title = 'Hawkeye — game not found';
+    if (document.querySelector('link[rel=preload][href="assets/common.js"]')) script('assets/common.js').catch(() => {});   // use the preload (common.js is a no-op without a game): no 'preloaded but unused' warning
     document.body.replaceChildren(main);
     back.focus();
   }
@@ -153,5 +188,5 @@
     load().then(m => { window.MATCH = normalize(m); return script('assets/common.js'); }).then(run).catch(fail);
   }
 
-  window.HK = { page, library, uploads, boot, publicLink, eventLink, slug: () => slug };
+  window.HK = { page, library, uploads, boot, publicLink, eventLink, nav, VIEWS, slug: () => slug };
 })();

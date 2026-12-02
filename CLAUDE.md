@@ -4,13 +4,13 @@ AoE2 DE replay → hawkeye review pages. Skill: `aoe2-hawkeye` (canonical in `sk
 
 ## Run
 - App: `npm run start` (= `npx aoe2-hawkeye` once published): server on http://127.0.0.1:61000, scans replays with `tools/ingest.py` under Pyodide (`bin/`, `lib/`). In a checkout it uses the checkout's `data/`; installed, `~/.hawkeye`. Stop it by its port if a tool kill leaves the node process running.
-- Docs: `README.md` is for users (run locally, agent prompt, troubleshooting), `CONTRIBUTING.md` for source, releases and parser. The agent prompt in `README.md` and `index.html` must stay identical.
+- Docs: `README.md` is for users (run locally, agent prompt, troubleshooting), `CONTRIBUTING.md` for source, releases and parser. The agent prompt in `README.md` and `about.html` must stay identical (`npm run smoke` compares them).
 - npm release: see `CONTRIBUTING.md` (staged versions need approval on npmjs.com). `npm publish` runs `lib/bundle.js` (prepack). The `files` list in `package.json` must never include `data/local/` or replays. Publish only when asked.
 - Fresh machine: `python tools/bootstrap.py` (fetch + patch parser, venv, install).
 - `venv\Scripts\python tools\analyze.py [--all | --list | --replay <file> | --latest]`: extract into `data/local/<slug>.js` (git-ignored) and refresh `data/index.js`.
 - `venv\Scripts\python tools\publish.py <slug> [--showcase | --remove]`: move a game into or out of the committed `data/matches/` or `data/showcase/`.
 - `venv\Scripts\python tools\build.py [--serve | --out _site]`: index + browser parser bundle; `--out` is what GitHub Actions deploys.
-- Pages (`index.html` library, `match.html`, `map.html`, `flows.html`) are static; open from disk (upload needs `--serve`). `assets/load.js` picks the game via `?m=<slug>` and numbers the recorder 1.
+- Pages (`index.html` library + open a replay, `about.html` about/privacy/self-host/glossary, `match.html` Overview, `map.html` Map, `flows.html` Flows) are static, with one header from `HK.nav` in `assets/load.js`; open from disk (upload needs `--serve`). `assets/load.js` picks the game via `?m=<slug>` and numbers the recorder 1.
 - `tools/extract.py`, `specs.py`, `library.py`, `ingest.py` and `web.py` also run under Pyodide (browser and npm app): keep them to the standard library + parser deps. The Pyodide version is pinned in both `package.json` and `assets/parse-worker.js`; change them together.
 
 ## Hard rules

@@ -1,6 +1,7 @@
 /* Shared helpers for the match pages. Exposes window.K. Loaded by load.js once window.MATCH is ready. */
 (function () {
   const M = window.MATCH;
+  if (!M) return;                                  // the error page loads it only to settle its preload
   const COL = { bg: '#000000', panel: '#080800', card: '#101008', border: '#1e1e00', orange: '#ff6600',
     amber: '#ffaa00', yellow: '#e8e000', cyan: '#00cccc', green: '#00ff88', dim: '#445544', text: '#ccccaa' };
   const PCOL = { 1: COL.orange, 2: COL.cyan };
@@ -53,15 +54,11 @@
   // link to another view of the same match (keeps ?m=)
   const url = (page, hash) => page + location.search.replace(/["'<>]/g, '') + (hash ? '#' + hash : '');
 
+  // the shared header (load.js), the page title, and a heading for screen readers on canvas pages
   function chrome(pageName) {
-    const w = winner();
-    document.getElementById('top').innerHTML =
-      `<span class="brand">◈ Hawkeye</span><span class="crumb">▸ ${tag(1)} <span class="dim">(${PN[1].civ})</span> vs ${tag(2)} <span class="dim">(${PN[2].civ})</span>` +
-      ` › ${M.map.name} › <b>${pageName}</b></span>` +
-      `<span class="nav"><a href="index.html">◈ Library</a><a href="${url('match.html')}" data-p="Overview">Overview</a><a href="${url('map.html')}" data-p="Map Layers">Map</a><a href="${url('flows.html')}" data-p="Time Flows">Flows</a></span>` +
-      `<span class="meta">save v${M.save_version} · ${fmt(M.duration)}</span>`;
-    document.querySelectorAll('#top .nav a').forEach(a => { if (a.dataset.p === pageName) a.classList.add('cur'); });
-    document.title = `Hawkeye — ${pageName}`;
+    HK.nav({ view: pageName, main: document.getElementById('wrap') ? 'wrap' : 'main',
+      game: { p1: pname(1), p2: pname(2), map: M.map.name }, meta: `${fmt(M.duration)} · save v${M.save_version}` });
+    document.title = `${pname(1)} vs ${pname(2)} · ${pageName} — Hawkeye`;
     if (!document.querySelector('h1, [data-h1]')) {                 // screen readers get a page title; pages with a visible h1 keep theirs
       const h = document.createElement('h1'); h.className = 'sr-only';
       h.textContent = `${pname(1)} vs ${pname(2)}, ${M.map.name}: ${pageName}`;

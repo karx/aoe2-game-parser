@@ -104,11 +104,14 @@
   /* The boot ritual greets a visit once. It never stands between a click and its result: later pages in the
      same tab and deep links (#t=…) start at once. */
   function boot(lines, done) {
+    // reduced motion: no typed-out intro, go straight to the page
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done && done(); return; }
     let seen = false;
     try { seen = sessionStorage.getItem('hk-booted'); sessionStorage.setItem('hk-booted', '1'); } catch { /* private mode */ }
     if (seen || location.hash) return void (done && done());
     const el = document.createElement('div');
     el.id = 'boot';
+    el.setAttribute('aria-hidden', 'true');
     document.body.appendChild(el);
     let i = 0, finished = false;
     const finish = () => { if (finished) return; finished = true; el.remove(); done && done(); };
@@ -125,12 +128,24 @@
     })();
   }
 
+  /* A page that can't load its game says what happened and offers the two ways forward. */
   function fail(err) {
-    console.error(err);
-    const pre = document.createElement('pre'), a = document.createElement('a');
-    pre.className = 'fail'; pre.textContent = `◈ HAWKEYE\n\n> ${err.message}\n> `;
-    a.href = 'index.html'; a.textContent = '[ back to the library ]';
-    pre.appendChild(a); document.body.replaceChildren(pre);
+    console.warn('Hawkeye:', err.message);
+    const missing = /no match named|not stored in this browser|library is empty/.test(err.message);
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const main = make('main', 'fail'), nav = make('nav');
+    const back = make('a', 'btn primary', 'Back to the library'), open = make('a', 'btn', 'Open a replay');
+    back.href = 'index.html'; open.href = 'index.html#upload';
+    nav.setAttribute('aria-label', 'Where to next');
+    nav.append(back, open);
+    main.append(make('p', 'eyebrow', '◈ Hawkeye'),
+      make('h1', '', missing ? 'This game isn\'t here.' : 'This game could not be opened.'),
+      make('p', '', err.message + (/not stored in this browser/.test(err.message)
+        ? '. Uploads live only in the browser that parsed them: open the replay again here.' : '.')),
+      nav);
+    document.title = 'Hawkeye — game not found';
+    document.body.replaceChildren(main);
+    back.focus();
   }
 
   /* Match pages: load data, then common.js (it reads window.MATCH), then the page's own code. */

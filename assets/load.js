@@ -178,6 +178,7 @@
         ? '. Uploads live only in the browser that parsed them: open the replay again here.' : '.')),
       nav);
     document.title = 'Hawkeye — game not found';
+    if (document.querySelector('link[rel=preload][href="assets/common.js"]')) script('assets/common.js').catch(() => {});   // use the preload (common.js is a no-op without a game): no 'preloaded but unused' warning
     document.body.replaceChildren(main);
     back.focus();
   }

@@ -1,6 +1,7 @@
 /* Shared helpers for the match pages. Exposes window.K. Loaded by load.js once window.MATCH is ready. */
 (function () {
   const M = window.MATCH;
+  if (!M) return;                                  // the error page loads it only to settle its preload
   const COL = { bg: '#000000', panel: '#080800', card: '#101008', border: '#1e1e00', orange: '#ff6600',
     amber: '#ffaa00', yellow: '#e8e000', cyan: '#00cccc', green: '#00ff88', dim: '#445544', text: '#ccccaa' };
   const PCOL = { 1: COL.orange, 2: COL.cyan };

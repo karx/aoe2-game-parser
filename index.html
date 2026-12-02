@@ -493,7 +493,8 @@
 
   /* "Open a replay" in the header lands on the drop card with the picker focused */
   const toUpload = () => { if (location.hash !== '#upload') return; $('upload').scrollIntoView({ block: 'start' }); $('pick').focus({ preventScroll: true }); };
-  window.addEventListener('hashchange', toUpload); toUpload();
+  window.addEventListener('hashchange', toUpload);
+  window.addEventListener('load', () => requestAnimationFrame(toUpload));   // after the browser's own jump to #upload, which drops focus
   document.querySelector('#top a[href$="#upload"]').addEventListener('click', () => setTimeout(toUpload));   // already at #upload: no hashchange
 
   const clearBtn = $('clearFilter');

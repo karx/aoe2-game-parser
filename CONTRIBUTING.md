@@ -30,7 +30,8 @@ venv\Scripts\python tools\seo.py --check _site     # after build.py --out _site
 ```
 Both run in the Pages workflow before deploying.
 
-Browser smoke test (landing, a real upload, the three match views, errors, clean console, no outside requests besides
+Browser smoke test (landing, library settings in the address, About, a real upload, the three match views and their
+deep links (#story, #build, map and flows #t=), the header on every page, a phone pass, errors, clean console, no outside requests besides
 the Pyodide runtime). Needs Google Chrome; the sample replay is aoc-mgz's own test file, so run bootstrap first:
 ```
 venv\Scripts\python tools\build.py --out _site

@@ -58,7 +58,6 @@
   #summary { min-height: 240px; } #ages { min-height: 128px; } #moments { min-height: 280px; } #h2h { min-height: 264px; }
   p { margin: 4px 0; }
   a.inline { text-decoration: underline; text-underline-offset: 3px; }
-  #wrap { scroll-padding-top: 60px; }
   .card[id], #views { scroll-margin-top: 60px; }
   h3 { margin: 20px 0 8px; font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
   h3 .dim { letter-spacing: 0; text-transform: none; }
@@ -492,7 +491,7 @@ HK.page(() => {
   let here = null;
   const mark = () => {
     let cur = toc[0];
-    toc.forEach(a => { const t = document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 120) cur = a; });
+    toc.forEach(a => { const t = document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 130) cur = a; });
     if (cur === here) return; here = cur;
     toc.forEach(a => (a === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     $('toc').scrollLeft = Math.max(0, cur.offsetLeft - 24);        // keep the current chip in sight on phones

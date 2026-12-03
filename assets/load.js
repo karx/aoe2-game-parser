@@ -37,12 +37,16 @@
   const library = fresh => script('data/index.js' + (fresh ? '?t=' + Date.now() : '')).then(() => window.LIBRARY, () => null);
 
   let slug = '';                                                  // the game on this page
+  let source = { group: '', event: null, chatPath: '', chat: 0 }; // where it came from: the spoiler wall and the chat depend on it
+  const SP = () => window.HKSpoil || null;
 
-  /* A link someone else can open: only from a public web page, and never for a browser-only upload. */
-  function publicLink(page, hash) {
+  /* A link someone else can open: only from a public web page, and never for a browser-only upload.
+     It asks the opener to keep results hidden when this page does (?spoilers=hide|strict). */
+  function publicLink(page, hash, o) {
     const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname);
     if (local || !slug || (want && want.startsWith('up:'))) return null;
-    return new URL(`${page}?m=${encodeURIComponent(slug)}${hash ? '#' + hash : ''}`, location.href).href;
+    const ask = SP() && !(o && o.plain) ? SP().shareParam(source) : null;
+    return new URL(`${page}?m=${encodeURIComponent(slug)}${ask ? '&spoilers=' + ask : ''}${hash ? '#' + hash : ''}`, location.href).href;
   }
 
   async function load() {
@@ -50,6 +54,7 @@
       slug = want.slice(3);
       const json = await uploads.get(slug);
       if (!json) throw new Error('that upload is not stored in this browser');
+      source = { group: 'upload', event: null, chatPath: '', chat: 0 };
       return JSON.parse(json);
     }
     const lib = await library();
@@ -57,6 +62,7 @@
     const entry = want ? lib.matches.find(e => e.slug === want) : lib.matches[0];
     if (!entry) throw new Error(want ? `no match named "${want}" in the library` : 'the library is empty');
     slug = entry.slug;
+    source = { group: entry.group, event: entry.event || null, chatPath: entry.chat ? entry.path.replace(/\.js$/, '.chat.js') : '', chat: entry.chat || 0 };
     await script(entry.path);
     return window.MATCH;
   }
@@ -106,14 +112,31 @@
     }
     const site = make('nav', 'site'); site.setAttribute('aria-label', 'Hawkeye');
     SITE.forEach(([href, name, id]) => site.append(link(href, name, id === o.section)));
-    kids.push(site, make('span', 'meta', o.meta || ''));
-    if (o.metaId) kids[kids.length - 1].id = o.metaId;
+    const sp = SP() && SP().control();                             // the spoiler setting: on every page that shows a result
+    if (sp) site.append(sp.btn);
+    const meta = make('span', 'meta', o.meta || ''); if (o.metaId) meta.id = o.metaId;
+    kids.push(site, meta);
+    if (sp) kids.push(sp.panel);
     top.replaceChildren(...kids);
     kids[0].onclick = e => {                                       // focus the content without touching the hash (map/flows keep #t= there)
       const m = document.getElementById(o.main || 'wrap'); if (!m) return;
       e.preventDefault(); m.tabIndex = -1; m.focus();
     };
   }
+
+  let toPlayer = n => n;                                          // the recorder-first numbering normalize() chose
+
+  /* The game's chat, loaded when asked for: inside the game (an upload, or an older local parse) or from its
+     <slug>.chat.js beside it. Cleaned like everything from a replay; players renumbered like the rest. */
+  let chatLines = null;
+  function chat() {
+    if (chatLines) return chatLines;
+    const inline = window.MATCH && window.MATCH.chat;
+    if (inline && inline.length) return (chatLines = Promise.resolve(inline));
+    if (!source.chatPath) return (chatLines = Promise.resolve([]));
+    return (chatLines = script(source.chatPath).then(() => (window.CHAT || []).map(c => Object.assign(clean(c), { p: toPlayer(c.p) }))).catch(() => []));
+  }
+  const chatCount = () => ((window.MATCH && window.MATCH.chat) || []).length || source.chat;
 
   /* The pages assume two players numbered 1 and 2, with 1 = the recorder (orange, owns the camera data). */
   function normalize(raw) {
@@ -124,6 +147,7 @@
     const nums = m.players.map(p => p.n), rec = nums.includes(m.recorder) ? m.recorder : null;
     const first = rec === null ? Math.min(...nums) : rec, other = nums.find(n => n !== first);
     const to = n => (n === first ? 1 : n === other ? 2 : 0);
+    toPlayer = to;
     const remap = a => (a || []).forEach(x => { x.p = to(x.p); });
     m.players.forEach(p => { p.n = to(p.n); });
     m.players.sort((a, b) => a.n - b.n);
@@ -185,8 +209,8 @@
 
   /* Match pages: load data, then common.js (it reads window.MATCH), then the page's own code. */
   function page(run) {
-    load().then(m => { window.MATCH = normalize(m); return script('assets/common.js'); }).then(run).catch(fail);
+    load().then(m => { window.MATCH = normalize(m); if (SP()) SP().setContext(source); return script('assets/common.js'); }).then(run).catch(fail);
   }
 
-  window.HK = { page, library, uploads, boot, publicLink, eventLink, nav, VIEWS, slug: () => slug };
+  window.HK = { page, library, uploads, boot, publicLink, eventLink, nav, VIEWS, slug: () => slug, source: () => source, chat, chatCount };
 })();

@@ -11,8 +11,9 @@
   const xe = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const trunc = (s, n) => { const a = Array.from(String(s)); return a.length > n ? a.slice(0, n - 1).join('') + '…' : a.join(''); };
 
-  /** m: a match as the pages see it (recorder is player 1). Facts from this game only; no DOM. */
-  function buildCardData(m, { slug = '', link = null, mapImage = null } = {}) {
+  /** m: a match as the pages see it (recorder is player 1). Facts from this game only; no DOM.
+      reveal: put the result and the length on the card. Off by default: a card travels without its context. */
+  function buildCardData(m, { slug = '', link = null, mapImage = null, reveal = false } = {}) {
     const minutes = m.duration / 60000 || 1;
     const players = [1, 2].map(n => {
       const p = m.players.find(x => x.n === n), ev = m.events.filter(e => e.p === n);
@@ -26,7 +27,8 @@
     const result = !r || m.spectated ? 'unknown' : r.p === 1 ? 'loss' : 'win';
     const winner = r && (r.p === 1 || r.p === 2) ? 2 - r.p : null;         // index into players: who did not resign
     const d = /^(\d{4}-\d\d-\d\d)/.exec(slug);
-    return { slug, date: d ? d[1] : '', map: m.map.name, duration: m.duration, result, winner, players, link, mapImage };
+    return { slug, date: d ? d[1] : '', map: m.map.name, revealed: !!reveal, duration: reveal ? m.duration : null,
+      result: reveal ? result : 'unknown', winner: reveal ? winner : null, players, link, mapImage };
   }
 
   function generateShareCardSVG(d) {
@@ -43,7 +45,7 @@
       `<tspan fill="${C.dim}" font-weight="400"> vs </tspan><tspan fill="${C.cyan}">${xe(trunc(b.name, 18))}</tspan></text>`);
     // someone else will read this card, so it names the winner (in their colour) instead of saying "win" or "loss"
     const won = d.winner !== null;
-    text(1168, 75, won ? `${trunc(d.players[d.winner].name, 16)} WINS` : 'RESULT —',
+    text(1168, 75, won ? `${trunc(d.players[d.winner].name, 16)} WINS` : d.revealed ? 'RESULT —' : 'RESULT HIDDEN',
       { size: 24, fill: won ? [C.orange, C.cyan][d.winner] : C.dim, anchor: 'end', weight: 700, spacing: 1 });
     rule(0, 96, 1200, 96); rule(0, 560, 1200, 560); rule(668, 96, 668, 560);
 
@@ -59,7 +61,7 @@
 
     // right: numbers
     text(700, 130, 'DURATION', { size: 13, fill: C.amber, spacing: 2 });
-    text(700, 170, T.clock(d.duration), { size: 38, fill: C.yellow, weight: 700 });
+    text(700, 170, d.duration == null ? 'hidden' : T.clock(d.duration), { size: 38, fill: d.duration == null ? C.dim : C.yellow, weight: 700 });
     text(1010, 214, trunc(a.name, 12), { size: 14, fill: C.orange, anchor: 'end' });
     text(1168, 214, trunc(b.name, 12), { size: 14, fill: C.cyan, anchor: 'end' });
     const row = (y, label, va, vb) => {

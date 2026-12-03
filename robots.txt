@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# chat sidecars are opt-in and not for indexing
+Disallow: /data/*.chat.js
 
 Sitemap: https://karx.github.io/aoe2-game-parser/sitemap.xml

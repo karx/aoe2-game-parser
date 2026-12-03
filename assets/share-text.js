@@ -7,7 +7,8 @@
     const [a, b] = d.players;
     const verb = d.result === 'win' ? 'beat' : d.result === 'loss' ? 'lost to' : 'vs';
     const won = d.result === 'unknown' && d.winner !== null ? ` ${d.players[d.winner].name} won.` : '';
-    const lines = [`◈ Hawkeye: ${a.name} (${a.civ}) ${verb} ${b.name} (${b.civ}) on ${d.map} in ${clock(d.duration)}.${won}`];
+    const length = d.duration == null ? '' : ` in ${clock(d.duration)}`;           // a spoiler-free card carries no length
+    const lines = [`◈ Hawkeye: ${a.name} (${a.civ}) ${verb} ${b.name} (${b.civ}) on ${d.map}${length}.${won}`];
     const ages = ['Castle', 'Feudal'].find(age => a.ages[age] !== undefined && b.ages[age] !== undefined);
     const facts = [];
     if (ages) facts.push(`${ages} ${clock(a.ages[ages])} vs ${clock(b.ages[ages])}`);

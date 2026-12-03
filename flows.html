@@ -73,6 +73,7 @@
   <main id="main">
     <div id="chartwrap" tabindex="0" role="region" aria-label="time-flow charts, scrollable"><canvas id="cv"></canvas></div>
     <aside class="panel">
+      <section id="resSec"><h2>Result</h2><div id="resSlot"></div></section>
       <section><h2>At <span class="val" id="rdT">—</span> <span class="dim" id="pin"></span></h2><div id="readout" class="dim">move over the charts</div></section>
       <section><h2>Fight moments</h2><div id="moments"></div></section>
       <section><details><summary><h2>Totals · end of game</h2></summary><div id="totals"></div></details></section>
@@ -84,11 +85,15 @@
   <footer id="status"></footer>
 </div>
 
+<script src="assets/spoilers.js"></script>
 <script src="assets/load.js"></script>
 <script>
 HK.page(() => {
   const { M, COL, PCOL, PN, byP, fmt, upper, ageAt, OPP, ORDER_KINDS } = K;
   K.chrome('Flows');
+  // who resigned and when sits behind the spoiler wall; the charts redraw when it is shown
+  const resText = () => { const r = K.resignOf(1) || K.resignOf(2); return r ? `× ${K.pname(r.p)} resigned at ${fmt(r.t)} · ${K.pname(K.winner())} wins` : 'No resign recorded'; };
+  document.getElementById('resSlot').appendChild(HKSpoil.slot({ key: 'result', label: 'result', make: resText }));
   const D = M.duration, BIN = 60000, NB = Math.ceil(D / BIN), B30 = 30000, N30 = Math.ceil(D / B30);
   const ZONE = 28;   // tiles: an order "toward the enemy" lands within this radius of the enemy start
   const start = p => PN[p].start;
@@ -303,7 +308,7 @@ HK.page(() => {
         ctx.fillText(`${c.a}${c.t ? ' ' + fmt(c.t) : ''}`, x0 + 4, y + 15);
       });
       ctx.fillStyle = PCOL[p]; ctx.font = font(10, 700); ctx.textAlign = 'right'; ctx.fillText(PN[p].name.slice(0, 10), PADL - 5, y + 15);
-      const r = K.resignOf(p); if (r) { ctx.fillStyle = COL.yellow; ctx.font = font(12, 700); ctx.textAlign = 'right'; ctx.fillText('× resigned ' + fmt(r.t), X(r.t) - 4, y + 15); }
+      const r = K.resignOf(p); if (r && HKSpoil.shown('result')) { ctx.fillStyle = COL.yellow; ctx.font = font(12, 700); ctx.textAlign = 'right'; ctx.fillText('× resigned ' + fmt(r.t), X(r.t) - 4, y + 15); }
     });
   }
   function drawProd(top, h) {

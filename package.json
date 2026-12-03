@@ -22,7 +22,7 @@
   "scripts": {
     "start": "node bin/hawkeye.js",
     "prepack": "node lib/bundle.js",
-    "test": "node --test test/share.test.mjs",
+    "test": "node --test test/share.test.mjs test/spoilers.test.mjs",
     "smoke": "node test/smoke.mjs"
   },
   "dependencies": {

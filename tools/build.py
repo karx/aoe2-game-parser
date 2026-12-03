@@ -77,9 +77,10 @@ def assemble(out):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(out, d))
     es = L.write_index(out, include_local=False)
     for e in es:
-        m = L.load(os.path.join(ROOT, e['path']))
-        m.pop('chat', None)                              # belt and braces: chat never ships
-        L.write(os.path.join(out, e['path']), m)
+        src, dst = os.path.join(ROOT, e['path']), os.path.join(out, e['path'])
+        L.write(dst, L.load(src), chat=False)            # chat never rides inside a game file
+        if os.path.exists(L.chat_path(src)):             # a game's chat ships only if it was published with --chat
+            shutil.copy2(L.chat_path(src), L.chat_path(dst))
     sitemap(out, es)
     return out, es
 

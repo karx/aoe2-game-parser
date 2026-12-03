@@ -46,6 +46,8 @@
     return n || null;
   }
   const resignOf = p => (M.resign.find(r => r.p === p) || null);
+  // total length, or what to show when the spoiler wall hides it (Strict)
+  const lengthText = () => (HKSpoil.lengthHidden() ? '—' : fmt(M.duration));
   const winner = () => { const r = M.resign[0]; return r ? OPP(r.p) : null; };
 
   function pname(p) { return PN[p] ? PN[p].name : '?'; }
@@ -55,9 +57,11 @@
   const url = (page, hash) => page + location.search.replace(/["'<>]/g, '') + (hash ? '#' + hash : '');
 
   // the shared header (load.js), the page title, and a heading for screen readers on canvas pages
+  const metaText = () => `${HKSpoil.lengthHidden() ? '' : fmt(M.duration) + ' · '}save v${M.save_version}`;
   function chrome(pageName) {
     HK.nav({ view: pageName, main: document.getElementById('wrap') ? 'wrap' : 'main',
-      game: { p1: pname(1), p2: pname(2), map: M.map.name }, meta: `${fmt(M.duration)} · save v${M.save_version}` });
+      game: { p1: pname(1), p2: pname(2), map: M.map.name }, meta: metaText() });
+    HKSpoil.onChange(() => { const m = document.querySelector('#top .meta'); if (m) m.textContent = metaText(); });   // Strict hides the length here too
     document.title = `${pname(1)} vs ${pname(2)} · ${pageName} — Hawkeye`;
     if (!document.querySelector('h1, [data-h1]')) {                 // screen readers get a page title; pages with a visible h1 keep theirs
       const h = document.createElement('h1'); h.className = 'sr-only';
@@ -92,5 +96,5 @@
   const hashT = () => { const m = /t=(\d+(\.\d+)?)/.exec(location.hash); return m ? +m[1] * 1000 : null; };
 
   window.K = { M, COL, PCOL, PCLS, PN, ME, OPP, ORDER_KINDS, bsize, AGES, byP, fmt, upper, ageAt, nextAge,
-    resignOf, winner, pname, tag, url, chrome, status, boot: HK.boot, bootLines, hashT, vision };
+    resignOf, winner, lengthText, pname, tag, url, chrome, status, boot: HK.boot, bootLines, hashT, vision };
 })();

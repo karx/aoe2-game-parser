@@ -169,6 +169,8 @@
   details.card summary h2 { display: inline; margin: 0; }
   details.card summary::after { content: "▸"; margin-left: 8px; color: var(--amber); }
   details.card[open] summary::after { content: "▾"; }
+  #shareBody .opt { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+  #shareBody .opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--orange); }
   .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 8px 0 0; }
   .kv dt { color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding-top: 2px; }
   .kv dd { margin: 0; overflow-wrap: anywhere; }
@@ -217,6 +219,15 @@
     <section class="card" id="story" aria-labelledby="hStory"><h2 id="hStory">Story</h2>
       <h3 id="hAges">Age-ups</h3><div id="ages"></div>
       <h3 id="hMoments">Key moments <span class="dim">· each opens the map at that time</span></h3><ol id="moments" aria-labelledby="hMoments"></ol>
+      <div id="chatSec" data-nosnippet hidden>
+        <h3 id="hChat">Chat <span class="dim">· what the players typed</span></h3>
+        <button class="btn" id="bChat" type="button" aria-expanded="false" aria-controls="chatBody">Show chat ▸</button>
+        <div id="chatBody" hidden>
+          <div class="chatTools"><label class="lbl" for="chatF">show</label><span id="chatFilter"></span><span class="dim" id="chatCount" aria-live="polite"></span></div>
+          <ol class="chat" id="chatList" aria-labelledby="hChat"></ol>
+          <p class="note">Goodbyes and anything near the end sit behind the spoiler wall. Chat stays in this browser unless the game was published with it.</p>
+        </div>
+      </div>
     </section>
 
     <!-- 3 · deep dives: open on wide screens, one tap away on phones -->
@@ -236,15 +247,18 @@
       <div id="shareBar"><h2 id="hShare">Share card</h2><button class="btn" id="bShare" aria-expanded="false" aria-controls="shareBody">Show the card ▸</button><span class="dim">a picture of this game to pass around · key <kbd>s</kbd></span></div>
       <div id="shareBody" hidden>
         <img id="shareImg" alt="" width="1200" height="630">
+        <label class="opt"><input type="checkbox" id="cardSpoil"> <span>Put the result and game length on the card <span class="dim">(off: the card is spoiler-free)</span></span></label>
         <div class="shareRow"><button class="btn" id="bSend">Share / save PNG</button><button class="btn" id="bText">Copy text</button><span id="shareNote" class="dim" aria-live="polite"></span></div>
         <p class="dim">The card shows both players’ in-game names. It is made in your browser and goes only where you send it.</p>
       </div>
     </section>
     <details class="card" id="details"><summary><h2>Replay details</h2></summary><dl class="kv" id="kv"></dl>
-      <p class="note">Rebuilt from commands, not game state: no resources, kills or unit positions, and no chat. <a class="inline" href="about.html#limits">What a replay holds ▸</a></p></details>
+      <p class="note">Rebuilt from commands, not game state: no resources, kills or unit positions, and chat only when the file has it. <a class="inline" href="about.html#limits">What a replay holds ▸</a></p></details>
   </div></main>
   <footer id="status"></footer>
 </div>
+<script src="assets/spoilers.js"></script>
+<script src="assets/chat.js"></script>
 <script src="assets/load.js"></script>
 <script src="assets/share-text.js"></script>
 <script src="assets/share-card.js"></script>
@@ -264,20 +278,23 @@ HK.page(() => {
   $('goFlows').href = K.url('flows.html');
 
   /* ---- summary ---- */
+  // the result sits behind the spoiler wall (assets/spoilers.js): nothing of it is in the page until it is shown
   const side = (p, right) => {
     const r = K.resignOf(p);
-    const tag = w === p ? h('span', 'tag won', 'Won') : r ? h('span', 'tag', `resigned ${fmt(r.t)}`) : h('span', 'tag', w ? '' : 'result unknown');
+    const tag = HKSpoil.slot({ key: 'result', label: 'result', quiet: true,
+      make: () => (w === p ? h('span', 'tag won', 'Won') : r ? h('span', 'tag', `resigned ${fmt(r.t)}`) : h('span', 'tag', w ? '' : 'result unknown')) });
     return h('div', 'side' + (right ? ' r' : ''), h('span', 'name ' + cls(p), PN[p].name), h('span', 'civ', PN[p].civ), tag);
   };
   const title = h('h1', 'matchup', side(1), h('span', 'vs', 'vs'), side(2));
   title.id = 'title';
   const fact = (k, v, small) => h('div', '', h('dt', '', k), h('dd', '', v, small ? h('small', '', ' ' + small) : null));
+  const hiddenFact = (k, o, make) => h('div', '', h('dt', '', k), h('dd', '', HKSpoil.slot(Object.assign({ label: k, make }, o))));
   $('summary').append(
     h('p', 'eyebrow', `1v1 · ${M.map.name}`),
     title,
     h('dl', 'facts',
-      fact('result', w ? `${K.pname(w)} won` : 'unknown', w ? `${K.pname(K.OPP(w))} resigned` : 'no resign recorded'),
-      fact('length', fmt(M.duration), 'game time'),
+      hiddenFact('result', { key: 'result' }, () => h('span', '', w ? `${K.pname(w)} won` : 'unknown', h('small', '', ' ' + (w ? `${K.pname(K.OPP(w))} resigned` : 'no resign recorded')))),
+      hiddenFact('length', { key: 'length', strict: true }, () => h('span', '', fmt(M.duration), h('small', '', ' game time'))),
       fact('map', M.map.name, `${M.dim}×${M.dim}`),
       fact('settings', `pop ${M.pop}`, `speed ${M.speed.toFixed(2)}`),
       HK.eventLink(M.event) ? fact('event', HK.eventLink(M.event)) : null));
@@ -285,9 +302,15 @@ HK.page(() => {
 
   /* ---- age-ups ---- */
   const D = M.duration || 1;
+  // Strict hides the length, and a strip that ends at the end of the game shows it: then it ends a little after the last age-up
+  const lastAge = Math.max(0, ...M.ages.map(a => a.t));
+  const span = () => (HKSpoil.lengthHidden() ? Math.max(lastAge * 1.15, 600000) : D);
   const ageTimes = p => { const t = [0, null, null, null]; M.ages.filter(a => a.p === p).forEach(a => { const i = AGES.indexOf(a.age); if (i > 0 && (t[i] === null || a.t < t[i])) t[i] = a.t; }); return t; };
   const T = { 1: ageTimes(1), 2: ageTimes(2) };
-  const ages = h('div', 'ages grow');
+  let firstAges = true;
+  function renderAges() {
+  const D = span();
+  const ages = h('div', 'ages' + (firstAges ? ' grow' : '')); firstAges = false;
   [1, 2].forEach(p => {
     const strip = h('div', `strip ${cls(p)}s`), t = T[p];
     strip.setAttribute('role', 'img');
@@ -320,7 +343,9 @@ HK.page(() => {
     else { const only = a !== null ? 1 : 2; li = h('li', '', h('b', '', AGES[i]), ' only ', h('span', cls(only), K.pname(only))); }
     deltas.appendChild(li);
   });
-  $('ages').append(ages, deltas);
+  $('ages').replaceChildren(ages, deltas);
+  }
+  renderAges(); HKSpoil.onChange(kind => { if (kind !== 'reveal') renderAges(); });
 
   /* everything below the first screen is built after the summary has painted */
   requestAnimationFrame(() => setTimeout(rest, 0));
@@ -377,14 +402,20 @@ HK.page(() => {
       const castle = firstOf(p, e => e.k === 'BUILD' && e.name === 'Castle');
       if (castle) moments.push({ t: castle.t, p, what: 'castle placed' });
       const r = K.resignOf(p);
-      if (r) moments.push({ t: r.t, p, what: 'resigned', big: true });
+      if (r) moments.push({ t: r.t, p, what: 'resigned', big: true, spoil: true });
     });
     moments.sort((a, b) => a.t - b.t);
     $('moments').append(...moments.map(m => {
-      const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ' + m.what), h('span', 'go', 'map ▸'));
-      a.href = K.url('map.html', `t=${sec(m.t)}`);
-      a.setAttribute('aria-label', `${fmt(m.t)}: ${K.pname(m.p)} ${m.what}. Open the map at this time`);
-      return h('li', m.big ? 'big' : '', a);
+      const link = () => {
+        const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ' + m.what), h('span', 'go', 'map ▸'));
+        a.href = K.url('map.html', `t=${sec(m.t)}`);
+        a.setAttribute('aria-label', `${fmt(m.t)}: ${K.pname(m.p)} ${m.what}. Open the map at this time`);
+        return a;
+      };
+      const li = h('li', m.big ? 'big' : '');
+      // a resign is the result: its row is absent (not just hidden) until the result is shown
+      li.append(m.spoil ? HKSpoil.slot({ key: 'result', label: 'result', quiet: true, make: link, onPaint: (host, hid) => { li.hidden = hid; } }) : link());
+      return li;
     }));
     if (!moments.length) $('moments').append(h('li', 'dim', 'No age-ups, military or resign in this replay.'));
 
@@ -464,10 +495,10 @@ HK.page(() => {
       ...kv('save version', String(M.save_version)));
 
     /* share card (#4): built on first open from the one assembler, then reused by preview, share and text */
-    let card = null;
+    let card = null, mapImage = null;
     function build() {
       if (card) return card;
-      const data = HKShare.buildCardData(M, { slug: HK.slug(), link: HK.publicLink('match.html'), mapImage: HKShare.renderMapImage(M) });
+      const data = HKShare.buildCardData(M, { slug: HK.slug(), link: HK.publicLink('match.html'), mapImage: mapImage || (mapImage = HKShare.renderMapImage(M)), reveal: $('cardSpoil').checked });
       return (card = { data, svg: HKShare.generateShareCardSVG(data), text: HKShareText.buildShareText(data), file: `hawkeye-${data.slug || 'game'}.png` });
     }
     const note = msg => { $('shareNote').textContent = msg; };
@@ -477,6 +508,7 @@ HK.page(() => {
       if (open) { const c = build(); $('shareImg').src = HKShare.svgToDataURL(c.svg); $('shareImg').alt = c.text; }
     }
     $('bShare').onclick = toggle;
+    $('cardSpoil').onchange = () => { card = null; if (!$('shareBody').hidden) { const c = build(); $('shareImg').src = HKShare.svgToDataURL(c.svg); $('shareImg').alt = c.text; } };
     $('bSend').onclick = async () => {
       note('minting…');
       try { const c = build(), r = await HKShare.shareCard(c.svg, 'Hawkeye', c.text, c.file); note(r === 'shared' ? '✓ shared' : r === 'downloaded' ? `✓ saved ${c.file}` : 'cancelled'); }
@@ -487,6 +519,29 @@ HK.page(() => {
       catch { note(build().text); }
     };
     window.addEventListener('keydown', e => { if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target.tagName)) toggle(); });
+
+    /* ---- chat: only when the game has some, loaded when opened, never part of the page until then ---- */
+    const nChat = HK.chatCount();
+    if (nChat) {
+      $('chatSec').hidden = false;
+      const word = `${nChat} ${nChat === 1 ? 'line' : 'lines'}`;
+      $('bChat').textContent = `Show chat · ${word} ▸`;
+      let lines = null, filter = 'all';
+      const draw = () => {
+        const n = HKChat.render($('chatList'), lines, { filter, fmt, name: K.pname, cls: p => K.PCLS[p], link: c => K.url('map.html', `t=${sec(c.t)}`) });
+        $('chatCount').textContent = `${n} shown`;
+      };
+      $('bChat').onclick = async () => {
+        const open = $('chatBody').hidden;
+        if (open && !lines) {
+          lines = HKChat.prepare(await HK.chat(), M);
+          $('chatFilter').replaceChildren(HKChat.filterSelect('chatF', lines, f => { filter = f; draw(); }));
+          draw();
+        }
+        $('chatBody').hidden = !open; $('bChat').setAttribute('aria-expanded', open);
+        $('bChat').textContent = open ? `Hide chat · ${word} ▾` : `Show chat · ${word} ▸`;
+      };
+    }
 
     /* ---- in-page index: marks where you are, opens a closed deep dive it points at, honours #section links ---- */
     const toc = [...document.querySelectorAll('#toc a')];

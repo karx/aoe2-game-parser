@@ -56,7 +56,7 @@ for cat, names in {
     'eco': ['Loom', 'Wheelbarrow', 'Hand Cart', 'Double-Bit Axe', 'Bow Saw', 'Two-Man Saw', 'Horse Collar',
             'Heavy Plow', 'Crop Rotation', 'Gold Mining', 'Gold Shaft Mining', 'Stone Mining', 'Stone Shaft Mining',
             'Town Watch', 'Town Patrol', 'Coinage', 'Banking', 'Caravan', 'Guilds', 'Gillnets', 'Careening',
-            'Dry Dock', 'Shipwright'],
+            'Dry Dock', 'Shipwright', 'Fishing Lines'],
     'smith': ['Forging', 'Iron Casting', 'Blast Furnace', 'Scale Mail Armor', 'Chain Mail Armor', 'Plate Mail Armor',
               'Scale Barding Armor', 'Chain Barding Armor', 'Plate Barding Armor', 'Fletching', 'Bodkin Arrow',
               'Bracer', 'Padded Archer Armor', 'Leather Archer Armor', 'Ring Archer Armor'],
@@ -66,7 +66,7 @@ for cat, names in {
              'Theocracy', 'Heresy', 'Herbal Medicine', 'Devotion'],
     'mil': ['Bloodlines', 'Husbandry', 'Squires', 'Arson', 'Thumb Ring', 'Parthian Tactics', 'Supplies',
             'Gambesons', 'Conscription', 'Hoardings', 'Sappers', 'Spies/Treason', 'Spies', 'Treason',
-            'Careening', 'Fast Fire Ship'],
+            'Careening', 'Fast Fire Ship', 'Clinker Construction', 'Carvel Hull'],
 }.items():
     for n in names:
         TECH_CAT[n] = cat

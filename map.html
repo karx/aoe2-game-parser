@@ -86,6 +86,7 @@
       <div id="legend"></div>
     </div>
     <aside class="panel" id="panel">
+      <section id="resSec"><h2>Result</h2><div id="resSlot"></div></section>
       <section>
         <h2>Layers</h2>
         <div id="layers"></div>
@@ -101,6 +102,14 @@
       <section>
         <h2>Under cursor</h2>
         <div id="hover" class="dim">hover the map</div>
+      </section>
+      <section id="chatSec" data-nosnippet hidden>
+        <details id="chatBox">
+          <summary><h2 id="hChat">Chat</h2></summary>
+          <div class="chatTools"><label class="lbl" for="chatF">show</label><span id="chatFilter"></span></div>
+          <ol class="chat" id="chatList" aria-labelledby="hChat"></ol>
+          <p class="dim" id="chatNote" style="font-size:10px">Lines up to the clock above; the newest last. Goodbyes and anything near the end are behind the spoiler wall.</p>
+        </details>
       </section>
       <section>
         <h2>Relics</h2>
@@ -124,6 +133,8 @@
   <footer id="status"></footer>
 </div>
 
+<script src="assets/spoilers.js"></script>
+<script src="assets/chat.js"></script>
 <script src="assets/load.js"></script>
 <script>
 HK.page(() => {
@@ -148,6 +159,9 @@ HK.page(() => {
 
   K.chrome('Map');
   document.getElementById('rng').max = M.duration;
+  // the end-of-game line on the map is the result: it waits behind the spoiler wall
+  const resText = () => { const r = resignOf(2) || M.resign[0]; return r ? `× ${K.pname(r.p)} resigned at ${fmt(r.t)} · ${K.pname(winner())} wins` : 'No resign recorded'; };
+  document.getElementById('resSlot').appendChild(HKSpoil.slot({ key: 'result', label: 'result', make: resText }));
 
   /* ---------- projection (affine tile -> screen) ---------- */
   let W = 0, H = 0, dpr = 1, A = null;
@@ -360,7 +374,7 @@ HK.page(() => {
     if (L.dots) orderDots();
     if (L.ctrail) cameraTrail();
     const r = resignOf(2) || M.resign[0];
-    if (r && S.t >= r.t) {
+    if (r && S.t >= r.t && HKSpoil.shown('result')) {
       ctx.fillStyle = COL.yellow; ctx.font = '700 14px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center';
       ctx.fillText(`× ${K.pname(r.p)} resigned · ${K.pname(winner())} wins`, W / 2, H - 14);
     }
@@ -444,9 +458,9 @@ HK.page(() => {
   function frame(ts) {
     const dt = last ? ts - last : 0; last = ts;
     if (S.playing) { setT(S.t + dt * SPEEDS[S.si]); if (S.t >= M.duration) play(false); }
-    draw(); readout();
+    draw(); readout(); if (window.chatTick) window.chatTick();
     document.getElementById('clock').textContent = fmt(S.t);
-    K.status(flash || (S.playing ? '▶ playing' : '❚❚ paused'), `${fmt(S.t)} / ${fmt(M.duration)} · ${SPEEDS[S.si]}× · ${M.players.map(p => p.name).join(' vs ')}`);
+    K.status(flash || (S.playing ? '▶ playing' : '❚❚ paused'), `${fmt(S.t)}${HKSpoil.lengthHidden() ? '' : ' / ' + fmt(M.duration)} · ${SPEEDS[S.si]}× · ${M.players.map(p => p.name).join(' vs ')}`);
     requestAnimationFrame(frame);
   }
   function play(on) { S.playing = on; const b = document.getElementById('bPlay'); b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'pause' : 'play'); if (on && S.t >= M.duration) setT(0); }
@@ -494,6 +508,27 @@ HK.page(() => {
     else if (k === 'k') { S.show[1] = !S.show[1]; layersUI(); }
     else if (k === 'f') { S.show[2] = !S.show[2]; layersUI(); }
   });
+
+  /* ---------- chat: follows the clock; loaded the first time the section is opened ---------- */
+  if (HK.chatCount()) {
+    document.getElementById('chatSec').hidden = false;
+    let lines = null, filter = 'all', shownN = -1, shownF = '';
+    const list = document.getElementById('chatList');
+    window.chatTick = () => {                                    // called every frame: redraws only when the lines in view change
+      if (!lines || !document.getElementById('chatBox').open) return;
+      const n = lines.filter(c => HKChat.keep(c, filter) && c.t <= S.t).length;
+      if (n === shownN && filter === shownF) return;
+      shownN = n; shownF = filter;
+      HKChat.render(list, lines, { filter, upTo: S.t, max: 8, fmt, name: K.pname, cls: p => K.PCLS[p] });
+      if (!list.children.length) list.appendChild(Object.assign(document.createElement('li'), { className: 'dim', textContent: 'Nothing said yet.' }));
+    };
+    document.getElementById('chatBox').addEventListener('toggle', async e => {
+      if (!e.target.open || lines) return;
+      lines = HKChat.prepare(await HK.chat(), M);
+      document.getElementById('chatFilter').replaceChildren(HKChat.filterSelect('chatF', lines, f => { filter = f; window.chatTick(); }));
+      window.chatTick();
+    });
+  }
 
   K.boot(K.bootLines('map'), () => {
     const hp = new URLSearchParams(location.hash.slice(1));            // #t=1500&l=oheat,build&v=top&m=cum

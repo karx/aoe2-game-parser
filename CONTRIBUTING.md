@@ -50,12 +50,15 @@ assembler, not to the page. It never makes up a link: only games on a public web
 
 Interaction decisions and their sources: [docs/INTERACTION-NOTES.md](docs/INTERACTION-NOTES.md).
 
+## Spoilers and chat
+`assets/spoilers.js` holds the wall: the pure rules (setting, link parameter, which games hide, what a link asks for) are tested in `test/spoilers.test.mjs`; the page glue gives each hidden thing a `HKSpoil.slot` with a Reveal button. A new view that shows who won, how a game ended or how long it ran should use a slot (or `HKSpoil.shown` for a canvas) and keep those words out of titles, meta tags and share text while hidden; `npm run smoke` greps for them. `assets/chat.js` filters chat and walls the lines that give the end away. Chat is typed by anyone: `textContent` only.
+
 ## Layout
 | Path | What | In git |
 |---|---|---|
 | `index.html`, `about.html`, `match.html`, `map.html`, `flows.html`, `assets/` | the pages | yes |
 | `bin/`, `lib/`, `package.json` | the npm app: server and replay scan | yes |
-| `tools/extract.py`, `tools/specs.py` | replay → match data | yes |
+| `tools/extract.py`, `tools/specs.py`, `tools/refextra.py` | replay → match data | yes |
 | `tools/library.py`, `tools/ingest.py` | names, summaries, index, incremental parse | yes |
 | `tools/web.py` | browser upload entry point | yes |
 | `assets/share-card.js`, `assets/share-text.js` | share card and its text | yes |
@@ -65,7 +68,7 @@ Interaction decisions and their sources: [docs/INTERACTION-NOTES.md](docs/INTERA
 | `data/local/` | every game parsed on this machine | no |
 | `data/index.js`, `data/parser.zip` | generated | no |
 
-`extract.py`, `specs.py`, `library.py`, `ingest.py` and `web.py` also run under [Pyodide](https://pyodide.org), in the browser
+`extract.py`, `specs.py`, `refextra.py`, `library.py`, `ingest.py` and `web.py` also run under [Pyodide](https://pyodide.org), in the browser
 and in the npm app: keep them to the standard library and the parser's dependencies. The Pyodide version is pinned in both
 `package.json` and `assets/parse-worker.js`; change them together.
 
@@ -87,7 +90,7 @@ venv\Scripts\python tools\publish.py <game> --remove
 git add data && git commit -m "Publish games" && git push
 ```
 `<game>` is the `?m=` value in the game's URL. Published data includes both players' in-game names and profile ids (and the
-lobby game name when set); chat is removed. Every push to `main` that touches the site, tools or patch runs
+lobby game name when set); chat is removed unless `--chat` is passed (it then goes in a sidecar `<slug>.chat.js`, lazy-loaded, not part of the match file). Every push to `main` that touches the site, tools or patch runs
 `.github/workflows/pages.yml`, which deploys what `tools/build.py --out _site` assembles. Replays and local games are never part of it.
 
 Forks: delete the games in `data/showcase/` and `data/matches/`, publish your own, change the repo links in `about.html`, set `homepage` in `package.json` and `robots.txt`, then run `python tools/seo.py`.

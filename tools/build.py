@@ -50,9 +50,10 @@ def parser_bundle(dest):
                         z.write(p, os.path.relpath(p, base).replace(os.sep, '/'))
         z.write(os.path.join(aocref, '__init__.py'), 'aocref/__init__.py')
         z.write(os.path.join(aocref, *DATASET.split('/')), 'aocref/' + DATASET)
-        for n in ('extract.py', 'specs.py', 'library.py', 'ingest.py', 'web.py'):
+        for n in ('extract.py', 'specs.py', 'refextra.py', 'library.py', 'ingest.py', 'web.py'):
             z.write(os.path.join(HERE, n), n)
         z.write(os.path.join(vendor, 'LICENSE'), 'licenses/aoc-mgz-LICENSE')
+        z.write(os.path.join(HERE, 'ref', 'LICENSE-aoe2techtree'), 'licenses/aoe2techtree-LICENSE')   # refextra.py names
         site = os.path.dirname(construct)                # construct's licence lives in its dist-info
         for d in os.listdir(site):
             lic = os.path.join(site, d, 'licenses', 'LICENSE')
@@ -76,9 +77,10 @@ def assemble(out):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(out, d))
     es = L.write_index(out, include_local=False)
     for e in es:
-        m = L.load(os.path.join(ROOT, e['path']))
-        m.pop('chat', None)                              # belt and braces: chat never ships
-        L.write(os.path.join(out, e['path']), m)
+        src, dst = os.path.join(ROOT, e['path']), os.path.join(out, e['path'])
+        L.write(dst, L.load(src), chat=False)            # chat never rides inside a game file
+        if os.path.exists(L.chat_path(src)):             # a game's chat ships only if it was published with --chat
+            shutil.copy2(L.chat_path(src), L.chat_path(dst))
     sitemap(out, es)
     return out, es
 

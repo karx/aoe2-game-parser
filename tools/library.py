@@ -4,6 +4,8 @@
   data/matches/*.js   committed, public, listed under "My games"
   data/local/*.js     git-ignored: every game parsed on this machine ("My games", local only)
   data/index.js       generated (window.LIBRARY) — the pages find matches through it
+  data/<folder>/<slug>.chat.js   a game's chat (window.CHAT = [...]), next to the game and never inside it:
+                      loaded only when someone opens the chat, and published only when asked (publish.py --chat)
 """
 import glob, json, os, re, time
 
@@ -30,8 +32,30 @@ def save(path, text):
     os.replace(path + '.tmp', path)
 
 
-def write(path, m):
+CHAT_PREFIX = 'window.CHAT = '
+
+
+def chat_path(path):
+    return path[:-3] + '.chat.js'
+
+
+def load_chat(path):
+    try:
+        with open(chat_path(path), encoding='utf-8') as fh:
+            return json.loads(fh.read()[len(CHAT_PREFIX):].strip().rstrip(';'))
+    except (OSError, ValueError):
+        return []
+
+
+def write(path, m, chat=True):
+    """Write a match; its chat goes to the sidecar (chat=False: none is kept, a stale sidecar is removed)."""
+    m = dict(m)
+    lines = m.pop('chat', None) or []
     save(path, dumps(m))
+    if lines and chat:
+        save(chat_path(path), CHAT_PREFIX + json.dumps(lines, separators=(',', ':')) + ';\n')
+    elif os.path.exists(chat_path(path)):
+        os.remove(chat_path(path))
 
 
 def match_path(folder, slug, root=ROOT):
@@ -45,7 +69,7 @@ def slugify(m, mtime):
     return f"{day}-{'-vs-'.join(names)}" if len(names) == 2 else day
 
 
-def meta(m, slug):
+def meta(m, slug, chat=None):
     """The one-line summary the library lists. The recorder comes first."""
     rec = m.get('recorder')
     me = next((p for p in m['players'] if p['n'] == rec), None)
@@ -57,6 +81,7 @@ def meta(m, slug):
     return dict(slug=slug, date=f'{d[1]} {d[2]}:{d[3]}' if d else '', map=m['map']['name'],
                 duration=m['duration'], save=m['save_version'], result=result, game_name=m.get('game_name', ''),
                 event=m.get('event'),                    # {name, stage, url}: set by hand on tournament games
+                chat=len(m.get('chat') or []) if chat is None else chat,   # lines of chat the game has (kept or not)
                 players=[dict(name=p['name'], civ=p['civ'], profile_id=p.get('profile_id')) for p in players])
 
 
@@ -67,7 +92,8 @@ def summary(path, slug):
     st = os.stat(path)
     key = (path, st.st_mtime, st.st_size)
     if key not in _META:
-        _META[key] = meta(load(path), slug)
+        m = load(path)
+        _META[key] = meta(m, slug, len(m.get('chat') or []) or len(load_chat(path)))
     return _META[key]
 
 
@@ -78,6 +104,8 @@ def entries(include_local=True, root=ROOT):
         if folder == 'local' and not include_local:
             continue
         for path in sorted(glob.glob(os.path.join(root, 'data', folder, '*.js'))):
+            if path.endswith('.chat.js'):
+                continue
             slug = os.path.splitext(os.path.basename(path))[0]
             if slug in out:
                 continue

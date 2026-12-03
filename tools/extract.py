@@ -13,16 +13,35 @@ from mgz.fast import Operation
 sys.path.insert(0, HERE)
 import base64, math, struct
 import specs
+import refextra
 
 DS = json.loads(pkgutil.get_data('aocref', 'data/datasets/100.json'))
+for _tab, _names in refextra.NAMES.items():                  # ids the dataset lacks (newer than its game build): aocref stays primary
+    for _id, _name in _names.items():
+        DS[_tab].setdefault(_id, _name)
 OBJ, TECH, TERR, CIV, MAPS = DS['objects'], DS['technologies'], DS['terrain'], DS['civilizations'], DS['maps']
 
-ECO_B = ('House', 'Mill', 'Lumber Camp', 'Mining Camp', 'Farm', 'Town Center', 'Dock', 'Market', 'Folwark',
+ECO_B = ('House', 'Settlement', 'Mill', 'Lumber Camp', 'Mining Camp', 'Farm', 'Town Center', 'Dock', 'Market', 'Folwark',
          'Fish Trap', 'Pasture', 'Mule Cart')
 MIL_B = ('Barracks', 'Archery Range', 'Stable', 'Siege Workshop', 'Castle', 'Tower', 'Outpost', 'Palisade',
          'Stone Wall', 'Fortified Wall', 'Gate', 'Krepost', 'Donjon', 'Bombard Tower', 'Watch Tower', 'Keep', 'Fortress')
 TECH_B = ('Blacksmith', 'University', 'Monastery', 'Wonder', 'Lumber', 'Harbor', 'Feitoria')
 NONMIL_U = ('Villager', 'Trade Cart', 'Trade Cog', 'Fishing Ship', 'Transport Ship', 'Monk', 'Missionary', 'Cart', 'Flare')
+
+
+try:                                                          # the parser's own multilingual age-up markers
+    from mgz.common import chat as _mc
+    AGE_VERBS, AGE_WORDS = tuple(_mc.AGE_MARKERS), (('Feudal', _mc.FEUDAL_AGE_MARKERS), ('Castle', _mc.CASTLE_AGE_MARKERS),
+                                                    ('Imperial', _mc.IMPERIAL_AGE_MARKERS))
+except Exception:                                             # older vendored mgz: English only
+    AGE_VERBS, AGE_WORDS = ('advanced to the',), (('Feudal', ('Feudal Age',)), ('Castle', ('Castle Age',)), ('Imperial', ('Imperial Age',)))
+
+
+def age_of(msg):
+    """'Feudal' / 'Castle' / 'Imperial' when a chat line is the game's "X advanced to the Y Age" notice, in any language."""
+    if not msg or not any(v in msg for v in AGE_VERBS):
+        return None
+    return next((age for age, words in AGE_WORDS if any(w in msg for w in words)), None)
 
 
 def name_of(table, i):
@@ -136,6 +155,32 @@ def dec(b):
     return b.decode('utf-8', 'replace') if isinstance(b, (bytes, bytearray)) else b
 
 
+def chat_line(t, c):
+    """One chat op. `typed`: a player wrote it. Game notices (age-ups, save votes) and lines the game marks as
+    leftovers from another game (empty messageAGP: mgz discards them too) are not."""
+    msg, agp = (c.get('message') or '').strip(), c.get('messageAGP') or ''
+    return dict(t=t, p=c.get('player'), msg=msg, channel=c.get('channel'), taunt=c.get('tauntNumber', -1),
+                typed=bool(agp) and agp.endswith(': ' + msg))
+
+
+def chat_out(c):
+    """What a match keeps. ch: 'a' to everyone, 't' to the team (channel 0 is everyone in a 1v1, as in mgz)."""
+    out = dict(t=c['t'], p=c['p'], msg=c['msg'], ch='a' if c['channel'] in (0, 1) else 't')
+    if c['taunt'] is not None and c['taunt'] >= 0:
+        out['taunt'] = c['taunt']
+    return out
+
+
+def unresolved(ev):
+    """Ids the reference data could not name, by action: {'BUILD': {'#2556': 29}}. Empty when every id resolved."""
+    out = {}
+    for e in ev:
+        n = e.get('name')
+        if n and n.startswith('#'):
+            out.setdefault(e['k'], collections.Counter())[n] += 1
+    return {k: dict(v) for k, v in out.items()}
+
+
 def extract(path):
     f = open(path, 'rb')
     eof = os.fstat(f.fileno()).st_size
@@ -193,7 +238,7 @@ def extract(path):
         elif op == Operation.CHAT:
             try:
                 c = json.loads(pl)
-                chats.append(dict(t=t, p=c.get('player'), msg=c.get('message')))
+                chats.append(chat_line(t, c))
             except Exception:
                 pass
         elif op == Operation.ACTION:
@@ -237,10 +282,10 @@ def extract(path):
     ORDER = ['Dark', 'Feudal', 'Castle', 'Imperial']
     ages, cur = [], {}
     for c in chats:
-        m = c['t'] >= 60000 and re.search(r'advanced to the (\w+) Age', c['msg'] or '')
-        if m and m.group(1) in ORDER and ORDER.index(m.group(1)) == cur.get(c['p'], 0) + 1:
-            cur[c['p']] = ORDER.index(m.group(1))
-            ages.append(dict(t=c['t'], p=c['p'], age=m.group(1)))
+        age = c['t'] >= 60000 and age_of(c['msg'])
+        if age and ORDER.index(age) == cur.get(c['p'], 0) + 1:
+            cur[c['p']] = ORDER.index(age)
+            ages.append(dict(t=c['t'], p=c['p'], age=age))
     resign = [e for e in ev if e['k'] == 'RESIGN']
     vision = vision_model(dim, players, start_units, ev, moves, role)
 
@@ -252,7 +297,8 @@ def extract(path):
         resign=[dict(t=e['t'], p=e['p']) for e in resign],
         terrain=tc, elev=elev, events=ev, view=view, vision=vision,
         relics=[dict(id=k, **v) for k, v in relics.items()],
-        chat=[c for c in chats if not re.search(r'advanced to the', c['msg'] or '')],
+        chat=[chat_out(c) for c in chats if c['typed'] and not age_of(c['msg'])],
+        unresolved=unresolved(ev),
     )
 
 

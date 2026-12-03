@@ -69,9 +69,9 @@ await page.goto(BASE + 'index.html?sort=long&group=none');
 await page.waitForSelector('#groups tbody tr');
 const lens = await page.$$eval('#groups tbody tr td.val', t => t.map(x => x.textContent.split(':').reduce((a, b) => a * 60 + +b, 0)));
 check(lens.length === showcase && lens.every((v, i) => !i || lens[i - 1] >= v), '?sort=long: longest first');
-await page.goto(BASE + 'index.html?result=loss');
+await page.goto(BASE + 'index.html?result=loss&spoilers=show');
 await page.waitForSelector('#groups tbody tr, #empty:not([hidden])');
-check(/of \d+ games/.test(await page.textContent('#libCount')) && await page.isVisible('#clearAll'), '?result=loss: filtered count and a clear button');
+check(/of \d+ games/.test(await page.textContent('#libCount')) && await page.isVisible('#clearAll'), '?result=loss (results shown): filtered count and a clear button');
 const civ = await page.$eval('#fCiv option:nth-child(2)', o => o.value);
 await page.selectOption('#fCiv', civ);
 check(new URL(page.url()).searchParams.get('civ') === civ && (await page.$$eval('#groups tbody tr', r => r.map(x => x.textContent))).every(t => t.includes(civ)), 'civ filter: every row has the civ, and the address says so');
@@ -107,6 +107,20 @@ if (existsSync(SAMPLE)) {
 await page.setInputFiles('#file', garbage);
 await page.waitForFunction(() => document.querySelectorAll('.job.err').length >= 1, null, { timeout: 120000 });
 check(/cannot read/.test(await page.textContent('.job.err')), 'a damaged file gets a readable error');
+
+// Localized replays: the age-up notice is in the player's language (Spanish, Traditional Chinese)
+const LOCALIZED = { 'de-37.0.aoe2record': 2, 'de-66.6.aoe2record': 5 };
+for (const [name, ages] of Object.entries(LOCALIZED)) {
+  const file = path.join(path.dirname(SAMPLE), name);
+  if (!existsSync(file)) { console.log('  skip  no', name); continue; }
+  const before = await page.locator('.job.ok').count();
+  await page.setInputFiles('#file', file);
+  await page.waitForFunction(n => document.querySelectorAll('.job.ok').length > n, before, { timeout: 120000 });
+  const got = await page.evaluate(async f => {
+    for (const e of await HK.uploads.list()) { const m = JSON.parse(await HK.uploads.get(e.slug)); if (m.file === f) return { ages: m.ages.length, unresolved: m.unresolved }; }
+  }, name);
+  check(got && got.ages === ages, `${name}: ${ages} age-ups found from non-English notices (got ${got && got.ages})`);
+}
 
 console.log('match views');
 const review = await page.getAttribute('.job.ok a.btn', 'href').catch(() => null)
@@ -163,6 +177,148 @@ await phone.close();
 await page.goto(BASE + 'match.html?m=no-such-game');
 await page.waitForSelector('.fail h1');
 check(await page.locator('.fail a.btn.primary[href="index.html"]').count() === 1, 'missing game: page with a way back');
+
+console.log('spoiler wall');
+const WORDS = /\b(won|wins?|resigned|victory|defeat|loss)\b/i;
+const pageText = () => page.evaluate(() => [document.title, document.body.innerText, ...[...document.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"],meta[name=description]')].map(m => m.content)].join('\n'));
+const reset = async () => { await page.evaluate(() => { try { localStorage.removeItem('hk-spoilers'); } catch {} }); };
+await reset();
+// the library: Auto hides showcase results, with a button per row
+await page.goto(BASE); await page.waitForSelector('#secShowcase tbody tr');
+const tableText = () => page.$eval('#secShowcase', e => e.innerText);
+check(!WORDS.test(await tableText()), 'library (Auto): no result words in the showcase rows');
+const rowBtns = await page.locator('#secShowcase tbody td.res button.redact').count();
+check(rowBtns === showcase, `library (Auto): a reveal button on every showcase row (${rowBtns})`);
+const small = await page.$$eval('#secShowcase button.redact', b => b.filter(x => { const r = x.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length);
+check(small === 0, 'library: reveal buttons are 44px');
+check(await page.$eval('#secShowcase tbody tr', r => r.getBoundingClientRect().height) >= 44, 'library: rows are 44px');
+// keyboard: Tab to the first reveal, Enter, the winner appears and focus lands on it
+await page.focus('#secShowcase td.res button.redact');
+await page.keyboard.press('Enter');
+check(await page.$eval('#secShowcase tbody tr td.res', t => /\S/.test(t.innerText) && !t.querySelector('button')), 'library: Enter on a reveal shows that row’s winner');
+check(await page.evaluate(() => !!document.activeElement.closest('td.res')), 'library: focus stays on the revealed winner');
+check(await page.locator('#secShowcase td.res button.redact').count() === showcase - 1, 'library: only that row was revealed');
+// the result filter does not tell what a hidden result is
+await page.goto(BASE + 'index.html?result=win'); await page.waitForFunction(() => document.getElementById('resultNote').textContent);
+check(await page.locator('#groups tbody tr:has(a.vs[href*="m=20"])').count() === 0 && /hidden result/.test(await page.textContent('#resultNote')), 'library: a result filter leaves hidden games out and says so');
+// Strict: the length goes too, and so does sorting by it
+await page.goto(BASE + 'index.html?spoilers=strict&sort=long'); await page.waitForSelector('#secShowcase tbody tr');
+check(await page.locator('#secShowcase td.val button.redact').count() === showcase, 'library (Strict): lengths are hidden');
+check(await page.$eval('#fSort option[value=long]', o => o.disabled) && /off while lengths are hidden/.test(await page.textContent('#sortNote')), 'library (Strict): sort by length is off, with a note');
+check(await page.locator('#secShowcase tbody tr a.vs').first().getAttribute('href').then(h => /spoilers=strict/.test(h)), 'library: a link’s request follows into the game links');
+// the match page
+const game = BASE + showcaseGame;
+await page.goto(game); await page.waitForSelector('#summary .redact');
+check(!WORDS.test(await pageText()), 'overview (Auto): no result words in the page, title or social tags');
+check(await page.locator('#summary .redact').count() === 1 && await page.$eval('#summary .redact', b => b.getAttribute('aria-label')) === 'Reveal result', 'overview: one reveal for the result, labelled for a screen reader');
+check(/\d+:\d\d/.test(await page.textContent('#summary')), 'overview (Hide): the length is shown');
+await page.focus('#summary .redact'); await page.keyboard.press('Space');
+check(WORDS.test(await page.$eval('#summary', e => e.innerText)), 'overview: Space reveals the result');
+check(/Result revealed/.test(await page.evaluate(() => new Promise(r => setTimeout(() => r(document.querySelector('[role=status][aria-live]').textContent), 200)))), 'overview: the reveal is announced politely');
+await page.goto(game + '&spoilers=strict'); await page.waitForSelector('#summary .redact');
+check(!/\d+:\d\d game time/.test(await pageText()) && !/\b\d+:\d\d\b.*game time/.test(await page.textContent('#top .meta')), 'overview (Strict): no game length in the page or header');
+check(!WORDS.test(await pageText()), 'overview (Strict): still no result words');
+await page.click('#summary .redact >> nth=-1').catch(() => {});
+await page.goto(game + '&spoilers=show'); await page.waitForSelector('#summary');
+check(WORDS.test(await page.$eval('#summary', e => e.innerText)) && await page.locator('#summary .redact').count() === 0, 'overview (Show): the result is there');
+// the header control, the saved setting and a link that overrides it
+await page.goto(game); await page.waitForSelector('#summary');
+await page.click('.spoilBtn'); await page.check('#spoilPanel input[value=show]');
+check(await page.evaluate(() => JSON.parse(localStorage.getItem('hk-spoilers')).mode) === 'show', 'setting: Show is remembered in this browser');
+await page.goto(game); await page.waitForSelector('#summary');
+check(await page.locator('#summary .redact').count() === 0, 'setting: it holds on the next visit');
+await page.goto(game + '&spoilers=hide'); await page.waitForSelector('#summary .redact');
+check(await page.locator('#summary .redact').count() === 1 && /link/i.test(await page.evaluate(() => { document.querySelector('.spoilBtn').click(); return document.querySelector('#spoilPanel').innerText; })), 'setting: ?spoilers=hide beats the saved setting, and the panel says it is from the link');
+await page.click('#spoilPanel >> text=Reveal all on this page');
+check(await page.locator('#summary .redact').count() === 0, 'setting: Reveal all on this page');
+await reset();
+// the map and flows
+for (const v of ['map', 'flows']) {
+  await page.goto(BASE + v + '.html?' + new URL(game).searchParams.toString()); await page.waitForSelector('#resSlot .redact');
+  check(!WORDS.test(await pageText()), `${v} (Auto): no result words in the page`);
+}
+// the share card: spoiler-free unless ticked, and a link that asks the reader for the same
+await page.goto(game); await page.waitForSelector('#summary'); await page.click('#bShare');
+check(await page.isChecked('#cardSpoil') === false && !/ won\.| in \d+:\d\d/.test(await page.getAttribute('#shareImg', 'alt')), 'share: the card text is spoiler-free by default');
+await page.check('#cardSpoil');
+check(/ in \d+:\d\d/.test(await page.getAttribute('#shareImg', 'alt')), 'share: ticking the box puts the result and length on the card');
+{
+  const b2 = await chromium.launch({ executablePath: process.env.CHROME || undefined, channel: process.env.CHROME ? undefined : 'chrome', args: ['--host-resolver-rules=MAP hawkeye.test 127.0.0.1'] });
+  const p2 = await (await b2.newContext()).newPage();
+  const at = u => `http://hawkeye.test:${server.address().port}/${u}`;
+  const link = async u => { await p2.goto(at(u)); await p2.waitForSelector('#summary'); await p2.click('#bShare'); return p2.getAttribute('#shareImg', 'alt'); };
+  check(/match\.html\?m=[^\s&]+&spoilers=hide/.test(await link(showcaseGame)), 'share link (Auto, showcase): carries ?spoilers=hide');
+  check(/&spoilers=strict/.test(await link(showcaseGame + '&spoilers=strict')), 'share link (Strict): carries ?spoilers=strict');
+  check(!/spoilers=/.test(await link(showcaseGame + '&spoilers=show')), 'share link (Show): carries nothing');
+  await b2.close();
+}
+// published games carry no chat; an upload does
+check(await page.evaluate(() => document.getElementById('chatSec').hidden), 'chat: none on a published showcase game');
+const CHATFILE = path.join(path.dirname(SAMPLE), 'de-26.18.aoe2record');
+if (existsSync(CHATFILE)) {
+  await page.goto(BASE); await page.waitForSelector('#libwrap:not([hidden])');
+  const before = await page.locator('.job.ok').count();
+  await page.setInputFiles('#file', CHATFILE);
+  await page.waitForFunction(n => document.querySelectorAll('.job.ok').length > n, before, { timeout: 120000 });
+  const slug = await page.evaluate(async () => { for (const e of await HK.uploads.list()) { const m = JSON.parse(await HK.uploads.get(e.slug)); if (m.file === 'de-26.18.aoe2record') return e.slug; } });
+  await page.goto(BASE + 'match.html?m=up:' + encodeURIComponent(slug)); await page.waitForSelector('#summary');
+  check(await page.locator('#summary .redact').count() === 0 && WORDS.test(await page.$eval('#summary', e => e.innerText)), 'upload (Auto): your own game shows its result');
+  check(await page.isVisible('#chatSec') && !await page.isVisible('#chatList li'), 'chat: the section is there for an upload, closed until you open it');
+  await page.click('#bChat'); await page.waitForSelector('#chatList li');
+  const all = await page.locator('#chatList li').count();
+  check(all >= 5 && await page.locator('#chatList li a.t, #chatList li .t').count() >= 5, `chat: ${all} lines with their times`);
+  check(await page.locator('#chatFilter select').count() === 0 && /17 lines/.test(await page.textContent('#chatFilter')), 'chat: with one kind of line there is no filter to offer');
+  // a made-up game with team chat and a lobby line, to drive the filters (chat is typed by anyone, so one line carries markup)
+  const synth = await page.evaluate(async slug => {
+    const e = (await HK.uploads.list()).find(x => x.slug === slug), m = JSON.parse(await HK.uploads.get(slug));
+    m.chat = [{ t: 200, p: 1, msg: 'glhf', ch: 'a' }, { t: 61000, p: 1, msg: 'need wood', ch: 't' }, { t: 70000, p: 2, msg: '<img src=x onerror=alert(1)>', ch: 'a' }, { t: 90000, p: 2, msg: 'ok', ch: 't' }, { t: 100000, p: 1, msg: 'gg', ch: 'a' }];
+    const id = slug + '-chat'; m.slug = id;
+    await HK.uploads.put({ ...e, slug: id, chat: m.chat.length }, JSON.stringify(m)); return id;
+  }, slug);
+  await page.goto(BASE + 'match.html?m=up:' + encodeURIComponent(synth)); await page.waitForSelector('#summary');
+  await page.click('#bChat'); await page.waitForSelector('#chatList li');
+  const opts = await page.$$eval('#chatFilter option', o => o.map(x => x.value));
+  check(opts.join() === 'all,a,t,lobby', `chat: filters offered (${opts.join(', ')})`);
+  const count = () => page.locator('#chatList li').count();
+  const total = await count();
+  await page.selectOption('#chatFilter select', 't'); check(await count() === 2, 'chat: Team keeps the team lines');
+  await page.selectOption('#chatFilter select', 'a'); check(await count() === 2, 'chat: Everyone keeps game chat without the lobby');
+  await page.selectOption('#chatFilter select', 'lobby'); check(await count() === 1, 'chat: Before the game keeps the lobby');
+  await page.selectOption('#chatFilter select', 'all'); check(await count() === total, 'chat: All brings them back');
+  // chat is typed by anyone: nothing in it becomes markup
+  check(await page.locator('#chatList script, #chatList img').count() === 0, 'chat: lines are text');
+  // under Hide, goodbyes sit behind the wall
+  await page.goto(BASE + 'match.html?m=up:' + encodeURIComponent(synth) + '&spoilers=hide'); await page.waitForSelector('#summary .redact');
+  await page.click('#bChat'); await page.waitForSelector('#chatList li');
+  const walled = await page.locator('#chatList li.wall').count();
+  check(walled >= 1 && walled === await page.locator('#chatList li.wall button.redact').count(), `chat (Hide): ${walled} risky line(s), each behind a reveal`);
+  await page.goto(BASE + 'map.html?m=up:' + encodeURIComponent(synth)); await page.waitForSelector('#chatSec:not([hidden])');
+  await page.click('#chatBox summary');
+  await page.waitForSelector('#chatFilter select');
+  await page.$eval('#rng', r => { r.value = 0; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.waitForFunction(() => document.querySelectorAll('#chatList li.dim').length === 1);
+  check(await page.locator('#chatList li.dim').count() === 1, 'chat (map): at 0:00 nothing has been said yet');
+  await page.$eval('#rng', r => { r.value = 65000; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.waitForFunction(() => document.querySelectorAll('#chatList li:not(.dim)').length >= 2);
+  check((await page.$$eval('#chatList li', l => l.map(x => x.textContent))).some(t => /need wood/.test(t)) && !(await page.textContent('#chatList')).includes('<img src=x'), 'chat (map): lines up to the clock appear as it moves, later ones wait');
+} else console.log('  skip  no', CHATFILE);
+await reset();
+
+console.log('reference data');
+{ // every published game: the ids the reference data could not name stay a tiny share of the named actions
+  const { readdir } = await import('node:fs/promises');
+  const dirs = ['showcase', 'matches'].map(d => path.join(SITE, 'data', d));
+  const bad = [];
+  let games = 0;
+  for (const d of dirs) for (const f of existsSync(d) ? await readdir(d) : []) {
+    if (!f.endsWith('.js')) continue;
+    const m = JSON.parse((await readFile(path.join(d, f), 'utf8')).replace(/^window\.MATCH = /, '').replace(/;\s*$/, ''));
+    const named = m.events.filter(e => e.name).length, miss = m.events.filter(e => e.name && e.name[0] === '#').length;
+    games++;
+    if (!m.unresolved || miss / Math.max(1, named) > 0.01 || (m.unresolved.BUILD && Object.keys(m.unresolved.BUILD).length)) bad.push(`${f} (${miss}/${named})`);
+  }
+  check(games > 0 && !bad.length, `published games: unresolved ids under 1% of named actions, none for buildings (${games} games)` + (bad.length ? ': ' + bad.join(', ') : ''));
+}
 
 console.log('hygiene');
 check(!logs.length, 'console clean' + (logs.length ? ':\n        ' + logs.join('\n        ') : ''));

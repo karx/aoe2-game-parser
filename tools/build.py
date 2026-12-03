@@ -50,9 +50,10 @@ def parser_bundle(dest):
                         z.write(p, os.path.relpath(p, base).replace(os.sep, '/'))
         z.write(os.path.join(aocref, '__init__.py'), 'aocref/__init__.py')
         z.write(os.path.join(aocref, *DATASET.split('/')), 'aocref/' + DATASET)
-        for n in ('extract.py', 'specs.py', 'library.py', 'ingest.py', 'web.py'):
+        for n in ('extract.py', 'specs.py', 'refextra.py', 'library.py', 'ingest.py', 'web.py'):
             z.write(os.path.join(HERE, n), n)
         z.write(os.path.join(vendor, 'LICENSE'), 'licenses/aoc-mgz-LICENSE')
+        z.write(os.path.join(HERE, 'ref', 'LICENSE-aoe2techtree'), 'licenses/aoe2techtree-LICENSE')   # refextra.py names
         site = os.path.dirname(construct)                # construct's licence lives in its dist-info
         for d in os.listdir(site):
             lic = os.path.join(site, d, 'licenses', 'LICENSE')

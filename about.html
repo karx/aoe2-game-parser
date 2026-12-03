@@ -133,16 +133,23 @@
         </ul>
       </section>
 
+      <section class="card" id="spoilers" aria-labelledby="hSpoilers"><h2 id="hSpoilers">Spoilers and chat</h2>
+        <p>Who won, how long it ran and how it ended can wait until you ask. The <span class="val">Spoilers</span> setting in the header has three states: <b>Auto</b> (hide for showcase and tournament games, show for your own uploads), <b>Hide</b> and <b>Show</b>. <b>Strict</b> also hides the game's length, which gives the result away on its own. Anything hidden has a <b>Reveal</b> button, and there is a <b>Reveal all on this page</b> button too.</p>
+        <p>A shared link can ask for hidden results with <span class="val">?spoilers=hide</span> (or <code>strict</code>, <code>show</code>). Share cards and their text leave out the result and length unless you tick the box on the Share tab. This is a courtesy to the reader, not secrecy: the result is still in the page's data, and the map and flow charts run to the game's end.</p>
+        <p>Chat appears in the Story tab and beside the map, in time with the game, with a filter for team or everyone. Lines such as <i>gg</i> and resignations are behind the same spoiler wall. Published showcase games carry no chat. Your uploads and your local games do.</p>
+      </section>
+
       <section class="card" id="limits" aria-labelledby="hLimits"><h2 id="hLimits">What a replay holds</h2>
         <p>A recorded game stores <span class="val">player commands</span>, not game state. Everything Hawkeye shows is rebuilt from those commands plus the starting header.</p>
         <ul class="dash real"><li><b>Real:</b> build placements, unit orders (target tiles and units selected), production queues, researches, age-ups, resigns, the recorder's camera.</li></ul>
-        <ul class="dash not"><li><b>Not in the file:</b> resources, kills, unit positions, current population, the opponent's camera, chat in published games.</li></ul>
+        <ul class="dash not"><li><b>Not in the file:</b> resources, kills, unit positions, current population, the opponent's camera. Chat is read when the file has it; it is kept in your own uploads and left out of published showcase games.</li></ul>
         <p class="dim">Time is the replay's own clock (the in-game clock). The winner comes from a resign; a game nobody resigned shows as —. Proxies such as <a class="inline" href="#g-pressure">pressure</a> and <a class="inline" href="#g-queued">queued</a> are labelled as proxies.</p>
       </section>
 
       <section class="card" id="privacy" aria-labelledby="hPrivacy"><h2 id="hPrivacy">Privacy</h2>
         <p>A replay you open here is parsed <span class="val">in this tab</span> and never uploaded. The result is kept in this browser only (IndexedDB) until you remove it from the library.</p>
         <p>The first upload downloads a Python runtime (Pyodide, about 6 MB) from <span class="val">cdn.jsdelivr.net</span>. That is the only request to another site, and it carries no replay data.</p>
+        <p>The spoiler setting is remembered in this browser (<span class="val">localStorage</span>, key <span class="val">hk-spoilers</span>). Hawkeye sets no cookies and loads nothing from other sites for spoilers or chat.</p>
         <p class="dim">Games carry both players' in-game names and profile ids. Share cards show both names, and links to your own uploads open only in your browser.</p>
       </section>
 

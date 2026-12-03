@@ -127,7 +127,7 @@
   section.lib > h3 .dim { letter-spacing: 0; text-transform: none; }
   .scroll { overflow-x: auto; }
   .games th { padding: 0 16px 8px 0; font-size: 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
-  .games td { padding: 0 16px 0 0; height: 36px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .games td { padding: 0 16px 0 0; height: 44px; border-bottom: 1px solid var(--border); white-space: nowrap; }
   .games tbody tr:hover td { background: var(--card); }
   .games td.date { color: var(--dim-text); }
   .games td.who { width: 100%; white-space: normal; }
@@ -136,6 +136,8 @@
   .games .civ { color: var(--dim-text); }
   .games .event { color: var(--amber); }
   .games .won::after { content: " ▲"; color: var(--yellow); font-size: 10px; }
+  .games td.res { white-space: nowrap; }
+  #resultNote:empty { display: none; }
   .games td.links { text-align: right; padding-right: 0; }
   .games td.links a, .games td.links button { display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; }
   .games td.links .x { color: var(--dim-text); min-width: 32px; justify-content: center; }
@@ -164,7 +166,9 @@
     .games tr { display: flex; flex-wrap: wrap; column-gap: 12px; border-bottom: 1px solid var(--border); padding: 8px 0; }
     .games td { height: auto; border: 0; padding: 0; white-space: normal; }
     .games td.who { order: -1; flex-basis: 100%; }
+    .games td:nth-child(3) { flex: 1 1 calc(100% - 180px); min-width: 0; }   /* the map fills the date's line, so length and result sit together on the next */
     .games a.vs { padding: 4px 0; }
+    .games .redact .cue[data-cue]::after { content: " " attr(data-cue); }   /* no column header here: say which is which */
     .games td.links { flex-basis: 100%; text-align: left; margin-top: 4px; }
     .games td.links a, .games td.links button { min-height: 44px; padding: 0 16px 0 0; }
   }
@@ -218,6 +222,7 @@
         <button type="button" class="btn" id="clearAll" hidden>Clear filters</button>
       </form>
       <p class="dim" id="libHelp">Result is the <a class="inline" href="about.html#g-recorder">recorder</a>'s, the player who saved the replay, shown first in orange. <kbd>/</kbd> search · <kbd>esc</kbd> clear. The address keeps these settings, so you can link a list.</p>
+      <p class="dim" id="resultNote" role="status"></p><p class="dim" id="sortNote" role="status"></p>
       <div id="undo"></div>
       <div id="groups"></div>
       <div class="empty" id="empty" hidden><p id="emptyMsg"></p><div class="emptyActs"><button type="button" class="btn" id="clearFilter">Clear all filters</button></div></div>
@@ -227,6 +232,7 @@
   </div></main>
   <footer id="status"></footer>
 </div>
+<script src="assets/spoilers.js"></script>
 <script src="assets/load.js"></script>
 <script>
 (() => {
@@ -234,6 +240,7 @@
   // everything from a match is written with textContent: player names are untrusted
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`; };
+  { const sp = HKSpoil.control(); document.querySelector('#top nav.site').append(sp.btn); $('top').append(sp.panel); }   // the spoiler setting, as on every page
   const status = (msg, right) => { $('status').replaceChildren(el('span', 'msg', msg), el('span', '', right || '')); $('status').lastChild.style.marginLeft = 'auto'; };
 
   let games = [], ups = [], lib = null;
@@ -241,22 +248,30 @@
 
   // result is the first-listed player's (the recorder's): turn it into a name
   const winnerIndex = g => g.result === 'win' ? 0 : g.result === 'loss' ? 1 : -1;
+  // the spoiler wall (assets/spoilers.js): each game answers by where it came from
+  const ctxOf = it => ({ group: it.up ? 'upload' : it.g.group, event: it.g.event || null });
+  const rkey = (kind, it) => `${kind}:${it.up ? 'up:' : ''}${it.g.slug}`;
+  const linkSpoil = new URLSearchParams(location.search).get('spoilers');   // a link asked for hidden results: its views ask the same
 
   function row(g, upload) {
-    const tr = el('tr'), q = '?m=' + encodeURIComponent((upload ? 'up:' : '') + g.slug), w = winnerIndex(g);
+    const it = { g, up: upload }, ctx = ctxOf(it);
+    const tr = el('tr'), q = '?m=' + encodeURIComponent((upload ? 'up:' : '') + g.slug) + (linkSpoil && /^(hide|strict|show)$/.test(linkSpoil) ? '&spoilers=' + linkSpoil : ''), w = winnerIndex(g);
     tr.appendChild(el('td', 'date', g.date));
     const who = el('td', 'who'), vs = el('a', 'vs');
     vs.href = 'match.html' + q;
     g.players.forEach((p, i) => {
       if (i) vs.appendChild(el('span', 'dim', ' vs '));
-      vs.append(el('span', (i ? 'p2' : 'p1') + ' pn' + (i === w ? ' won' : ''), p.name), el('span', 'civ', ` (${p.civ})`));
+      vs.append(el('span', (i ? 'p2' : 'p1') + ' pn', p.name), el('span', 'civ', ` (${p.civ})`));
     });
-    if (w >= 0) vs.appendChild(el('span', 'sr-only', `, ${g.players[w].name} won`));
     who.appendChild(vs);
     if (g.game_name) who.appendChild(el('span', 'event', ` · ${g.game_name}`));
     const ev = HK.eventLink(g.event);                          // #4: https-only link, written as text
     if (ev) { ev.classList.add('event'); who.append(el('span', 'dim', ' · '), ev); }
-    tr.append(who, el('td', '', g.map), el('td', 'val', fmt(g.duration)));
+    const cell = (cls, node) => { const td = el('td', cls); td.appendChild(node); return td; };
+    const winner = () => (w >= 0 ? el('span', (w ? 'p2' : 'p1') + ' won', g.players[w].name) : el('span', 'dim', '—'));
+    tr.append(who, el('td', '', g.map),
+      cell('val', HKSpoil.slot({ ctx, key: rkey('length', it), strict: true, label: 'length', cue: 'length', make: () => fmt(g.duration) })),
+      cell('res', HKSpoil.slot({ ctx, key: rkey('result', it), label: 'result', cue: 'winner', make: winner })));
     const links = el('td', 'links');
     if (!upload && g.published === false) links.appendChild(el('span', 'dim', 'local'));
     [['match.html', 'overview'], ['map.html', 'map'], ['flows.html', 'flows']].forEach(([page, name]) => {
@@ -276,7 +291,7 @@
 
   function head() {
     const h = el('thead'), tr = el('tr');
-    ['date', 'players · ▲ won', 'map', 'length', 'views'].forEach((t, i) => tr.appendChild(el('th', i === 4 ? 'r' : '', t)));
+    ['date', 'players', 'map', 'length', 'winner ▲', 'views'].forEach((t, i) => tr.appendChild(el('th', i === 5 ? 'r' : '', t)));
     h.appendChild(tr); return h;
   }
 
@@ -290,6 +305,7 @@
   function remember(st) {
     const u = new URLSearchParams();
     Object.keys(DEF).forEach(k => { if (st[k] && st[k] !== DEF[k]) u.set(k, st[k]); });
+    if (HKSpoil.state().link) u.set('spoilers', HKSpoil.state().link);          // a link's request stays in the address until you choose
     const qs = u.toString();
     history.replaceState(null, '', (qs ? '?' + qs : location.pathname.split('/').pop() || './') + location.hash);
   }
@@ -306,13 +322,15 @@
   const SOURCES = { up: ['secUp', 'Your uploads', '(this browser)'], showcase: ['secShowcase', 'Showcase', ''], mine: ['secMine', 'My games', ''] };
   const SORT = { new: (a, b) => b.g.date.localeCompare(a.g.date), old: (a, b) => a.g.date.localeCompare(b.g.date),
     long: (a, b) => b.g.duration - a.g.duration, short: (a, b) => a.g.duration - b.g.duration };
+  const lengthShown = it => HKSpoil.shown(rkey('length', it), true, ctxOf(it));
+  const resultShown = it => HKSpoil.shown(rkey('result', it), false, ctxOf(it));
   const GROUP = { day: it => it.g.date.slice(0, 10), map: it => it.g.map,
     matchup: it => it.g.players.map(p => p.civ).sort().join(' vs '), none: () => 'All games' };
   const match = (it, st) => {
     const g = it.g, civs = g.players.map(p => p.civ);
     if (st.map && g.map !== st.map) return false;
     if (st.civ && !civs.includes(st.civ)) return false;
-    if (st.result && (g.result || 'unknown') !== st.result) return false;
+    if (st.result && (!resultShown(it) || (g.result || 'unknown') !== st.result)) return false;   // a hidden result is not filtered on: that would tell
     const q = st.q.toLowerCase();
     return !q || [g.date, g.map, g.slug, g.game_name, g.event && g.event.name, g.event && g.event.stage, ...g.players.flatMap(p => [p.name, p.civ, p.profile_id])].join(' ').toLowerCase().includes(q);
   };
@@ -341,7 +359,13 @@
     const st = state(), on = filtersOn(st);
     ['map', 'civ', 'result', 'sort', 'group'].forEach(k => F[k].classList.toggle('set', st[k] !== DEF[k]));
     remember(st);
-    const hit = all.filter(it => match(it, st)).sort(SORT[st.sort] || SORT.new);
+    // sorting by length would order the games by a hidden number
+    const lenOk = all.every(lengthShown);
+    ['long', 'short'].forEach(v => { F.sort.querySelector(`option[value=${v}]`).disabled = !lenOk; });
+    const hit = all.filter(it => match(it, st)).sort(SORT[!lenOk && (st.sort === 'long' || st.sort === 'short') ? 'new' : st.sort] || SORT.new);
+    const left = st.result ? all.filter(it => !resultShown(it)).length : 0;
+    $('resultNote').textContent = left ? `${left} game${left === 1 ? '' : 's'} with a hidden result ${left === 1 ? 'is' : 'are'} left out of this filter.` : '';
+    $('sortNote').textContent = !lenOk ? 'Sorting by length is off while lengths are hidden.' : '';
 
     $('undo').replaceChildren(...removed.map((r, i) => {
       const d = el('div', 'dim', `removed ${r.meta.players.map(p => p.name).join(' vs ')} · ${r.meta.date} `), b = el('button', '', '[ undo ]');
@@ -430,7 +454,7 @@
         clearInterval(tick); box.className = 'job ok'; bar.remove(); steps.remove();
         name.textContent = `✓ ${meta.players.map(p => p.name).join(' vs ')}`;
         const row2 = el('div', 'row2');
-        row2.append(el('span', 'dim', `${meta.map} · ${fmt(meta.duration)} · parsed in ${((performance.now() - t0) / 1000).toFixed(1)}s`));
+        row2.append(el('span', 'dim', `${meta.map}${HKSpoil.lengthHidden({ group: 'upload' }) ? '' : ' · ' + fmt(meta.duration)} · parsed in ${((performance.now() - t0) / 1000).toFixed(1)}s`));
         // only the newest result carries the orange action
         document.querySelectorAll('#log .btn.primary').forEach(b => { b.className = 'btn'; });
         $('pick').className = 'btn';
@@ -512,6 +536,7 @@
   F.q.addEventListener('input', render);
   ['map', 'civ', 'result', 'sort', 'group'].forEach(k => F[k].addEventListener('change', render));
   $('controls').addEventListener('submit', e => e.preventDefault());
+  HKSpoil.onChange(kind => { if (kind !== 'reveal' && !$('libwrap').hidden) render(); });
   window.addEventListener('keydown', e => {
     if (e.key === '/' && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); F.q.focus(); }
     else if (e.key === 'Escape' && document.activeElement === F.q) { F.q.value = ''; F.q.blur(); render(); }

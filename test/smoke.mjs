@@ -108,6 +108,20 @@ await page.setInputFiles('#file', garbage);
 await page.waitForFunction(() => document.querySelectorAll('.job.err').length >= 1, null, { timeout: 120000 });
 check(/cannot read/.test(await page.textContent('.job.err')), 'a damaged file gets a readable error');
 
+// Localized replays: the age-up notice is in the player's language (Spanish, Traditional Chinese)
+const LOCALIZED = { 'de-37.0.aoe2record': 2, 'de-66.6.aoe2record': 5 };
+for (const [name, ages] of Object.entries(LOCALIZED)) {
+  const file = path.join(path.dirname(SAMPLE), name);
+  if (!existsSync(file)) { console.log('  skip  no', name); continue; }
+  const before = await page.locator('.job.ok').count();
+  await page.setInputFiles('#file', file);
+  await page.waitForFunction(n => document.querySelectorAll('.job.ok').length > n, before, { timeout: 120000 });
+  const got = await page.evaluate(async f => {
+    for (const e of await HK.uploads.list()) { const m = JSON.parse(await HK.uploads.get(e.slug)); if (m.file === f) return { ages: m.ages.length, unresolved: m.unresolved }; }
+  }, name);
+  check(got && got.ages === ages, `${name}: ${ages} age-ups found from non-English notices (got ${got && got.ages})`);
+}
+
 console.log('match views');
 const review = await page.getAttribute('.job.ok a.btn', 'href').catch(() => null)
   || 'match.html?m=' + encodeURIComponent(await page.$eval('#secShowcase tbody tr a.vs', a => new URL(a.href).searchParams.get('m')));
@@ -163,6 +177,22 @@ await phone.close();
 await page.goto(BASE + 'match.html?m=no-such-game');
 await page.waitForSelector('.fail h1');
 check(await page.locator('.fail a.btn.primary[href="index.html"]').count() === 1, 'missing game: page with a way back');
+
+console.log('reference data');
+{ // every published game: the ids the reference data could not name stay a tiny share of the named actions
+  const { readdir } = await import('node:fs/promises');
+  const dirs = ['showcase', 'matches'].map(d => path.join(SITE, 'data', d));
+  const bad = [];
+  let games = 0;
+  for (const d of dirs) for (const f of existsSync(d) ? await readdir(d) : []) {
+    if (!f.endsWith('.js')) continue;
+    const m = JSON.parse((await readFile(path.join(d, f), 'utf8')).replace(/^window\.MATCH = /, '').replace(/;\s*$/, ''));
+    const named = m.events.filter(e => e.name).length, miss = m.events.filter(e => e.name && e.name[0] === '#').length;
+    games++;
+    if (!m.unresolved || miss / Math.max(1, named) > 0.01 || (m.unresolved.BUILD && Object.keys(m.unresolved.BUILD).length)) bad.push(`${f} (${miss}/${named})`);
+  }
+  check(games > 0 && !bad.length, `published games: unresolved ids under 1% of named actions, none for buildings (${games} games)` + (bad.length ? ': ' + bad.join(', ') : ''));
+}
 
 console.log('hygiene');
 check(!logs.length, 'console clean' + (logs.length ? ':\n        ' + logs.join('\n        ') : ''));

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Data quick fixes: age-up strips now work for replays in any language (Spanish and Chinese ones came out empty; the game's own multilingual notices are used instead of an English-only match); ids the dataset does not know yet (Settlement, Folwark, Champi units, the naval and civ techs) get names from aoe2techtree (MIT, committed as `tools/refextra.py`, refreshed by `tools/fetch_ref.py`, never fetched at run time); `tools/rename_ids.py` names them in games already on disk; each game carries an `unresolved` summary and `npm run smoke` keeps it under 1%.
 - Share card on the match overview (1200×630 PNG via Web Share or download, plus text); map `[ link ]` / `c` copies a moment.
 - Search and social: generated head tags, JSON-LD, Open Graph and Twitter cards, icons, web manifest, `robots.txt`, sitemap; checked in CI.
 - Interaction: boot sequence once per tab, undo for removed uploads, a clock on long parses, scrubbing pauses playback, single-step slider arrows (see `docs/INTERACTION-NOTES.md`).

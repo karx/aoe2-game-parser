@@ -55,7 +55,7 @@ Interaction decisions and their sources: [docs/INTERACTION-NOTES.md](docs/INTERA
 |---|---|---|
 | `index.html`, `about.html`, `match.html`, `map.html`, `flows.html`, `assets/` | the pages | yes |
 | `bin/`, `lib/`, `package.json` | the npm app: server and replay scan | yes |
-| `tools/extract.py`, `tools/specs.py` | replay → match data | yes |
+| `tools/extract.py`, `tools/specs.py`, `tools/refextra.py` | replay → match data | yes |
 | `tools/library.py`, `tools/ingest.py` | names, summaries, index, incremental parse | yes |
 | `tools/web.py` | browser upload entry point | yes |
 | `assets/share-card.js`, `assets/share-text.js` | share card and its text | yes |
@@ -65,7 +65,7 @@ Interaction decisions and their sources: [docs/INTERACTION-NOTES.md](docs/INTERA
 | `data/local/` | every game parsed on this machine | no |
 | `data/index.js`, `data/parser.zip` | generated | no |
 
-`extract.py`, `specs.py`, `library.py`, `ingest.py` and `web.py` also run under [Pyodide](https://pyodide.org), in the browser
+`extract.py`, `specs.py`, `refextra.py`, `library.py`, `ingest.py` and `web.py` also run under [Pyodide](https://pyodide.org), in the browser
 and in the npm app: keep them to the standard library and the parser's dependencies. The Pyodide version is pinned in both
 `package.json` and `assets/parse-worker.js`; change them together.
 

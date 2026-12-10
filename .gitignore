@@ -8,6 +8,7 @@ __pycache__/
 data/local/
 data/index.js
 data/parser.zip
+data/icons/
 _site/
 node_modules/
 *.tgz

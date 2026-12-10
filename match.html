@@ -92,6 +92,10 @@
   .cmp tbody th { color: var(--text); font-size: 12px; text-transform: none; letter-spacing: 0; white-space: nowrap; width: 1%; }
   .cmp td { color: var(--yellow); width: 45%; }
   .cmp td .dim { color: var(--dim-text); }
+  /* game icons (local only): empty markers take no room */
+  .ico img { width: 20px; height: 20px; border: 1px solid var(--border); vertical-align: middle; margin-right: 4px; }
+  .ico-civ img { width: 28px; height: 28px; object-fit: contain; border: 0; }
+  .it { white-space: nowrap; }
   .bo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
   .bo h3 { margin-top: 0; }
   .bo h4 { margin: 16px 0 4px; font-size: 11px; font-weight: 400; color: var(--dim-text); letter-spacing: .08em; text-transform: uppercase; }
@@ -263,6 +267,7 @@
 <script src="assets/load.js"></script>
 <script src="assets/share-text.js"></script>
 <script src="assets/share-card.js"></script>
+<script src="assets/icons.js"></script>
 <script>
 HK.page(() => {
   const { M, PN, fmt, winner, byP, AGES } = K;
@@ -284,7 +289,7 @@ HK.page(() => {
     const r = K.resignOf(p);
     const tag = HKSpoil.slot({ key: 'result', label: 'result', quiet: true,
       make: () => (w === p ? h('span', 'tag won', 'Won') : r ? h('span', 'tag', `resigned ${fmt(r.t)}`) : h('span', 'tag', w ? '' : 'result unknown')) });
-    return h('div', 'side' + (right ? ' r' : ''), h('span', 'name ' + cls(p), PN[p].name), h('span', 'civ', PN[p].civ), tag);
+    return h('div', 'side' + (right ? ' r' : ''), h('span', 'name ' + cls(p), PN[p].name), h('span', 'civ', HKIcons.slot('civ', PN[p].civ), PN[p].civ), tag);
   };
   const title = h('h1', 'matchup', side(1), h('span', 'vs', 'vs'), side(2));
   title.id = 'title';
@@ -385,30 +390,33 @@ HK.page(() => {
     const sec = t => Math.floor(t / 1000);
     const firstOf = (p, test) => byP[p].find(test) || null;
     const label = (n, what) => (/^#\d+$/.test(n) ? `${what || 'tech'} ${n}` : n);   // ids the parser has no name for
+    const withIcon = (kind, name, text) => h('span', 'it', HKIcons.slot(kind, name), text);
+    const KIND = { BUILD: 'building', DE_QUEUE: 'unit', RESEARCH: 'tech' };
+    const joined = parts => { const s = h('span', ''); parts.forEach((x, i) => s.append(i ? ' · ' : '', x)); return s; };
     const moments = [];
     [1, 2].forEach(p => {
       const reached = Object.fromEntries(M.ages.filter(a => a.p === p).map(a => [a.age + ' Age', a.t]));
       ['Feudal Age', 'Castle Age', 'Imperial Age'].forEach(age => {
         const clicks = byP[p].filter(e => e.k === 'RESEARCH' && e.name === age), r = reached[age];
         const click = r != null ? clicks.filter(e => e.t <= r).pop() || clicks[0] : clicks[0];
-        if (click) moments.push({ t: click.t, p, what: `clicked ${age}` });
-        if (r != null) moments.push({ t: r, p, what: `reached ${age}`, big: true });
+        if (click) moments.push({ t: click.t, p, what: `clicked ${age}`, ico: ['tech', age] });
+        if (r != null) moments.push({ t: r, p, what: `reached ${age}`, big: true, ico: ['tech', age] });
       });
       const mb = firstOf(p, e => e.k === 'BUILD' && e.c === 'mil');
-      if (mb) moments.push({ t: mb.t, p, what: `first military building: ${mb.name}` });
+      if (mb) moments.push({ t: mb.t, p, what: `first military building: ${mb.name}`, ico: ['building', mb.name] });
       const army = firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil');
-      if (army) moments.push({ t: army.t, p, what: `first army queued: ${army.name}${army.n > 1 ? ' ×' + army.n : ''}` });
+      if (army) moments.push({ t: army.t, p, what: `first army queued: ${army.name}${army.n > 1 ? ' ×' + army.n : ''}`, ico: ['unit', army.name] });
       const tc = firstOf(p, e => e.k === 'BUILD' && e.name === 'Town Center');
-      if (tc) moments.push({ t: tc.t, p, what: 'extra town centre placed' });
+      if (tc) moments.push({ t: tc.t, p, what: 'extra town centre placed', ico: ['building', 'Town Center'] });
       const castle = firstOf(p, e => e.k === 'BUILD' && e.name === 'Castle');
-      if (castle) moments.push({ t: castle.t, p, what: 'castle placed' });
+      if (castle) moments.push({ t: castle.t, p, what: 'castle placed', ico: ['building', 'Castle'] });
       const r = K.resignOf(p);
       if (r) moments.push({ t: r.t, p, what: 'resigned', big: true, spoil: true });
     });
     moments.sort((a, b) => a.t - b.t);
     $('moments').append(...moments.map(m => {
       const link = () => {
-        const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ' + m.what), h('span', 'go', 'map ▸'));
+        const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ', m.ico ? HKIcons.slot(...m.ico) : '', m.what), h('span', 'go', 'map ▸'));
         a.href = K.url('map.html', `t=${sec(m.t)}`);
         a.setAttribute('aria-label', `${fmt(m.t)}: ${K.pname(m.p)} ${m.what}. Open the map at this time`);
         return a;
@@ -423,9 +431,9 @@ HK.page(() => {
     /* ---- deep dives: one table per topic, the recorder on the left ---- */
     const count = (p, test, by) => byP[p].filter(test).reduce((n, e) => n + (by ? e.n || 1 : 1), 0);
     const tally2 = (p, test) => { const m = new Map(); byP[p].filter(test).forEach(e => m.set(e.name, (m.get(e.name) || 0) + (e.n || 1))); return [...m].sort((a, b) => b[1] - a[1]); };
-    const list = (pairs, max) => pairs.length ? pairs.slice(0, max || 99).map(([n, c]) => `${label(n)} ${c}`).join(' · ') : '—';
+    const list = (pairs, max, kind = 'unit') => pairs.length ? joined(pairs.slice(0, max || 99).map(([n, c]) => withIcon(kind, n, `${label(n)} ${c}`))) : '—';
     const firsts = (p, test) => { const seen = new Set(); return byP[p].filter(e => test(e) && !seen.has(e.name) && seen.add(e.name)); };   // a re-click counts once
-    const at = e => (e ? `${label(e.name)} at ${fmt(e.t)}` : '—');
+    const at = e => (e ? withIcon(KIND[e.k], e.name, `${label(e.name)} at ${fmt(e.t)}`) : '—');
     const ageOf = (p, t) => { let i = 0; [1, 2, 3].forEach(k => { if (T[p][k] !== null && T[p][k] <= t) i = k; }); return i; };
     function cmp(rows) {
       const t = h('table', 'cmp'), head = h('thead', '', h('tr', '', h('th', '', ''), h('th', cls(1), PN[1].name), h('th', cls(2), PN[2].name)));
@@ -486,14 +494,14 @@ HK.page(() => {
       ['extra town centres', p => count(p, e => e.k === 'BUILD' && e.name === 'Town Center')],
       ['farms placed', p => count(p, e => e.k === 'BUILD' && e.name === 'Farm')],
       ['houses placed', p => count(p, e => e.k === 'BUILD' && e.name === 'House')],
-      ['eco upgrades', p => firsts(p, e => e.k === 'RESEARCH' && e.c === 'eco' && e.name !== 'Loom').map(e => `${e.name} ${fmt(e.t)}`).join(' · ') || '—'],
+      ['eco upgrades', p => (es => (es.length ? joined(es.map(e => withIcon('tech', e.name, `${e.name} ${fmt(e.t)}`))) : '—'))(firsts(p, e => e.k === 'RESEARCH' && e.c === 'eco' && e.name !== 'Loom'))],
     ]));
     $('mil').appendChild(cmp([
       ['army queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'mil', true)],
       ['most queued', p => list(tally2(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'), 6)],
       ['first military building', p => at(firstOf(p, e => e.k === 'BUILD' && e.c === 'mil'))],
       ['first army queued', p => at(firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'))],
-      ['military buildings', p => list(tally2(p, e => e.k === 'BUILD' && e.c === 'mil'))],
+      ['military buildings', p => list(tally2(p, e => e.k === 'BUILD' && e.c === 'mil'), 99, 'building')],
       ['military upgrades', p => count(p, e => e.k === 'RESEARCH' && ['smith', 'unit', 'mil', 'univ'].includes(e.c))],
     ]));
 
@@ -503,13 +511,14 @@ HK.page(() => {
       byP[p].forEach(e => {
         if (e.t < from || e.t > to) return;
         let kind, name;
+        const ico = KIND[e.k], raw = e.name;
         if (e.k === 'BUILD') { kind = e.c === 'mil' ? 'mil' : 'b'; name = label(e.name, 'building'); }
         else if (e.k === 'DE_QUEUE') { kind = e.c === 'vil' ? 'vil' : e.c === 'mil' ? 'mil' : 'q'; name = label(e.name, 'unit'); }
         else if (e.k === 'RESEARCH') { kind = e.c === 'age' ? 'age' : 'r'; name = label(e.name); }
         else return;
         const last = out[out.length - 1];
         if (last && last.name === name && kind !== 'age') { last.n += e.n || 1; return; }   // runs of the same thing read as one line
-        out.push({ t: e.t, kind, name, n: e.n || 1 });
+        out.push({ t: e.t, kind, name, ico, raw, n: e.n || 1 });
       });
       return out;
     }
@@ -521,7 +530,7 @@ HK.page(() => {
       col.append(h('h3', cls(p), PN[p].name));
       const phase = (title, from, to, cap) => {
         const st = steps(p, from, to), ol = h('ol');
-        st.slice(0, cap).forEach(x => ol.appendChild(h('li', 'k-' + x.kind, h('span', 't', fmt(x.t)), `${x.name}${x.n > 1 ? ' ×' + x.n : ''}`)));
+        st.slice(0, cap).forEach(x => ol.appendChild(h('li', 'k-' + x.kind, h('span', 't', fmt(x.t)), withIcon(x.ico, x.raw, `${x.name}${x.n > 1 ? ' ×' + x.n : ''}`))));
         if (st.length > cap) ol.appendChild(h('li', 'dim', h('span', 't', '…'), `${st.length - cap} more until ${fmt(to)}`));
         col.append(h('h4', '', title), ol);
       };
@@ -530,6 +539,9 @@ HK.page(() => {
       bo.appendChild(col);
     });
     $('bo').append(bo, h('p', 'note', 'Placed and queued, not finished: a cancelled order still shows. Runs of the same unit or building are folded into one line (×n).'));
+
+    HKIcons.fill(document);
+    HKSpoil.onChange(() => setTimeout(() => HKIcons.fill(document), 0));
 
     /* ---- details ---- */
     const kv = (k, v) => [h('dt', '', k), h('dd', '', v)];

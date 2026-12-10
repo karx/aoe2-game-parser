@@ -32,6 +32,15 @@
 - Share readiness: LICENSE (MIT), README screenshots, OG meta, narrow-screen layout, missing-data message.
 - Privacy: player profile ids are no longer written to match data.
 
+## 0.3.0 — 2026-12-11
+
+- Match files from `extract()` are schema v2. Pages still open a schema 1 showcase file. A newer schema says so in the status line, without naming a winner or a length.
+- The map draws gaia start positions (food, hunt, gold, stone, hostile), one Town Center per starting cluster, a short stroke on an isolated class-1 tile, and the dataset terrain name on hover when the file has packed tiles.
+- Order heat splits into military (player color), workers (amber), and unclassified (dim) when the file has `role`. One selected command chain can be drawn. The chain is commands, not a position.
+- A house, town center, or castle with an enemy order inside 1.6 tiles is marked contested. That is not a confirmed loss. A starting object named by DELETE is struck. A placed building stays.
+- Overview gains a composition table: army queued, villagers by age, market clicks, deletes, relic orders.
+- Flows keeps the mixed zone series and, when `role` is present, adds a military series and an amber worker stroke.
+
 ## 0.1.0 — 2026-11-20
 - Fast-parser extraction of DE save v68.9 replays (upstream aoc-mgz + PR #147, tracked as a diff).
 - Pages: Overview, Map Layers (in-game isometric orientation, top-down, time scrubber, 7 layers), Time Flows (age lanes, production, cumulative queues, build rate, APM, army pressure, candidate moments).

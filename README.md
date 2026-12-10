@@ -72,7 +72,7 @@ Tested on Windows. macOS and Linux are untested; there you will probably need `-
 - **Library**: showcase games, your games and browser uploads; search, filter by map, civ or result, sort, and group by day, map or matchup. The address keeps the view, so a filtered list is a link.
 - **Overview**: the summary (players, civs, result, length, map), the story (age-ups and key moments, each a link into the map) and deep dives on economy, military and build order, plus a **share card**: a 1200×630 picture of the game to share or save, with a text version.
 - **Map**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics.
-- **Flows**: age lanes, production, cumulative queues, build rate, actions per minute, army-order pressure, candidate moments.
+- **Flows**: age lanes, production, cumulative queues, build rate, actions per minute, order pressure, candidate moments.
 
 The recorder of the replay is always orange, the opponent cyan. The site's **About** page covers what a replay holds, privacy, a glossary and running it locally. On the map, `[ link ]` (or `c`) copies a link to the moment and layers on screen;
 links from your own computer open only there. Share cards show both players' names.
@@ -84,7 +84,7 @@ anywhere and the result is stored only in that browser. The first upload downloa
 ## What the data can and can't show
 A replay holds commands, not state: no resources, kills, unit positions or opponent camera.
 Time is the replay's sync clock. "Pressure" is orders landing within 28 tiles of the enemy start: a proxy, not proof of a fight.
-Order heat mixes worker and army orders. Queued counts are production orders, not units alive.
+When the file has `role`, order heat draws military in the player color, workers in amber, and unclassified orders dim underneath. A file with no `role` keeps the single grid. Queued counts are production orders, not units alive.
 
 Parsed games include both players' in-game names and profile ids. They stay on your computer unless you share them.
 

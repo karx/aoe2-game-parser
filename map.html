@@ -102,6 +102,7 @@
       <section>
         <h2>Under cursor</h2>
         <div id="hover" class="dim">hover the map</div>
+        <div id="idpick"></div>
       </section>
       <section id="chatSec" data-nosnippet hidden>
         <details id="chatBox">
@@ -143,18 +144,21 @@ HK.page(() => {
   const CAM = M.spectated ? 'recorder' : PN[ME].name;
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const SPEEDS = [1, 8, 30, 60, 120, 300];
-  const LAYERS = [
-    { g: 'Static', id: 'start', name: 'Start objects', on: true },
+  const HAS_ROLE = (M.events || []).some(e => e.role);
+  const LAYERS = [{ g: 'Static', id: 'start', name: 'Start objects', on: true }];
+  if (M.gaia && M.gaia.length) LAYERS.push({ g: 'Static', id: 'gaia', name: 'Gaia starts', on: true });
+  LAYERS.push(
     { g: 'Static', id: 'relics', name: 'Relics', on: true },
     { g: 'Build', id: 'build', name: 'Buildings placed', on: true },
     { g: 'Build', id: 'gather', name: 'Gather points', on: false },
     { g: 'Orders', id: 'dots', name: 'Order dots (recent)', on: true },
-    { g: 'Orders', id: 'oheat', name: 'Order heat', on: false },
+    { g: 'Orders', id: 'oheat', name: HAS_ROLE ? 'Order heat · workers / mil / unclassified' : 'Order heat', on: false },
+    { g: 'Orders', id: 'paths', name: 'Command chain (one id)', on: false },
     { g: 'Camera', id: 'ctrail', name: `Camera trail (${CAM})`, on: true },
     { g: 'Camera', id: 'cheat', name: `Camera heat (${CAM})`, on: false },
     { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
-  ];
-  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, show: { 1: true, 2: true }, hover: null };
+  );
+  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, show: { 1: true, 2: true }, hover: null, chainId: null };
   const L = {}; LAYERS.forEach(l => { L[l.id] = l.on; });
 
   K.chrome('Map');
@@ -210,8 +214,15 @@ HK.page(() => {
     const oc = document.createElement('canvas'); oc.width = cv.width; oc.height = cv.height;
     const o = oc.getContext('2d');
     o.setTransform(dpr * A.a, dpr * A.b, dpr * A.c, dpr * A.d, dpr * A.e, dpr * A.f);
+    const wood = (x, y) => x >= 0 && y >= 0 && x < DIM && y < DIM && M.terrain[y * DIM + x] === 1;
     for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
-      const i = y * DIM + x; o.fillStyle = tileColor(M.terrain[i], M.elev[i]); o.fillRect(x, y, 1.05, 1.05);
+      const i = y * DIM + x, c = M.terrain[i];
+      o.fillStyle = tileColor(c, M.elev[i]); o.fillRect(x, y, 1.05, 1.05);
+      // class-1 tile with no orthogonal class-1 neighbor: a short stroke. Bush, palm, jungle and bamboo count too.
+      if (c === 1 && !wood(x - 1, y) && !wood(x + 1, y) && !wood(x, y - 1) && !wood(x, y + 1)) {
+        o.strokeStyle = COL.green; o.lineWidth = 0.14;
+        o.beginPath(); o.moveTo(x + 0.18, y + 0.5); o.lineTo(x + 0.82, y + 0.5); o.stroke();
+      }
     }
     return (terrainCache = oc);
   }
@@ -225,6 +236,70 @@ HK.page(() => {
     else if (ORDER_KINDS.has(e.k)) ordersP[p].push(e);
   }));
   const view = M.view;
+  const HOUSING_B = new Set(['House', 'Town Center', 'Castle']);
+  const contestAt = new Map();
+  const bkey = e => e.p + '|' + e.t + '|' + e.x + '|' + e.y;
+  [1, 2].forEach(v => {
+    const own = buildsP[v].filter(e => HOUSING_B.has(e.name));
+    byP[K.OPP(v)].forEach(e => {
+      if (e.k !== 'ORDER' || e.x === undefined) return;
+      let best = null, bd = 1.6;
+      for (const b of own) {
+        if (b.t > e.t) break;
+        const d = Math.hypot(b.x - e.x, b.y - e.y);
+        if (d < bd) { bd = d; best = b; }
+      }
+      if (!best) return;
+      const key = bkey(best), prev = contestAt.get(key);
+      if (prev == null || e.t < prev) contestAt.set(key, e.t);
+    });
+  });
+  const contestText = t => `contested · enemy order at ${fmt(t)} (d < 1.6) · not a confirmed loss`;
+  const deletedAt = new Map();
+  M.events.forEach(e => {
+    if (e.k !== 'DELETE' || !e.ids) return;
+    e.ids.forEach(id => { if (!deletedAt.has(id)) deletedAt.set(id, e.t); });
+  });
+  const GAIA_KINDS = new Set(['ORDER', 'GATHER_POINT', 'DE_MULTI_GATHERPOINT']);
+  const gaiaOrdered = new Map();
+  M.events.forEach(e => {
+    if (!GAIA_KINDS.has(e.k) || e.target == null) return;
+    const prev = gaiaOrdered.get(e.target);
+    if (prev == null || e.t < prev) gaiaOrdered.set(e.target, e.t);
+  });
+  const CHAIN_KINDS = new Set(['MOVE', 'ORDER', 'PATROL', 'DE_ATTACK_MOVE', 'ATTACK_GROUND', 'BUILD', 'WALL', 'REPAIR']);
+  const chainCache = new Map();
+  function chainOf(id) {
+    let ev = chainCache.get(id);
+    if (ev) return ev;
+    ev = [];
+    M.events.forEach(e => { if (CHAIN_KINDS.has(e.k) && e.ids && e.ids.includes(id)) ev.push(e); });
+    chainCache.set(id, ev);
+    return ev;
+  }
+  let chainMsg = '';
+  function selectId(id) {
+    S.chainId = id;
+    L.paths = true;
+    const ev = chainOf(id), last = ev.length ? ev[ev.length - 1] : null;
+    chainMsg = `id ${id} · ${ev.length} commands · last ${last ? fmt(last.t) : '—'} · commands, not a position`;
+    layersUI();
+  }
+  let TILES = null, PAL = null;
+  function tilePack() {
+    if (TILES || !M.tiles) return TILES;
+    const bin = atob(M.tiles), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    TILES = new Uint16Array(u8.buffer);
+    PAL = {};
+    (M.palette || []).forEach(p => { PAL[p.id] = p.name; });
+    return TILES;
+  }
+  function tileName(i) {
+    const t = tilePack(); if (!t || !PAL) return '';
+    return PAL[t[i] & 4095] || '';
+  }
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
   function range(arr, t) {            // events inside the active time window [lo, t]
     const hi = upper(arr, t, 't'), lo = S.win ? upper(arr, t - S.winMs, 't') : 0;
@@ -242,17 +317,24 @@ HK.page(() => {
     ctx.globalAlpha = 1;
   }
   function orderHeat() {
-    const g = { 1: new Float32Array(DIM * DIM), 2: new Float32Array(DIM * DIM) }; let max = 1;
+    const roles = HAS_ROLE ? ['unk', 'vil', 'mil'] : [null];
+    const grids = {};
+    roles.forEach(r => { grids[r] = { 1: new Float32Array(DIM * DIM), 2: new Float32Array(DIM * DIM) }; });
+    let max = 1;
     [1, 2].forEach(p => {
       if (!S.show[p]) return;
       const [lo, hi] = range(ordersP[p], S.t);
       for (let i = lo; i < hi; i++) {
         const e = ordersP[p][i], x = Math.floor(e.x), y = Math.floor(e.y);
         if (x < 0 || y < 0 || x >= DIM || y >= DIM) continue;
-        const v = (g[p][y * DIM + x] += Math.min(e.n || 1, 12)); if (v > max) max = v;
+        const bucket = !HAS_ROLE ? null : (e.role === 'mil' ? 'mil' : e.role === 'vil' ? 'vil' : 'unk');
+        const v = (grids[bucket][p][y * DIM + x] += Math.min(e.n || 1, 12)); if (v > max) max = v;
       }
     });
-    [1, 2].forEach(p => S.show[p] && heat(g[p], PCOL[p], max));
+    const paint = HAS_ROLE
+      ? [['unk', () => COL.dim], ['vil', () => COL.amber], ['mil', p => PCOL[p]]]
+      : [[null, p => PCOL[p]]];
+    paint.forEach(([bucket, color]) => { [1, 2].forEach(p => S.show[p] && heat(grids[bucket][p], color(p), max)); });
   }
   function cameraHeat() {
     if (!S.show[ME]) return;
@@ -315,6 +397,8 @@ HK.page(() => {
         else if (e.c === 'tech' || e.name === 'Town Center') { ctx.globalAlpha = 1; quad(e.x, e.y, sz * 0.92); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.fill(); }
         else { ctx.globalAlpha = 0.32; quad(e.x, e.y, sz * 0.9); ctx.fill(); }
         if (recent) { ctx.globalAlpha = 1; ctx.strokeStyle = COL.yellow; quad(e.x, e.y, sz * 1.5); ctx.stroke(); }
+        const ct = contestAt.get(bkey(e));
+        if (ct != null && ct <= S.t) { ctx.globalAlpha = 1; ctx.strokeStyle = COL.yellow; ctx.lineWidth = 1.5; quad(e.x, e.y, sz * 0.92); ctx.stroke(); }
       }
     });
     ctx.globalAlpha = 1;
@@ -344,19 +428,84 @@ HK.page(() => {
       if (p) { ctx.fillStyle = PCOL[p]; ctx.fill(); }
     });
   }
+  const hashName = n => /^#\d+$/.test(n);
+  function tcParts(objects) {
+    const tcs = objects.filter(o => o.name === 'Town Center');
+    const parent = tcs.map((_, i) => i);
+    const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+    for (let i = 0; i < tcs.length; i++) for (let j = i + 1; j < tcs.length; j++) {
+      if (Math.hypot(tcs[i].x - tcs[j].x, tcs[i].y - tcs[j].y) <= 1.5) {
+        const a = find(i), b = find(j); if (a !== b) parent[a] = b;
+      }
+    }
+    const groups = new Map();
+    tcs.forEach((o, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(o); });
+    return [...groups.values()].map(parts => ({
+      x: parts.reduce((s, o) => s + o.x, 0) / parts.length,
+      y: parts.reduce((s, o) => s + o.y, 0) / parts.length,
+      parts,
+    }));
+  }
+  function drawnStarts(pl) {
+    const comps = tcParts(pl.objects), absorbed = new Set();
+    comps.forEach(c => c.parts.forEach(p => {
+      absorbed.add(p);
+      pl.objects.forEach(o => { if (o !== p && hashName(o.name) && o.x === p.x && o.y === p.y) absorbed.add(o); });
+    }));
+    return { comps, dots: pl.objects.filter(o => !absorbed.has(o) && o.name !== 'Town Center') };
+  }
+  function strikeAt(tx, ty, px) {
+    const [x, y] = P(tx, ty);
+    ctx.save(); ctx.globalAlpha = 1; ctx.strokeStyle = COL.yellow; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x - px, y - px); ctx.lineTo(x + px, y + px); ctx.moveTo(x + px, y - px); ctx.lineTo(x - px, y + px); ctx.stroke();
+    ctx.restore();
+  }
+  function deletedBy(id) { return id != null && deletedAt.has(id) && deletedAt.get(id) <= S.t ? deletedAt.get(id) : null; }
   function starts() {
     M.players.forEach(pl => {
       if (!S.show[pl.n]) return;
-      ctx.fillStyle = PCOL[pl.n]; ctx.strokeStyle = PCOL[pl.n];
-      pl.objects.forEach(o => {
+      const { comps, dots } = drawnStarts(pl);
+      ctx.strokeStyle = PCOL[pl.n]; ctx.fillStyle = PCOL[pl.n];
+      comps.forEach(c => {
+        ctx.globalAlpha = 1; ctx.lineWidth = 2; quad(c.x, c.y, bsize('Town Center')); ctx.stroke();
+        const gone = c.parts.map(p => deletedBy(p.id)).find(t => t != null);
+        if (gone != null) strikeAt(c.x, c.y, 8);
+      });
+      dots.forEach(o => {
         const [x, y] = P(o.x, o.y);
-        if (o.name === 'Town Center') { ctx.globalAlpha = 1; ctx.lineWidth = 2; quad(o.x, o.y, 3.6); ctx.stroke(); }
-        else { ctx.globalAlpha = 0.7; ctx.fillRect(x - 1.5, y - 1.5, 3, 3); }
+        ctx.globalAlpha = 0.7; ctx.fillStyle = PCOL[pl.n]; ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        if (deletedBy(o.id) != null) strikeAt(o.x, o.y, 5);
       });
       const [sx, sy] = P(pl.start[0], pl.start[1]);
       ctx.globalAlpha = 1; ctx.font = '700 11px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = PCOL[pl.n];
       ctx.fillText(`${pl.name} · ${pl.civ}`, sx, sy - 26);
     });
+    ctx.globalAlpha = 1;
+  }
+  function gaiaLayer() {
+    (M.gaia || []).forEach(g => {
+      const [x, y] = P(g.x, g.y);
+      const ordered = gaiaOrdered.has(g.id) && gaiaOrdered.get(g.id) <= S.t;
+      const color = g.c === 'gold' ? COL.yellow : g.c === 'stone' ? COL.dim : g.c === 'hostile' ? COL.text : COL.amber;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1; ctx.globalAlpha = 1;
+      if (g.c === 'hostile') {
+        ctx.beginPath(); ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke();
+        if (ordered) ctx.fillRect(x - 1, y - 1, 2, 2);
+      } else if (ordered) ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      else ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function paths() {
+    if (S.chainId == null) return;
+    const ev = chainOf(S.chainId).filter(e => e.x !== undefined && e.t <= S.t);
+    if (!ev.length) return;
+    ctx.lineWidth = 1.25; ctx.globalAlpha = 0.9; ctx.beginPath();
+    ev.forEach((e, i) => { const [x, y] = P(e.x, e.y); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.strokeStyle = PCOL[ev[ev.length - 1].p] || COL.text; ctx.stroke();
+    const [lx, ly] = P(ev[ev.length - 1].x, ev[ev.length - 1].y);
+    ctx.strokeStyle = COL.yellow; ctx.lineWidth = 1.5; ctx.strokeRect(lx - 4, ly - 4, 8, 8);
     ctx.globalAlpha = 1;
   }
 
@@ -367,8 +516,10 @@ HK.page(() => {
     if (L.fog) fog();
     if (L.cheat) cameraHeat();
     if (L.oheat) orderHeat();
+    if (L.paths) paths();
     if (L.gather) gatherPts();
     if (L.build) buildings();
+    if (L.gaia) gaiaLayer();
     if (L.start) starts();
     if (L.relics) relics();
     if (L.dots) orderDots();
@@ -403,20 +554,93 @@ HK.page(() => {
     });
     document.getElementById('readout').innerHTML = h;
   }
-  function hoverInfo() {
-    const el = document.getElementById('hover');
-    if (!S.hover) { el.innerHTML = '<span class="dim">hover the map</span>'; return; }
-    const [x, y] = S.hover;
-    if (x < 0 || y < 0 || x >= DIM || y >= DIM) { el.innerHTML = '<span class="dim">off map</span>'; return; }
-    const i = Math.floor(y) * DIM + Math.floor(x), cls = ['grass', 'forest', 'water', 'beach', 'other'][M.terrain[i]];
+  function nearestBuilding(x, y) {
     let best = null, bd = 3.2;
     [1, 2].forEach(p => buildsP[p].forEach(e => { if (e.t > S.t) return; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }));
+    return best;
+  }
+  function nearestStart(x, y) {
+    let best = null, bd = 2;
+    M.players.forEach(pl => {
+      if (!S.show[pl.n]) return;
+      const drawn = drawnStarts(pl);
+      drawn.comps.forEach(c => { const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = { kind: 'tc', c }; } });
+      drawn.dots.forEach(o => { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = { kind: 'dot', o }; } });
+    });
+    return best;
+  }
+  function nearestGaia(x, y) {
+    let best = null, bd = 1.2;
+    (M.gaia || []).forEach(g => { const d = Math.hypot(g.x - x, g.y - y); if (d < bd) { bd = d; best = g; } });
+    return best;
+  }
+  function nearestDot(x, y) {
+    let best = null, bd = 1.4;
+    [1, 2].forEach(p => {
+      if (!S.show[p]) return;
+      const arr = ordersP[p], hi = upper(arr, S.t, 't'), lo = upper(arr, S.t - 45000, 't');
+      for (let i = lo; i < hi; i++) {
+        const e = arr[i];
+        if (!e.ids || !e.ids.length) continue;
+        const d = Math.hypot(e.x - x, e.y - y);
+        if (d < bd) { bd = d; best = e; }
+      }
+    });
+    return best;
+  }
+  let idKey = '';
+  function idPick(e) {
+    const box = document.getElementById('idpick'), key = e && e.ids ? e.t + ':' + e.ids.join(',') : '';
+    if (key === idKey) return;
+    idKey = key; box.replaceChildren();
+    if (!e || !e.ids || !e.ids.length) return;
+    const note = document.createElement('div');
+    note.className = 'dim';
+    note.textContent = 'choose an id · commands, not a position';
+    box.appendChild(note);
+    e.ids.forEach(id => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'id ' + id;
+      b.onclick = () => selectId(id);
+      box.appendChild(b);
+    });
+  }
+  function hoverInfo() {
+    const el = document.getElementById('hover');
+    if (!S.hover) { el.innerHTML = '<span class="dim">hover the map</span>'; idPick(null); return; }
+    const [x, y] = S.hover;
+    if (x < 0 || y < 0 || x >= DIM || y >= DIM) { el.innerHTML = '<span class="dim">off map</span>'; idPick(null); return; }
+    const i = Math.floor(y) * DIM + Math.floor(x), cls = ['grass', 'forest', 'water', 'beach', 'other'][M.terrain[i]];
+    const name = tileName(i);
+    const best = nearestBuilding(x, y), st = nearestStart(x, y), ga = nearestGaia(x, y), dot = nearestDot(x, y);
     const sv = [1, 2].map(p => { const v = VIS[p] ? VIS[p][i] : 65535; return `${tag(p)} <span class="${v <= S.t / 1000 ? 'val' : 'dim'}">${v === 65535 ? 'never' : fmt(v * 1000)}</span>`; }).join(' · ');
     const rl = (M.relics || []).find(r => Math.hypot(r.x - x, r.y - y) < 2);
-    el.innerHTML = `<div><span class="lbl">tile</span> <span class="val">${Math.floor(x)},${Math.floor(y)}</span> <span class="dim">· ${cls} · elev ${M.elev[i]}</span></div>` +
+    let building = '<div class="dim">no building nearby</div>';
+    if (best) {
+      const ct = contestAt.get(bkey(best));
+      building = (ct != null && ct <= S.t)
+        ? `<div>${esc(contestText(ct))}</div>`
+        : `<div>placed ${esc(best.name)} · ordered ${fmt(best.t)}</div>`;
+    }
+    let start = '';
+    if (st && st.kind === 'dot') {
+      const dt = deletedBy(st.o.id);
+      if (dt != null) start = `<div>deleted ${fmt(dt)} · a DELETE command named this id</div>`;
+    } else if (st && st.kind === 'tc') {
+      const gone = st.c.parts.map(p => deletedBy(p.id)).find(t => t != null);
+      if (gone != null) start = `<div>deleted ${fmt(gone)} · a DELETE command named this id</div>`;
+    }
+    let gaia = '';
+    if (ga) {
+      const ot = gaiaOrdered.get(ga.id);
+      const when = ot != null && ot <= S.t ? `ordered ${fmt(ot)} · ` : '';
+      gaia = `<div>${esc(ga.c)} · ${when}still drawn</div>`;
+    }
+    el.innerHTML = `<div><span class="lbl">tile</span> <span class="val">${Math.floor(x)},${Math.floor(y)}</span> <span class="dim">· ${cls}${name ? ' · ' + esc(name) : ''} · elev ${M.elev[i]}</span></div>` +
       `<div><span class="lbl">first seen</span> ${sv}</div>` +
       (rl ? `<div><span class="lbl">relic</span> ${rl.orders.length ? rl.orders.map(o => `${tag(o.p)} ${o.k === 'GATHER_POINT' ? 'rally' : 'order'} <span class="val">${fmt(o.t)}</span>`).join(' · ') : '<span class="dim">never ordered</span>'}</div>` : '') +
-      (best ? `<div><span class="lbl">nearest</span> ${tag(best.p)} <span class="val">${best.name}</span> <span class="dim">@ ${fmt(best.t)}</span></div>` : '<div class="dim">no building nearby</div>');
+      gaia + start + building;
+    idPick(dot);
   }
   function relicUI() {
     const R = M.relics || [], ords = R.flatMap(r => r.orders.map(o => ({ ...o, r }))).sort((a, b) => a.t - b.t);
@@ -430,6 +654,9 @@ HK.page(() => {
     document.getElementById('legend').innerHTML =
       `<div>${tag(1)} ■ eco ░ · ■ military █ · ▢ tech/TC</div><div>${tag(2)} same marks · yellow ring = placed &lt; 4s ago</div>` +
       `<div>◇ relic · ◆ filled = a player ordered it${L.fog ? ' · dark = unexplored by shown players (LOS model)' : ''}</div>` +
+      (L.gaia ? '<div>gaia · amber food/hunt · yellow gold · dim stone · cross hostile · filled = ordered · still drawn</div>' : '') +
+      (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
+      '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
       `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>`;
   }
   function layersUI() {
@@ -441,7 +668,8 @@ HK.page(() => {
         g.onclick = () => { ls.forEach(x => { L[x.id] = !on; }); layersUI(); }; box.appendChild(g);
       }
       const d = document.createElement('div'); d.className = 'layer' + (L[l.id] ? '' : ' off');
-      d.innerHTML = `<span><span class="k">${i + 1}</span> ${l.name}</span><span>${L[l.id] ? '[x]' : '[ ]'}</span>`;
+      const key = i < 9 ? `<span class="k">${i + 1}</span> ` : '';
+      d.innerHTML = `<span>${key}${l.name}</span><span>${L[l.id] ? '[x]' : '[ ]'}</span>`;
       d.onclick = () => { L[l.id] = !L[l.id]; layersUI(); };
       box.appendChild(d);
     });
@@ -460,7 +688,7 @@ HK.page(() => {
     if (S.playing) { setT(S.t + dt * SPEEDS[S.si]); if (S.t >= M.duration) play(false); }
     draw(); readout(); if (window.chatTick) window.chatTick();
     document.getElementById('clock').textContent = fmt(S.t);
-    K.status(flash || (S.playing ? '▶ playing' : '❚❚ paused'), `${fmt(S.t)}${HKSpoil.lengthHidden() ? '' : ' / ' + fmt(M.duration)} · ${SPEEDS[S.si]}× · ${M.players.map(p => p.name).join(' vs ')}`);
+    K.status(flash || chainMsg || (S.playing ? '▶ playing' : '❚❚ paused'), `${fmt(S.t)}${HKSpoil.lengthHidden() ? '' : ' / ' + fmt(M.duration)} · ${SPEEDS[S.si]}× · ${M.players.map(p => p.name).join(' vs ')}`);
     requestAnimationFrame(frame);
   }
   function play(on) { S.playing = on; const b = document.getElementById('bPlay'); b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'pause' : 'play'); if (on && S.t >= M.duration) setT(0); }
@@ -493,6 +721,11 @@ HK.page(() => {
   [1, 2].forEach(p => document.getElementById('bP' + p).onclick = () => { S.show[p] = !S.show[p]; layersUI(); });
   cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.hover = unP(e.clientX - r.left, e.clientY - r.top); hoverInfo(); });
   cv.addEventListener('mouseleave', () => { S.hover = null; hoverInfo(); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), [x, y] = unP(e.clientX - r.left, e.clientY - r.top);
+    const hit = nearestDot(x, y);
+    if (hit) selectId(hit.ids[0]);
+  });
   window.addEventListener('resize', layout);
   window.addEventListener('keydown', e => {
     const k = e.key;
@@ -502,7 +735,7 @@ HK.page(() => {
     else if (k === 'c' && !e.ctrlKey && !e.metaKey) copyLink();
     else if (k === ']') { S.si = Math.min(SPEEDS.length - 1, S.si + 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
     else if (k === '[') { S.si = Math.max(0, S.si - 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
-    else if (k >= '1' && k <= String(LAYERS.length)) { const l = LAYERS[+k - 1]; L[l.id] = !L[l.id]; layersUI(); }
+    else if (k >= '1' && k <= '9' && +k <= LAYERS.length) { const l = LAYERS[+k - 1]; L[l.id] = !L[l.id]; layersUI(); }
     else if (k === 'i') { S.iso = !S.iso; layout(); layersUI(); }
     else if (k === 'w') { S.win = !S.win; layersUI(); }
     else if (k === 'k') { S.show[1] = !S.show[1]; layersUI(); }

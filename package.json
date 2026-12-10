@@ -1,6 +1,6 @@
 {
   "name": "aoe2-hawkeye",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Age of Empires II DE replay review: a local library of your 1v1 games with map layers and time-flow charts.",
   "keywords": ["aoe2", "age-of-empires", "replay", "aoe2record", "analysis"],
   "license": "MIT",

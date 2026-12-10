@@ -73,15 +73,21 @@
   }
   function status(html, right) {
     const el = document.getElementById('status');
-    el.innerHTML = `<span class="msg">${html}</span><span style="margin-left:auto">${right || ''}</span>`;
+    if (!el) return;
+    const banner = M.schemaUnknown ? ` · schema v${M.v}; this page reads v2` : '';
+    el.innerHTML = `<span class="msg">${html}${banner}</span><span style="margin-left:auto">${right || ''}</span>`;
   }
 
-  const bootLines = what => [
-    `open ${M.file.replace(/\s*\(\d+\)/, '')}`,
-    `parser aoc-mgz + PR#147 · save v${M.save_version}`,
-    `${M.events.length} actions · ${M.view.length} camera samples · ${M.dim}×${M.dim} tiles`,
-    `${what} ready`
-  ];
+  const bootLines = what => {
+    const lines = [
+      `open ${M.file.replace(/\s*\(\d+\)/, '')}`,
+      `parser aoc-mgz + PR#147 · save v${M.save_version}`,
+      `${M.events.length} actions · ${M.view.length} camera samples · ${M.dim}×${M.dim} tiles`,
+    ];
+    if (typeof M.v === 'number' && M.v >= 2) lines.push('schema v2');
+    lines.push(`${what} ready`);
+    return lines;
+  };
 
   // vision model (extract.py): per player a Uint16Array of first-seen seconds per tile, 65535 = never; cached
   let VIS = null;

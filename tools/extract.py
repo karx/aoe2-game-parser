@@ -171,6 +171,91 @@ def chat_out(c):
     return out
 
 
+IDS_CAP = 64
+
+
+def num(val):
+    """A parser number, or None. A one-byte DE_TRIBUTE target becomes an int here, not in the parser."""
+    if isinstance(val, bool) or val is None:
+        return None
+    if isinstance(val, int):
+        return val
+    if isinstance(val, float):
+        return round(val, 3)
+    if isinstance(val, (bytes, bytearray)) and len(val) == 1:
+        return int.from_bytes(val, 'little')
+    return None
+
+
+def attach(row, d, fields):
+    ids = d.get('object_ids') or []
+    if ids:
+        if len(ids) > IDS_CAP:
+            row['ids'] = [int(i) for i in ids[:IDS_CAP]]
+            row['ids_cut'] = len(ids) - IDS_CAP
+        else:
+            row['ids'] = [int(i) for i in ids]
+    for key, src in fields:
+        val = num(d.get(src))
+        if val is None:
+            continue
+        if key == 'target' and not (0 <= val < 0xFFFFFFFF):
+            continue
+        row[key] = val
+
+
+ORDER_ROLE = ('vil', 'bld', 'mil', 'monk')
+
+
+def command_role(ids, role):
+    """Whole-log class of the ids on one command. vil+mil is mix. unk does not downgrade a real class."""
+    got = set()
+    for i in ids:
+        classes = [k for k in ORDER_ROLE if i in role[k]]
+        got.update(classes or ['unk'])
+    if 'vil' in got and 'mil' in got:
+        return 'mix'
+    for k in ('vil', 'mil', 'monk', 'bld', 'unk'):
+        if k in got and got <= {k, 'unk'}:
+            return k
+    return 'mix'
+
+
+PAYLOAD = {
+    'BUY': (('res', 'resource_id'), ('amt', 'amount')),
+    'SELL': (('res', 'resource_id'), ('amt', 'amount')),
+    'STANCE': (('stance', 'stance_id'),),
+    'FORMATION': (('form', 'formation_id'),),
+    'SPECIAL': (('order', 'order_id'), ('slot', 'slot_id'), ('target', 'target_id')),
+    'GAME': (('cmd', 'command_id'), ('to', 'target_player_id'), ('mode', 'diplomacy_mode'), ('speed', 'speed'), ('arg', 'number')),
+    'DE_TRIBUTE': (('food', 'food'), ('wood', 'wood'), ('gold', 'gold'), ('stone', 'stone'), ('to', 'target_player_id')),
+    'DE_MULTI_GATHERPOINT': (('target', 'target_id'),),
+    'WALL': (('x2', 'x_end'), ('y2', 'y_end')),
+    'ORDER': (('target', 'target_id'),),
+    'GATHER_POINT': (('target', 'target_id'),),
+    'GUARD': (('target', 'target_id'),),
+    'FOLLOW': (('target', 'target_id'),),
+    'REPAIR': (('target', 'target_id'),),
+    'UNGARRISON': (('target', 'target_id'),),
+}
+
+
+def pack_tiles(tiles, dim):
+    """Little-endian uint16 (elevation << 12) | terrain id, or None when a value does not fit."""
+    if dim > 256:
+        return None, None
+    raw = bytearray()
+    seen, have = [], set()
+    for tid, elev in tiles:
+        if not (0 <= tid < 4096 and 0 <= elev < 16):
+            return None, None
+        raw += struct.pack('<H', (elev << 12) | tid)
+        if tid not in have:
+            have.add(tid)
+            seen.append(dict(id=tid, name=name_of(TERR, tid)))
+    return base64.b64encode(raw).decode('ascii'), seen
+
+
 def unresolved(ev):
     """Ids the reference data could not name, by action: {'BUILD': {'#2556': 29}}. Empty when every id resolved."""
     out = {}
@@ -202,8 +287,14 @@ def extract(path):
             start=[p['position']['x'], p['position']['y']],
             team=d.get('team_id'),
             profile_id=d['profile_id'] if d.get('profile_id', 0) > 0 else None,   # None: AI or not recorded
-            objects=[dict(name=name_of(OBJ, o['object_id']), x=o['position']['x'], y=o['position']['y'])
+            objects=[dict(id=o['instance_id'], name=name_of(OBJ, o['object_id']),
+                          x=o['position']['x'], y=o['position']['y'])
                      for o in p['objects']]))
+    gaia = [dict(id=o['instance_id'], c=specs.GAIA_CLASS[o['object_id']], x=o['position']['x'], y=o['position']['y'])
+            for p in h['players'] if p['number'] <= 0 for o in p['objects']
+            if o['object_id'] != 285 and o['object_id'] in specs.GAIA_CLASS]
+    gaia_cut = max(0, len(gaia) - 4000)
+    gaia = gaia[:4000]
 
     # Unit-id roles, learned from the commands each id receives (used to classify DELETEs).
     # vil: anything that ever builds/walls/repairs (only villagers can) + starting villagers.
@@ -259,6 +350,10 @@ def extract(path):
                 row['name'] = name_of(TECH, d['technology_id']); row['c'] = specs.tech_cat(row['name'], UNIT_NAMES)
             elif a.name == 'TRIBUTE':
                 row['amount'] = d.get('amount')
+            elif a.name == 'WALL' and d.get('building_id') is not None:
+                row['name'] = name_of(OBJ, d['building_id'])
+            if a.name in PAYLOAD:
+                attach(row, d, PAYLOAD[a.name])
             ids = d.get('object_ids') or []
             if a.name in ('BUILD', 'WALL', 'REPAIR'): role['vil'].update(ids)
             elif a.name in ('DE_QUEUE', 'RESEARCH', 'GATHER_POINT'): role['bld'].update(ids)
@@ -275,6 +370,9 @@ def extract(path):
     # DELETE class: vil / bld / mil / unk. 'vil' is a lower bound (a villager that never built stays 'unk').
     for row, oid in deletes:
         row['c'] = next((k for k in ('vil', 'bld', 'mil') if oid in role[k]), 'unk')
+    for row in ev:
+        if row.get('ids'):
+            row['role'] = command_role(row['ids'], role)
 
     # Age-ups come from system chat; keep only a strict Dark→Feudal→Castle→Imperial progression per player
     # (stray lobby/pre-game lines otherwise show up as e.g. "Imperial at 0:00"; no age can be researched in the
@@ -288,8 +386,10 @@ def extract(path):
             ages.append(dict(t=c['t'], p=c['p'], age=age))
     resign = [e for e in ev if e['k'] == 'RESIGN']
     vision = vision_model(dim, players, start_units, ev, moves, role)
+    tiles_b64, palette = pack_tiles(tiles, dim)
 
-    return dict(
+    out = dict(
+        v=2,
         file=os.path.basename(path), game_name=dec(de.get('lobby')) or '', save_version=h['save_version'], dim=dim,
         map=dict(id=de['rms_map_id'], name=map_name(de)),
         speed=de['speed'], pop=de['population_limit'], recorder=owner,
@@ -300,6 +400,14 @@ def extract(path):
         chat=[chat_out(c) for c in chats if c['typed'] and not age_of(c['msg'])],
         unresolved=unresolved(ev),
     )
+    if gaia:
+        out['gaia'] = gaia
+    if gaia_cut:
+        out['gaia_cut'] = gaia_cut
+    if tiles_b64:
+        out['tiles'] = tiles_b64
+        out['palette'] = palette
+    return out
 
 
 if __name__ == '__main__':

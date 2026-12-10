@@ -218,6 +218,7 @@
     <!-- 2 · the story: when each side aged up, and the moments that shaped the game -->
     <section class="card" id="story" aria-labelledby="hStory"><h2 id="hStory">Story</h2>
       <h3 id="hAges">Age-ups</h3><div id="ages"></div>
+      <h3 id="hComp">Composition <span class="dim">· commands, not units alive</span></h3><div id="comp"></div>
       <h3 id="hMoments">Key moments <span class="dim">· each opens the map at that time</span></h3><ol id="moments" aria-labelledby="hMoments"></ol>
       <div id="chatSec" data-nosnippet hidden>
         <h3 id="hChat">Chat <span class="dim">· what the players typed</span></h3>
@@ -241,7 +242,7 @@
 
     <nav class="views" id="views" aria-label="Other views of this game">
       <section class="card"><h2>Map</h2><p>Scrub the game on the map: buildings placed, order dots and heat, the recorder's camera, gather points, relics.</p><a class="btn primary" id="goMap" href="map.html">Open the map ▸</a></section>
-      <section class="card"><h2>Flows</h2><p>Charts over time: age lanes, production per minute, queues, build rate, APM and army-order <a class="inline" href="about.html#g-pressure">pressure</a>, with candidate fight moments.</p><a class="btn" id="goFlows" href="flows.html">Open the flows ▸</a></section>
+      <section class="card"><h2>Flows</h2><p>Charts over time: age lanes, production per minute, queues, build rate, APM and <a class="inline" href="about.html#g-pressure">order pressure</a>, with candidate fight moments.</p><a class="btn" id="goFlows" href="flows.html">Open the flows ▸</a></section>
     </nav>
     <section class="card" id="share" aria-labelledby="hShare">
       <div id="shareBar"><h2 id="hShare">Share card</h2><button class="btn" id="bShare" aria-expanded="false" aria-controls="shareBody">Show the card ▸</button><span class="dim">a picture of this game to pass around · key <kbd>s</kbd></span></div>
@@ -434,6 +435,50 @@ HK.page(() => {
       t.append(head, body); return t;
     }
     const vilByAge = p => { const c = [0, 0, 0, 0]; byP[p].forEach(e => { if (e.k === 'DE_QUEUE' && e.c === 'vil') c[ageOf(p, e.t)] += e.n || 1; }); return c.map((n, i) => `${AGES[i][0]} ${n}`).join(' · '); };
+    const RESW = { 0: 'food', 1: 'wood', 2: 'stone', 3: 'gold' };
+    const resWord = n => (Object.prototype.hasOwnProperty.call(RESW, n) ? RESW[n] : '#' + n);
+    const marketClicks = p => {
+      let buy = 0, sell = 0;
+      byP[p].forEach(e => { if (e.k === 'BUY') buy++; else if (e.k === 'SELL') sell++; });
+      return `buy ${buy} · sell ${sell}`;
+    };
+    const hasRes = M.events.some(e => (e.k === 'BUY' || e.k === 'SELL') && e.res != null);
+    const marketGoods = p => {
+      const m = new Map();
+      byP[p].forEach(e => {
+        if ((e.k !== 'BUY' && e.k !== 'SELL') || e.res == null) return;
+        const k = (e.k === 'BUY' ? 'buy ' : 'sell ') + resWord(e.res);
+        m.set(k, (m.get(k) || 0) + 1);
+      });
+      return [...m].map(([k, n]) => `${k} ${n}`).join(' · ') || '—';
+    };
+    const deletes = p => {
+      let vil = 0, oth = 0;
+      byP[p].forEach(e => { if (e.k !== 'DELETE') return; if (e.c === 'vil') vil++; else oth++; });
+      return `${vil} villagers (at least) · ${oth} other`;
+    };
+    const relicCell = p => {
+      const orders = [];
+      (M.relics || []).forEach(r => (r.orders || []).forEach(o => { if (o.p === p) orders.push(o); }));
+      if (!orders.length) return '0';
+      orders.sort((a, b) => a.t - b.t);
+      let relics = 0;
+      (M.relics || []).forEach(r => { if ((r.orders || []).some(o => o.p === p)) relics++; });
+      const a = h('a', '', `${orders.length} orders · ${relics} relics`);
+      a.href = K.url('map.html', `t=${sec(orders[0].t)}&l=relics`);
+      return a;
+    };
+    const compRows = [
+      ['army queued · queued, not alive', p => list(tally2(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'), 999)],
+      ['villagers by age · D F C I, queued', vilByAge],
+      ['market clicks', marketClicks],
+    ];
+    if (hasRes) compRows.push(['market goods · parsed resource id per click, not the stockpile', marketGoods]);
+    compRows.push(
+      ['deletes · villagers (at least) · other', deletes],
+      ['relic orders · ordered or rally-pointed, not picked up', relicCell],
+    );
+    $('comp').appendChild(cmp(compRows));
     $('eco').appendChild(cmp([
       ['villagers queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'vil', true)],
       ['… by age (D · F · C · I)', vilByAge],

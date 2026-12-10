@@ -144,6 +144,7 @@
         <ul class="dash real"><li><b>Real:</b> build placements, unit orders (target tiles and units selected), production queues, researches, age-ups, resigns, the recorder's camera.</li></ul>
         <ul class="dash not"><li><b>Not in the file:</b> resources, kills, unit positions, current population, the opponent's camera. Chat is read when the file has it; it is kept in your own uploads and left out of published showcase games.</li></ul>
         <p class="dim">Time is the replay's own clock (the in-game clock). The winner comes from a resign; a game nobody resigned shows as —. Proxies such as <a class="inline" href="#g-pressure">pressure</a> and <a class="inline" href="#g-queued">queued</a> are labelled as proxies.</p>
+        <p>When a file carries <span class="val">role</span>, order heat draws military in the player color, workers in amber, and unclassified orders dim underneath. <span class="val">mil</span> means that id used patrol, attack-move, stance, formation, or attack-ground somewhere in the log. A file without <span class="val">role</span> keeps one grid. A command chain is the commands that named one id, not where the unit stood. Gaia marks are start positions from the header. SPECIAL and GAME stay undecoded numbers. Unit counts are not estimated. A house, town center, or castle an enemy ordered onto (distance under 1.6 tiles) is contested, and that is not a confirmed loss.</p>
       </section>
 
       <section class="card" id="privacy" aria-labelledby="hPrivacy"><h2 id="hPrivacy">Privacy</h2>
@@ -195,9 +196,9 @@ Docs: https://github.com/karx/aoe2-game-parser#readme</pre>
           <dt id="g-apm">APM</dt><dd>Actions per minute: every command a player sent, divided by minutes of game time. Busy is not the same as good.</dd>
           <dt id="g-queued">queued</dt><dd>Units put into production. Cancels and housing blocks are not subtracted, so it is what a player asked for, not what came out.</dd>
           <dt id="g-eco">eco / military building</dt><dd>Economy buildings (houses, mills, camps, farms, town centres…) and buildings that train armies (barracks, ranges, stables, workshops, castles…).</dd>
-          <dt id="g-pressure">pressure</dt><dd>Army orders landing within 28 tiles of the enemy's start. A proxy for fights, not proof of one.</dd>
+          <dt id="g-pressure">pressure</dt><dd>Orders landing within 28 tiles of the enemy's start, workers included. A proxy for fights, not proof of one.</dd>
           <dt id="g-moment">key moment</dt><dd>On the Overview's story: an age click or arrival, the first military building, the first army, an extra town centre, a castle, a resign. Facts from the commands; each opens the map at that second.</dd>
-          <dt id="g-fight">fight moment</dt><dd>On Flows: a 30-second window where one side's army orders toward the enemy (pressure) peak. A candidate for a fight, labelled A, B, C…</dd>
+          <dt id="g-fight">fight moment</dt><dd>On Flows: a 30-second window where orders toward the enemy (pressure) peak. A candidate for a fight, labelled A, B, C…</dd>
           <dt id="g-game-time">game time</dt><dd>The clock the game itself shows. At the usual game speed it runs faster than a wall clock.</dd>
         </dl>
       </section>

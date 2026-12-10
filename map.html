@@ -91,7 +91,7 @@
         <h2>Layers</h2>
         <div id="layers"></div>
         <div class="row" style="margin-top:6px">
-          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button></span>
+          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button> <button id="bIcons" hidden>[ icons ]</button></span>
           <span><button id="bP1"></button> <button id="bP2"></button></span>
         </div>
       </section>
@@ -118,7 +118,7 @@
       </section>
       <section>
         <h2>Keys</h2>
-        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
+        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>b</kbd> icons/shapes · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
       </section>
     </aside>
   </main>
@@ -137,6 +137,7 @@
 <script src="assets/spoilers.js"></script>
 <script src="assets/chat.js"></script>
 <script src="assets/load.js"></script>
+<script src="assets/icons.js"></script>
 <script>
 HK.page(() => {
   const { M, COL, PCOL, PN, ME, byP, fmt, upper, ageAt, nextAge, resignOf, winner, tag, ORDER_KINDS, bsize } = K;
@@ -158,7 +159,7 @@ HK.page(() => {
     { g: 'Camera', id: 'cheat', name: `Camera heat (${CAM})`, on: false },
     { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
   );
-  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, show: { 1: true, 2: true }, hover: null, chainId: null };
+  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, icons: true, show: { 1: true, 2: true }, hover: null, chainId: null };
   const L = {}; LAYERS.forEach(l => { L[l.id] = l.on; });
 
   K.chrome('Map');
@@ -386,6 +387,25 @@ HK.page(() => {
     });
     ctx.globalAlpha = 1;
   }
+  // a picture on the footprint; its border keeps the owner (yellow once contested)
+  function badge(name, x, y, color) {
+    const img = HKIcons.image('building', name);
+    if (!img) return;
+    const [cx, cy] = P(x, y), side = Math.round(Math.max(11, Math.min(34, bsize(name) * A.s * 1.4))), l = Math.round(cx - side / 2), t = Math.round(cy - side / 2);
+    ctx.globalAlpha = 1; ctx.drawImage(img, l, t, side, side);
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.strokeRect(l - 0.5, t - 0.5, side + 1, side + 1);
+  }
+  // after every footprint, small before large, so a castle is not hidden under a house. Farms stay as tiles.
+  function buildingIcons() {
+    const list = [];
+    [1, 2].forEach(p => {
+      if (!S.show[p]) return;
+      const arr = buildsP[p], hi = upper(arr, S.t, 't');
+      for (let i = 0; i < hi; i++) if (arr[i].name !== 'Farm') list.push(arr[i]);
+    });
+    list.sort((a, b) => bsize(a.name) - bsize(b.name) || a.t - b.t);
+    list.forEach(e => { const ct = contestAt.get(bkey(e)); badge(e.name, e.x, e.y, ct != null && ct <= S.t ? COL.yellow : PCOL[e.p]); });
+  }
   function buildings() {
     [1, 2].forEach(p => {
       if (!S.show[p]) return;
@@ -520,7 +540,9 @@ HK.page(() => {
     if (L.gather) gatherPts();
     if (L.build) buildings();
     if (L.gaia) gaiaLayer();
-    if (L.start) starts();
+    if (L.build && S.icons) buildingIcons();
+    if (L.start && S.icons) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => badge('Town Center', c.x, c.y, PCOL[pl.n])); });
+    if (L.start) starts();          // after the icons: the player's name stays readable
     if (L.relics) relics();
     if (L.dots) orderDots();
     if (L.ctrail) cameraTrail();
@@ -650,6 +672,7 @@ HK.page(() => {
       '<div class="dim" style="font-size:10px;margin-top:4px">orders only: pickups and deposits are not recorded · click to jump</div>';
     el.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { setT(+d.dataset.t); L.relics = true; layersUI(); });
   }
+  let hasIcons = false;
   function legend() {
     document.getElementById('legend').innerHTML =
       `<div>${tag(1)} ■ eco ░ · ■ military █ · ▢ tech/TC</div><div>${tag(2)} same marks · yellow ring = placed &lt; 4s ago</div>` +
@@ -657,7 +680,8 @@ HK.page(() => {
       (L.gaia ? '<div>gaia · amber food/hunt · yellow gold · dim stone · cross hostile · filled = ordered · still drawn</div>' : '') +
       (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
       '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
-      `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>`;
+      `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>` +
+      (hasIcons && S.icons ? '<div>icons © Microsoft Corporation · not endorsed by Microsoft</div>' : '');
   }
   function layersUI() {
     const box = document.getElementById('layers'); box.innerHTML = '';
@@ -675,6 +699,7 @@ HK.page(() => {
     });
     document.getElementById('bProj').textContent = S.iso ? '[ iso ]' : '[ top ]';
     document.getElementById('bMode').textContent = S.win ? '[ window ]' : '[ cumulative ]';
+    document.getElementById('bIcons').textContent = S.icons ? '[ icons ]' : '[ shapes ]';
     [1, 2].forEach(p => { const b = document.getElementById('bP' + p); b.textContent = (S.show[p] ? '[x] ' : '[ ] ') + K.pname(p); b.style.color = S.show[p] ? PCOL[p] : COL.dim; });
     legend();
   }
@@ -707,7 +732,7 @@ HK.page(() => {
   let flash = '', flashTimer = 0;
   function say(msg) { flash = msg; clearTimeout(flashTimer); flashTimer = setTimeout(() => { flash = ''; }, 4000); }
   async function copyLink() {
-    const hash = `t=${Math.floor(S.t / 1000)}&l=${LAYERS.filter(l => L[l.id]).map(l => l.id).join(',')}${S.iso ? '' : '&v=top'}${S.win ? '' : '&m=cum'}`;
+    const hash = `t=${Math.floor(S.t / 1000)}&l=${LAYERS.filter(l => L[l.id]).map(l => l.id).join(',')}${S.iso ? '' : '&v=top'}${S.win ? '' : '&m=cum'}${S.icons ? '' : '&ic=0'}`;
     const shared = HK.publicLink('map.html', hash), link = shared || new URL(K.url('map.html', hash), location.href).href;
     history.replaceState(null, '', '#' + hash);                     // also in the address bar, if the clipboard refuses
     try { await navigator.clipboard.writeText(link); say(`✓ link to ${fmt(S.t)} copied${shared ? '' : ' (opens on this computer only)'}`); }
@@ -718,6 +743,8 @@ HK.page(() => {
   document.getElementById('bSpeed').onclick = () => { S.si = (S.si + 1) % SPEEDS.length; document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; legend(); };
   document.getElementById('bProj').onclick = () => { S.iso = !S.iso; layout(); layersUI(); };
   document.getElementById('bMode').onclick = () => { S.win = !S.win; layersUI(); };
+  document.getElementById('bIcons').onclick = () => { S.icons = !S.icons; layersUI(); };
+  HKIcons.ready.then(i => { hasIcons = !!i; document.getElementById('bIcons').hidden = !i; legend(); });   // no icons here: no button
   [1, 2].forEach(p => document.getElementById('bP' + p).onclick = () => { S.show[p] = !S.show[p]; layersUI(); });
   cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.hover = unP(e.clientX - r.left, e.clientY - r.top); hoverInfo(); });
   cv.addEventListener('mouseleave', () => { S.hover = null; hoverInfo(); });
@@ -738,6 +765,7 @@ HK.page(() => {
     else if (k >= '1' && k <= '9' && +k <= LAYERS.length) { const l = LAYERS[+k - 1]; L[l.id] = !L[l.id]; layersUI(); }
     else if (k === 'i') { S.iso = !S.iso; layout(); layersUI(); }
     else if (k === 'w') { S.win = !S.win; layersUI(); }
+    else if (k === 'b' && !e.ctrlKey && !e.metaKey) { S.icons = !S.icons; layersUI(); }
     else if (k === 'k') { S.show[1] = !S.show[1]; layersUI(); }
     else if (k === 'f') { S.show[2] = !S.show[2]; layersUI(); }
   });
@@ -768,6 +796,7 @@ HK.page(() => {
     if (hp.has('l')) { const on = hp.get('l').split(','); LAYERS.forEach(l => { L[l.id] = on.includes(l.id); }); }
     if (hp.get('v') === 'top') S.iso = false;
     if (hp.get('m') === 'cum') S.win = false;
+    if (hp.get('ic') === '0') S.icons = false;
     layout(); layersUI(); ticks(); relicUI();
     const h = K.hashT(); setT(h !== null ? h : M.duration * 0.5);
     requestAnimationFrame(frame);

@@ -20,6 +20,7 @@
   const slot =(kind, name) => { const i = document.createElement('i'); i.className = 'ico ico-' + kind; i.dataset.ico = kind; i.dataset.name = name; return i; };
   const fill = root => ready.then(icons => {
     if (!icons) return;
+    root.querySelectorAll('[data-ico-notice]').forEach(n => { n.hidden = false; });     // the credit shows wherever the art does
     root.querySelectorAll('i[data-ico]:empty').forEach(i => {
       const file = find(icons, i.dataset.ico, i.dataset.name);
       if (!file) return;
@@ -28,5 +29,16 @@
       i.appendChild(img);
     });
   });
-  window.HKIcons = { slot, fill };
+  // for canvas drawing: the picture once it has loaded, else null
+  let index = null;
+  const cache = new Map();
+  ready.then(i => { index = i; });
+  const image = (kind, name) => {
+    const file = index && find(index, kind, name);
+    if (!file) return null;
+    let img = cache.get(file);
+    if (!img) { img = new Image(); img.src = 'data/icons/' + file; cache.set(file, img); }
+    return img.complete && img.naturalWidth ? img : null;
+  };
+  window.HKIcons = { slot, fill, ready, image };
 })();

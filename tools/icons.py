@@ -2,7 +2,12 @@
 
   python tools/icons.py [--game <AoE2DE folder>]
 
-The art is Microsoft's: it stays on this machine. Pages show plain text when data/icons/ is missing.
+Age of Empires II © Microsoft Corporation. Hawkeye was created under Microsoft's "Game Content Usage Rules"
+using assets from Age of Empires II, and it is not endorsed by or affiliated with Microsoft.
+https://www.xbox.com/en-US/developers/rules
+
+The art stays on this machine, for personal non-commercial use; it is not covered by this repository's MIT licence.
+Pages show plain text when data/icons/ is missing.
 Needs Pillow. Names map to pictures through the game's own tech-tree files.
 """
 import argparse
@@ -77,6 +82,7 @@ def main():
     with open(os.path.join(out, 'index.js'), 'w', encoding='utf-8') as fh:
         fh.write('window.ICONS = ' + json.dumps(index, separators=(',', ':')) + ';\n')
     print('icons: ' + ' · '.join(f'{len(v)} {k}' for k, v in index.items()) + ' -> data/icons/')
+    print(__doc__.split('\n\n')[2])          # the notice Microsoft's rules ask for
 
 
 if __name__ == '__main__':

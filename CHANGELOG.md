@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Map ground draws with WebGL2 when the browser has it. The footprint is the same isometric grid. A higher tile grows a solid step on its two screen-front edges, from the stored elevation. Marks stay on the canvas. `[ gl ]` / `[ 2d ]` chooses the ground.
 - Spoiler wall: a header setting (Auto / Hide / Show, plus Strict, which also hides the length) keeps who won out of sight until you ask. Auto hides showcase and tournament games and shows your own uploads. Results and lengths sit behind per-element Reveal buttons (keyboard and screen-reader friendly, nothing announced while hidden), with "Reveal all on this page". Applies to the library rows, the overview, map and flows, the page title, share cards and share text. The choice lives in `localStorage` (`hk-spoilers`); `?spoilers=hide|strict|show` on a link wins for that visit, and links Hawkeye makes ask for hidden results when yours are hidden. It is a wall, not secrecy: the result is still in the page's data.
 - Chat: games that carry chat show it in the overview's Story and beside the map, in time with the game, filterable (everyone, team, before the game). Goodbyes and anything near the end sit behind the spoiler wall. Uploads and local games keep chat; published showcase games do not, unless `publish.py --chat` is used, which writes it to a sidecar `<slug>.chat.js` that is lazy-loaded and left out of `robots.txt`.
 - Share cards say "result hidden" and leave out the length unless you tick the box on the card.

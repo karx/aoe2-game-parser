@@ -71,7 +71,7 @@ Tested on Windows. macOS and Linux are untested; there you will probably need `-
 ## What you get
 - **Library**: showcase games, your games and browser uploads; search, filter by map, civ or result, sort, and group by day, map or matchup. The address keeps the view, so a filtered list is a link.
 - **Overview**: the summary (players, civs, result, length, map), the story (age-ups and key moments, each a link into the map) and deep dives on economy, military and build order, plus a **share card**: a 1200×630 picture of the game to share or save, with a text version.
-- **Map**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics.
+- **Map**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics. The ground is WebGL2 when the browser has it, with an elevation step on the isometric view. The canvas draws the ground when that is off.
 - **Flows**: age lanes, production, cumulative queues, build rate, actions per minute, order pressure, candidate moments.
 
 The recorder of the replay is always orange, the opponent cyan. The site's **About** page covers what a replay holds, privacy, a glossary and running it locally. On the map, `[ link ]` (or `c`) copies a link to the moment and layers on screen;

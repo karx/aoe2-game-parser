@@ -51,7 +51,9 @@
 <style>
   #main { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
   #stage { position: relative; min-height: 0; overflow: hidden; }
-  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cv, #cvgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cvgl { pointer-events: none; }
+  #cvgl[hidden] { display: none; }
   #legend { position: absolute; left: 10px; top: 8px; pointer-events: none; font-size: 10px; color: var(--dim-text); }
   #legend div { margin-bottom: 2px; }
   #scrub { border-top: 1px solid var(--border); background: var(--panel); padding: 6px 10px 4px; }
@@ -82,6 +84,7 @@
   <header id="top" class="game"></header>
   <main id="main">
     <div id="stage">
+      <canvas id="cvgl" hidden></canvas>
       <canvas id="cv"></canvas>
       <div id="legend"></div>
     </div>
@@ -91,7 +94,7 @@
         <h2>Layers</h2>
         <div id="layers"></div>
         <div class="row" style="margin-top:6px">
-          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button></span>
+          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button> <button id="bGl" aria-pressed="false">[ 2d ]</button></span>
           <span><button id="bP1"></button> <button id="bP2"></button></span>
         </div>
       </section>
@@ -137,6 +140,7 @@
 <script src="assets/spoilers.js"></script>
 <script src="assets/chat.js"></script>
 <script src="assets/load.js"></script>
+<script src="assets/map-gl.js"></script>
 <script>
 HK.page(() => {
   const { M, COL, PCOL, PN, ME, byP, fmt, upper, ageAt, nextAge, resignOf, winner, tag, ORDER_KINDS, bsize } = K;
@@ -169,10 +173,15 @@ HK.page(() => {
 
   /* ---------- projection (affine tile -> screen) ---------- */
   let W = 0, H = 0, dpr = 1, A = null;
+  const cvgl = document.getElementById('cvgl');
+  let GL = null;
+  function glPref() { try { return sessionStorage.getItem('hk-map-gl') !== '0'; } catch (e) { return true; } }
+  function setGlPref(on) { try { sessionStorage.setItem('hk-map-gl', on ? '1' : '0'); } catch (e) {} }
   function layout() {
     const r = cv.parentElement.getBoundingClientRect();
     dpr = window.devicePixelRatio || 1; W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cvgl.width = cv.width; cvgl.height = cv.height;
     if (S.iso) {
       // In-game DE view: tile (0,0) is the LEFT corner. x runs up-right, y runs down-right.
       // screen_x ∝ x + y, screen_y ∝ y − x  (verified against a live-game frame: kaaro lower-left, opponent right).
@@ -183,6 +192,7 @@ HK.page(() => {
       A = { a: s, b: 0, c: 0, d: s, e: (W - DIM * s) / 2, f: (H - DIM * s) / 2, s };
     }
     terrainCache = null;
+    if (GL && !GL.lost) GL.setView(A, dpr, W, H);
   }
   const P = (x, y) => [A.a * x + A.c * y + A.e, A.b * x + A.d * y + A.f];
   function unP(sx, sy) {
@@ -316,7 +326,7 @@ HK.page(() => {
     }
     ctx.globalAlpha = 1;
   }
-  function orderHeat() {
+  function orderLayers() {
     const roles = HAS_ROLE ? ['unk', 'vil', 'mil'] : [null];
     const grids = {};
     roles.forEach(r => { grids[r] = { 1: new Float32Array(DIM * DIM), 2: new Float32Array(DIM * DIM) }; });
@@ -334,10 +344,15 @@ HK.page(() => {
     const paint = HAS_ROLE
       ? [['unk', () => COL.dim], ['vil', () => COL.amber], ['mil', p => PCOL[p]]]
       : [[null, p => PCOL[p]]];
-    paint.forEach(([bucket, color]) => { [1, 2].forEach(p => S.show[p] && heat(grids[bucket][p], color(p), max)); });
+    const layers = [];
+    paint.forEach(([bucket, color]) => {
+      [1, 2].forEach(p => { if (S.show[p]) layers.push({ grid: grids[bucket][p], hex: color(p), max }); });
+    });
+    return layers;
   }
-  function cameraHeat() {
-    if (!S.show[ME]) return;
+  function orderHeat() { orderLayers().forEach(layer => heat(layer.grid, layer.hex, layer.max)); }
+  function cameraLayer() {
+    if (!S.show[ME]) return null;
     const g = new Float32Array(DIM * DIM); let max = 1;
     const vi =(() => { let lo = 0, h = view.length; while (lo < h) { const m = (lo + h) >> 1; if (view[m][0] <= S.t) lo = m + 1; else h = m; } return lo; })();
     const vlo = S.win ? (() => { let lo = 0, h = view.length; while (lo < h) { const m = (lo + h) >> 1; if (view[m][0] <= S.t - S.winMs) lo = m + 1; else h = m; } return lo; })() : 0;
@@ -349,8 +364,9 @@ HK.page(() => {
         const v = (g[y * DIM + x] += w / (1 + Math.abs(dx) + Math.abs(dy))); if (v > max) max = v;
       }
     }
-    heat(g, COL.orange, max);
+    return { grid: g, hex: COL.orange, max };
   }
+  function cameraHeat() { const Lr = cameraLayer(); if (Lr) heat(Lr.grid, Lr.hex, Lr.max); }
   function cameraTrail() {
     if (!S.show[ME]) return;
     let hi = 0, h = view.length, lo = 0;
@@ -405,17 +421,20 @@ HK.page(() => {
   }
   // fog: tiles NOT yet seen by any shown player are darkened. One pixel per tile, drawn through the tile transform.
   const VIS = K.vision(), fogC = document.createElement('canvas'); fogC.width = DIM; fogC.height = DIM;
-  let fogKey = '';
-  function fog() {
+  let fogKey = '', fogAlphaBuf = null;
+  function updateFog() {
     const sec = Math.floor(S.t / 1000), key = sec + '|' + S.show[1] + S.show[2];
-    if (key !== fogKey) {
-      fogKey = key; const fc = fogC.getContext('2d'), img = fc.createImageData(DIM, DIM);
-      for (let i = 0; i < DIM * DIM; i++) {
-        const seen = [1, 2].some(p => S.show[p] && VIS[p] && VIS[p][i] <= sec);
-        if (!seen) img.data[i * 4 + 3] = 170;                       // black, ~67% opaque
-      }
-      fc.putImageData(img, 0, 0);
+    if (key === fogKey) return;
+    fogKey = key; const fc = fogC.getContext('2d'), img = fc.createImageData(DIM, DIM);
+    fogAlphaBuf = new Uint8Array(DIM * DIM);
+    for (let i = 0; i < DIM * DIM; i++) {
+      const seen = [1, 2].some(p => S.show[p] && VIS[p] && VIS[p][i] <= sec);
+      if (!seen) { img.data[i * 4 + 3] = 170; fogAlphaBuf[i] = 170; }   // black, ~67% opaque
     }
+    fc.putImageData(img, 0, 0);
+  }
+  function fog() {
+    updateFog();
     ctx.save(); ctx.setTransform(dpr * A.a, dpr * A.b, dpr * A.c, dpr * A.d, dpr * A.e, dpr * A.f);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(fogC, 0, 0); ctx.restore();
   }
@@ -509,13 +528,51 @@ HK.page(() => {
     ctx.globalAlpha = 1;
   }
 
+  let heatKey = '', heatImg = null, heatSent = '', fogSent = '';
+  function heatComposite() {
+    const key = [S.t, S.show[1], S.show[2], S.win ? 1 : 0, S.winMs, L.cheat ? 1 : 0, L.oheat ? 1 : 0].join(':');
+    if (key === heatKey) return heatImg;
+    const layers = [];
+    if (L.cheat) { const c = cameraLayer(); if (c) layers.push(c); }
+    if (L.oheat) orderLayers().forEach(layer => layers.push(layer));
+    heatImg = layers.length ? HKMapGL.composite(DIM, layers.map(layer => ({
+      grid: layer.grid, rgb: HKMapGL.parseHex(layer.hex), max: layer.max,
+    }))) : null;
+    heatKey = key;
+    return heatImg;
+  }
+  function drawGround() {
+    if (!GL || GL.lost) return false;
+    try {
+      let fogOn = false, heatOn = false;
+      if (L.fog) {
+        updateFog();
+        if (fogKey !== fogSent && fogAlphaBuf) { GL.setFog(fogAlphaBuf); fogSent = fogKey; }
+        fogOn = true;
+      }
+      if (L.cheat || L.oheat) {
+        const img = heatComposite();
+        if (img) {
+          if (heatKey !== heatSent) { GL.setHeat(img); heatSent = heatKey; }
+          heatOn = true;
+        }
+      }
+      GL.draw({ faces: S.iso, fog: fogOn, heat: heatOn });
+      return true;
+    } catch (err) {
+      console.error(err);
+      destroyGl();
+      return false;
+    }
+  }
   function draw() {
+    const glDrew = drawGround();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(terrainLayer(), 0, 0);
+    if (!glDrew) ctx.drawImage(terrainLayer(), 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (L.fog) fog();
-    if (L.cheat) cameraHeat();
-    if (L.oheat) orderHeat();
+    if (!glDrew && L.fog) fog();
+    if (!glDrew && L.cheat) cameraHeat();
+    if (!glDrew && L.oheat) orderHeat();
     if (L.paths) paths();
     if (L.gather) gatherPts();
     if (L.build) buildings();
@@ -657,6 +714,7 @@ HK.page(() => {
       (L.gaia ? '<div>gaia · amber food/hunt · yellow gold · dim stone · cross hostile · filled = ordered · still drawn</div>' : '') +
       (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
       '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
+      `<div>${GL && !GL.lost ? 'ground · webgl2' : 'ground · canvas'}${GL && !GL.lost && S.iso ? ' · elevation step · footprint stays' : ''}</div>` +
       `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>`;
   }
   function layersUI() {
@@ -673,6 +731,11 @@ HK.page(() => {
       d.onclick = () => { L[l.id] = !L[l.id]; layersUI(); };
       box.appendChild(d);
     });
+    const bGl = document.getElementById('bGl');
+    const glOn = !!(GL && !GL.lost);
+    bGl.textContent = glOn ? '[ gl ]' : '[ 2d ]';
+    bGl.setAttribute('aria-pressed', glOn ? 'true' : 'false');
+    bGl.title = glOn ? 'ground is webgl2' : 'ground is the 2d canvas';
     document.getElementById('bProj').textContent = S.iso ? '[ iso ]' : '[ top ]';
     document.getElementById('bMode').textContent = S.win ? '[ window ]' : '[ cumulative ]';
     [1, 2].forEach(p => { const b = document.getElementById('bP' + p); b.textContent = (S.show[p] ? '[x] ' : '[ ] ') + K.pname(p); b.style.color = S.show[p] ? PCOL[p] : COL.dim; });
@@ -717,6 +780,12 @@ HK.page(() => {
   document.getElementById('bPlay').onclick = () => play(!S.playing);
   document.getElementById('bSpeed').onclick = () => { S.si = (S.si + 1) % SPEEDS.length; document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; legend(); };
   document.getElementById('bProj').onclick = () => { S.iso = !S.iso; layout(); layersUI(); };
+  document.getElementById('bGl').onclick = () => {
+    setGlPref(!(GL && !GL.lost));
+    mountGl();
+    layout();
+    layersUI();
+  };
   document.getElementById('bMode').onclick = () => { S.win = !S.win; layersUI(); };
   [1, 2].forEach(p => document.getElementById('bP' + p).onclick = () => { S.show[p] = !S.show[p]; layersUI(); });
   cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.hover = unP(e.clientX - r.left, e.clientY - r.top); hoverInfo(); });
@@ -763,11 +832,33 @@ HK.page(() => {
     });
   }
 
+  function destroyGl() {
+    if (GL && GL.drop) GL.drop();
+    GL = null;
+    cvgl.hidden = true;
+    fogSent = '';
+    heatKey = '';
+    heatSent = '';
+  }
+  function mountGl() {
+    destroyGl();
+    if (!glPref() || !window.HKMapGL || !M.terrain || !M.elev) return;
+    const next = HKMapGL.create(cvgl);
+    if (!next) return;
+    const built = HKMapGL.buildTerrain(DIM, M.terrain, M.elev, (c, el) => {
+      const rgb = HKMapGL.parseHex(tileColor(c, el));
+      return [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
+    });
+    next.setTerrain(built, DIM);
+    GL = next;
+    cvgl.hidden = false;
+  }
   K.boot(K.bootLines('map'), () => {
     const hp = new URLSearchParams(location.hash.slice(1));            // #t=1500&l=oheat,build&v=top&m=cum
     if (hp.has('l')) { const on = hp.get('l').split(','); LAYERS.forEach(l => { L[l.id] = on.includes(l.id); }); }
     if (hp.get('v') === 'top') S.iso = false;
     if (hp.get('m') === 'cum') S.win = false;
+    mountGl();
     layout(); layersUI(); ticks(); relicUI();
     const h = K.hashT(); setT(h !== null ? h : M.duration * 0.5);
     requestAnimationFrame(frame);

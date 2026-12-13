@@ -171,3 +171,14 @@ ol.chat .t { flex: none; min-width: 52px; color: var(--yellow); font-variant-num
 ol.chat .cwho { flex: none; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 ol.chat .msg { flex: 1 1 18ch; min-width: 0; overflow-wrap: anywhere; color: var(--text); }
 ol.chat .taunt { color: var(--amber); font-size: 11px; }
+
+/* ---- notes on a game (assets/notes.js): the box on the Overview, the folder line, the snippet in the library ---- */
+.noteBox { display: grid; gap: 4px; }
+.noteBox textarea { width: 100%; min-height: 132px; resize: vertical; font: inherit; line-height: 1.45; color: var(--yellow); background: var(--bg);
+  border: 1px solid var(--border-strong); padding: 8px 12px; }
+.noteBox textarea:focus { border-color: var(--orange); }
+.noteFoot { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; }
+.noteFolder { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 12px 0 16px; }
+.noteFolder .btn { min-height: 36px; }
+.noteSnip { display: block; margin-top: 2px; color: var(--amber); font-size: 11px; overflow-wrap: anywhere; }
+.noteSnip::before { content: "note · "; color: var(--dim-text); letter-spacing: .08em; text-transform: uppercase; }

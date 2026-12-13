@@ -213,9 +213,10 @@
   <header id="top" class="game"></header>
   <main id="wrap"><div id="col">
     <section class="card" id="summary" aria-labelledby="title" data-h1></section>
-    <nav id="toc" aria-label="On this page"><a href="#summary">Summary</a><a href="#story">Story</a><a href="#versus">Head to head</a><a href="#economy">Economy</a><a href="#military">Military</a><a href="#build">Build order</a><a href="#views">Map &amp; Flows</a><a href="#share">Share</a><a href="#details">Details</a></nav>
+    <nav id="toc" aria-label="On this page"><a href="#summary">Summary</a><a href="#notes">Notes</a><a href="#story">Story</a><a href="#versus">Head to head</a><a href="#economy">Economy</a><a href="#military">Military</a><a href="#build">Build order</a><a href="#views">Map &amp; Flows</a><a href="#share">Share</a><a href="#details">Details</a></nav>
 
     <!-- 2 · the story: when each side aged up, and the moments that shaped the game -->
+    <section class="card" id="notes" aria-labelledby="hNotes"><h2 id="hNotes">Notes</h2><div id="noteMount"></div></section>
     <section class="card" id="story" aria-labelledby="hStory"><h2 id="hStory">Story</h2>
       <h3 id="hAges">Age-ups</h3><div id="ages"></div>
       <h3 id="hMoments">Key moments <span class="dim">· each opens the map at that time</span></h3><ol id="moments" aria-labelledby="hMoments"></ol>
@@ -258,6 +259,7 @@
   <footer id="status"></footer>
 </div>
 <script src="assets/spoilers.js"></script>
+<script src="assets/notes.js"></script>
 <script src="assets/chat.js"></script>
 <script src="assets/load.js"></script>
 <script src="assets/share-text.js"></script>
@@ -274,6 +276,9 @@ HK.page(() => {
     return e;
   }
   const w = winner(), cls = p => K.PCLS[p];
+  // your notes on this game: the browser's, keyed by game (an upload apart from a library game of the same name)
+  $('noteMount').append(HKNotes.editor((HK.source().group === 'upload' ? 'up:' : '') + HK.slug()), HKNotes.folderControl());
+  if (location.hash === '#notes') $('noteText').focus();            // the library's "note" link lands in the box
   $('goMap').href = K.url('map.html');
   $('goFlows').href = K.url('flows.html');
 

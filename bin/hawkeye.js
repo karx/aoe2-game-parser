@@ -107,7 +107,7 @@ function startScan() {
   });
 }
 
-const server = createServer({ app: APP, data, showcase, port, state: () => ({ data, scan }) });
+const server = createServer({ app: APP, data, showcase, port, state: () => ({ data, scan, folders }) });
 server.on('error', async e => {
   const other = e.code === 'EADDRINUSE' ? await alreadyRunning() : null;
   if (other === data) { console.log(`already running at ${url}`); openBrowser(); return; }

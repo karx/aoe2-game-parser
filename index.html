@@ -103,6 +103,8 @@
   a.inline { text-decoration: underline; text-underline-offset: 3px; }
   .ok { color: var(--green); }
 
+  body.local .hero { margin-top: 40px; }
+
   /* ---- library ---- */
   #library { scroll-margin-top: 16px; }
   .libhead { display: flex; align-items: baseline; gap: 16px; margin-bottom: 12px; }
@@ -212,7 +214,7 @@
     <section id="library" aria-labelledby="hLib">
       <div class="libhead"><h2 id="hLib">Library</h2><span class="dim" id="libCount" aria-live="polite"></span></div>
       <form id="controls" role="search" aria-label="Find a game">
-        <div class="ctl grow"><label for="filter" class="lbl">search</label><input id="filter" type="search" autocomplete="off" placeholder="player, opponent, profile id or event" aria-describedby="libHelp"></div>
+        <div class="ctl grow"><label for="filter" class="lbl">search</label><input id="filter" type="search" autocomplete="off" placeholder="player, opponent, profile id, event or note" aria-describedby="libHelp"></div>
         <div class="ctl"><label for="fMap" class="lbl">map</label><select id="fMap"><option value="">any map</option></select></div>
         <div class="ctl"><label for="fCiv" class="lbl">civ</label><select id="fCiv"><option value="">any civ</option></select></div>
         <div class="ctl"><label for="fResult" class="lbl">result</label><select id="fResult" aria-describedby="libHelp"><option value="">any result</option><option value="win">recorder won</option><option value="loss">recorder lost</option><option value="unknown">no result</option></select></div>
@@ -222,6 +224,7 @@
         <button type="button" class="btn" id="clearAll" hidden>Clear filters</button>
       </form>
       <p class="dim" id="libHelp">Result is the <a class="inline" href="about.html#g-recorder">recorder</a>'s, the player who saved the replay, shown first in orange. <kbd>/</kbd> search · <kbd>esc</kbd> clear. The address keeps these settings, so you can link a list.</p>
+      <div id="notesFolder"></div>
       <p class="dim" id="resultNote" role="status"></p><p class="dim" id="sortNote" role="status"></p>
       <div id="undo"></div>
       <div id="groups"></div>
@@ -233,6 +236,7 @@
   <footer id="status"></footer>
 </div>
 <script src="assets/spoilers.js"></script>
+<script src="assets/notes.js"></script>
 <script src="assets/load.js"></script>
 <script>
 (() => {
@@ -267,6 +271,8 @@
     if (g.game_name) who.appendChild(el('span', 'event', ` · ${g.game_name}`));
     const ev = HK.eventLink(g.event);                          // #4: https-only link, written as text
     if (ev) { ev.classList.add('event'); who.append(el('span', 'dim', ' · '), ev); }
+    const nk = (upload ? 'up:' : '') + g.slug;                  // your note on this game (assets/notes.js), shown as one line
+    if (HKNotes.has(nk)) who.appendChild(el('span', 'noteSnip', HKNotes.snippet(HKNotes.text(nk), 110)));
     const cell = (cls, node) => { const td = el('td', cls); td.appendChild(node); return td; };
     const winner = () => (w >= 0 ? el('span', (w ? 'p2' : 'p1') + ' won', g.players[w].name) : el('span', 'dim', '—'));
     tr.append(who, el('td', '', g.map),
@@ -277,6 +283,7 @@
     [['match.html', 'overview'], ['map.html', 'map'], ['flows.html', 'flows']].forEach(([page, name]) => {
       const a = el('a', '', name + ' ▸'); a.href = page + q; links.appendChild(a);
     });
+    const nl = el('a', '', (HKNotes.has(nk) ? 'note' : '+ note') + ' ▸'); nl.href = 'match.html' + q + '#notes'; links.appendChild(nl);
     if (upload) {
       const x = el('button', 'x', '×'); x.setAttribute('aria-label', `remove ${g.players.map(p => p.name).join(' vs ')} from this browser`);
       x.onclick = async () => {
@@ -332,7 +339,7 @@
     if (st.civ && !civs.includes(st.civ)) return false;
     if (st.result && (!resultShown(it) || (g.result || 'unknown') !== st.result)) return false;   // a hidden result is not filtered on: that would tell
     const q = st.q.toLowerCase();
-    return !q || [g.date, g.map, g.slug, g.game_name, g.event && g.event.name, g.event && g.event.stage, ...g.players.flatMap(p => [p.name, p.civ, p.profile_id])].join(' ').toLowerCase().includes(q);
+    return !q || [g.date, g.map, g.slug, g.game_name, g.event && g.event.name, g.event && g.event.stage, ...g.players.flatMap(p => [p.name, p.civ, p.profile_id]), HKNotes.text((it.up ? 'up:' : '') + g.slug)].join(' ').toLowerCase().includes(q);
   };
   function table(list) {
     const t = el('table', 'games'), body = el('tbody');
@@ -350,8 +357,24 @@
     return sec;
   }
 
+  // while no game of yours is listed yet: what the scan is doing
+  function mineNote(app) {
+    const s = app.scan, p = el('p', s.state === 'error' ? 'err' : 'dim'); p.id = 'mineNote';
+    p.textContent = s.state === 'starting' ? 'Starting the parser…'
+      : s.state === 'running' ? `Reading replays: ${s.done} of ${s.total} checked…`
+      : s.state === 'error' ? `The scan failed: ${s.error}`
+      : `No 1v1 games found in ${app.folders.join(', ')}.`;
+    return p;
+  }
+
   function render() {
     $('libwrap').hidden = false;
+    // run locally with a save folder found: your own games come first, above the page's welcome
+    const app = lib && lib.app, mineFirst = !!(app && app.folders && app.folders.length);
+    if (mineFirst && !document.body.classList.contains('local')) {
+      document.body.classList.add('local');
+      document.querySelector('section.hero').before($('appCard'), $('libwrap'));
+    }
     const all = [...ups.map(g => ({ g, up: true, src: 'up' })),
       ...games.map(g => ({ g, up: false, src: g.group === 'showcase' ? 'showcase' : 'mine' }))];
     options(F.map, all.map(it => it.g.map), 'any map');
@@ -379,8 +402,14 @@
     if (sk.team || sk.short || sk.error) notes.push(`not listed: ${sk.team || 0} not 1v1 · ${sk.short || 0} too short · ${sk.error || 0} unreadable`);
     const out = [];
     if (st.group === 'source' || !GROUP[st.group]) {
-      Object.entries(SOURCES).forEach(([src, [id, title, sub]]) => {
+      // run locally with a save folder found: your own games lead, and say what the scan is doing while they arrive
+      (mineFirst ? ['mine', 'up', 'showcase'] : ['up', 'showcase', 'mine']).forEach(src => {
+        const [id, title, base] = SOURCES[src], sub = src === 'mine' && mineFirst ? 'from your save folder' : base;
         const list = hit.filter(it => it.src === src);
+        if (src === 'mine' && mineFirst && !on) {
+          out.push(group(id, title, sub, list, list.length ? null : mineNote(app)));
+          return;
+        }
         if (src === 'mine' && lib && lib.app === undefined && !games.some(g => g.group === 'mine') && !on && all.length) {
           const note = el('p', 'dim'); note.id = 'mineNote';
           note.append('None yet. ', Object.assign(el('a', 'inline', 'Run Hawkeye on your computer'), { href: 'about.html#self-host' }), ' to list every game you\'ve played.');
@@ -537,6 +566,8 @@
   ['map', 'civ', 'result', 'sort', 'group'].forEach(k => F[k].addEventListener('change', render));
   $('controls').addEventListener('submit', e => e.preventDefault());
   HKSpoil.onChange(kind => { if (kind !== 'reveal' && !$('libwrap').hidden) render(); });
+  HKNotes.onChange(kind => { if (kind === 'change' && !$('libwrap').hidden) render(); });   // a note changed in another tab or the folder
+  $('notesFolder').appendChild(HKNotes.folderControl());
   window.addEventListener('keydown', e => {
     if (e.key === '/' && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); F.q.focus(); }
     else if (e.key === 'Escape' && document.activeElement === F.q) { F.q.value = ''; F.q.blur(); render(); }

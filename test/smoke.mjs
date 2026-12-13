@@ -11,10 +11,11 @@ import { createServer } from 'node:http';
 import { readFile, stat, writeFile, mkdtemp } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // not .pathname: that is "/D:/..." on Windows
 const SITE = path.resolve(ROOT, process.env.SITE || '_site');
 const SAMPLE = process.env.SAMPLE || path.join(ROOT, 'vendor-aoc-mgz/tests/recs/de-66.3.aoe2record');
 const RUNTIME = 'https://cdn.jsdelivr.net/pyodide/';

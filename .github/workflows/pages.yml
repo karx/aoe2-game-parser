@@ -14,6 +14,7 @@ on:
       - 'assets/**'
       - 'data/**'
       - 'docs/**'
+      - 'players/**'
       - 'tools/**'
       - 'vendor-patches/**'
       - '.github/workflows/pages.yml'
@@ -43,6 +44,8 @@ jobs:
         run: python tools/bootstrap.py --no-venv
       - name: Test
         run: node --test test/share.test.mjs
+      - name: Check player pages
+        run: python tools/season.py check
       - name: Build site
         run: python tools/build.py --out _site --require-parser
       - name: Check search and share tags

@@ -272,7 +272,8 @@
     const ev = HK.eventLink(g.event);                          // #4: https-only link, written as text
     if (ev) { ev.classList.add('event'); who.append(el('span', 'dim', ' · '), ev); }
     const nk = (upload ? 'up:' : '') + g.slug;                  // your note on this game (assets/notes.js), shown as one line
-    if (HKNotes.has(nk)) who.appendChild(el('span', 'noteSnip', HKNotes.snippet(HKNotes.text(nk), 110)));
+    const ns = HKNotes.summary(nk);
+    if (ns.n) { const sn = el('span', 'noteSnip', ns.line); sn.dataset.n = ns.n === 1 ? 'note' : ns.n + ' notes'; who.appendChild(sn); }
     const cell = (cls, node) => { const td = el('td', cls); td.appendChild(node); return td; };
     const winner = () => (w >= 0 ? el('span', (w ? 'p2' : 'p1') + ' won', g.players[w].name) : el('span', 'dim', '—'));
     tr.append(who, el('td', '', g.map),
@@ -283,7 +284,7 @@
     [['match.html', 'overview'], ['map.html', 'map'], ['flows.html', 'flows']].forEach(([page, name]) => {
       const a = el('a', '', name + ' ▸'); a.href = page + q; links.appendChild(a);
     });
-    const nl = el('a', '', (HKNotes.has(nk) ? 'note' : '+ note') + ' ▸'); nl.href = 'match.html' + q + '#notes'; links.appendChild(nl);
+    const nl = el('a', '', (ns.n ? (ns.n === 1 ? 'note' : 'notes ' + ns.n) : '+ note') + ' ▸'); nl.href = 'match.html' + q + '#notes'; links.appendChild(nl);
     if (upload) {
       const x = el('button', 'x', '×'); x.setAttribute('aria-label', `remove ${g.players.map(p => p.name).join(' vs ')} from this browser`);
       x.onclick = async () => {

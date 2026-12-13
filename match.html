@@ -60,6 +60,14 @@
   p { margin: 4px 0; }
   a.inline { text-decoration: underline; text-underline-offset: 3px; }
   .card[id], #views { scroll-margin-top: 60px; }
+
+  /* ---- wide screens: the notes are a panel on the right that stays in view; narrower, a card after the summary ---- */
+  @media (min-width: 1240px) {
+    #col { max-width: 1440px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 24px; }
+    #col > * { grid-column: 1; }
+    #col > #notes { grid-column: 2; grid-row: 1 / span 40; align-self: start; position: sticky; top: 0; max-height: calc(100vh - 140px); overflow-y: auto; }
+    #toc a[href="#notes"] { display: none; }          /* always in view: nothing to jump to */
+  }
   h3 { margin: 20px 0 8px; font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
   h3 .dim { letter-spacing: 0; text-transform: none; }
   #story h3:first-of-type { margin-top: 0; }
@@ -277,8 +285,9 @@ HK.page(() => {
   }
   const w = winner(), cls = p => K.PCLS[p];
   // your notes on this game: the browser's, keyed by game (an upload apart from a library game of the same name)
-  $('noteMount').append(HKNotes.editor((HK.source().group === 'upload' ? 'up:' : '') + HK.slug()), HKNotes.folderControl());
-  if (location.hash === '#notes') $('noteText').focus();            // the library's "note" link lands in the box
+  const notes = HKNotes.panel((HK.source().group === 'upload' ? 'up:' : '') + HK.slug(), { maxT: M.duration / 1000, href: s => K.url('map.html', 't=' + s) });
+  $('noteMount').append(notes, HKNotes.folderControl());
+  if (location.hash === '#notes') notes.focusNew();                  // the library's "note" link lands in the box
   $('goMap').href = K.url('map.html');
   $('goFlows').href = K.url('flows.html');
 
@@ -555,7 +564,7 @@ HK.page(() => {
     let here = null;
     const mark = () => {
       let cur = toc[0];
-      toc.forEach(a => { const t = document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 130) cur = a; });
+      toc.forEach(a => { const t = a.offsetParent && document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 130) cur = a; });   // a hidden chip (Notes on wide screens) never counts
       if (cur === here) return; here = cur;
       toc.forEach(a => (a === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       $('toc').scrollLeft = Math.max(0, cur.offsetLeft - 24);        // keep the current chip in sight on phones

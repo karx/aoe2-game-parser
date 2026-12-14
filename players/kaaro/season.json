@@ -82,7 +82,12 @@
         "n": 4,
         "share": 0.17
        }
-      ]
+      ],
+      "units": {
+       "Knight": 14,
+       "Spearman": 5,
+       "Scout Cavalry": 4
+      }
      },
      "first_military_building_min": 9.16,
      "military_buildings_by15": 2,
@@ -145,7 +150,12 @@
         "n": 2,
         "share": 0.07
        }
-      ]
+      ],
+      "units": {
+       "Knight": 17,
+       "Scout Cavalry": 8,
+       "Mangonel": 2
+      }
      },
      "first_military_building_min": 6.32,
      "military_buildings_by15": 2,
@@ -264,7 +274,11 @@
         "n": 1,
         "share": 0.5
        }
-      ]
+      ],
+      "units": {
+       "Spearman": 1,
+       "Scout Cavalry": 1
+      }
      },
      "first_military_building_min": 8.79,
      "military_buildings_by15": 3,
@@ -320,7 +334,11 @@
         "n": 1,
         "share": 0.2
        }
-      ]
+      ],
+      "units": {
+       "Militia": 4,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 9.24,
      "military_buildings_by15": 2,
@@ -429,7 +447,17 @@
         "n": 16,
         "share": 0.05
        }
-      ]
+      ],
+      "units": {
+       "Knight": 138,
+       "Spearman": 82,
+       "Cavalry Archer": 19,
+       "Skirmisher": 16,
+       "Trebuchet": 15,
+       "Archer": 13,
+       "Serjeant": 11,
+       "Mangonel": 3
+      }
      },
      "first_military_building_min": 9.8,
      "military_buildings_by15": 4,
@@ -552,7 +580,18 @@
         "n": 23,
         "share": 0.11
        }
-      ]
+      ],
+      "units": {
+       "Camel Scout": 68,
+       "Shrivamsha Rider": 51,
+       "Archer": 30,
+       "Chakram Thrower": 23,
+       "Trebuchet": 22,
+       "Spearman": 2,
+       "Scout Cavalry": 2,
+       "Mangonel": 2,
+       "Armored Elephant": 2
+      }
      },
      "first_military_building_min": 9.04,
      "military_buildings_by15": 4,
@@ -657,7 +696,15 @@
         "n": 4,
         "share": 0.13
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 8,
+       "Knight": 7,
+       "Cavalry Archer": 7,
+       "Archer": 4,
+       "Skirmisher": 3,
+       "Magyar Huszar": 2
+      }
      },
      "first_military_building_min": 8.52,
      "military_buildings_by15": 4,
@@ -739,7 +786,15 @@
         "n": 8,
         "share": 0.13
        }
-      ]
+      ],
+      "units": {
+       "Jian Swordsman": 27,
+       "Militia": 11,
+       "Archer": 11,
+       "Spearman": 8,
+       "Battering Ram": 2,
+       "Hei Guang Cavalry": 1
+      }
      },
      "first_military_building_min": 6.85,
      "military_buildings_by15": 3,
@@ -854,7 +909,12 @@
         "n": 1,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Skirmisher": 15,
+       "Archer": 10,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 0.14,
      "military_buildings_by15": 3,
@@ -903,7 +963,10 @@
         "n": 23,
         "share": 1.0
        }
-      ]
+      ],
+      "units": {
+       "Archer": 23
+      }
      },
      "first_military_building_min": 0.16,
      "military_buildings_by15": 3,
@@ -1007,7 +1070,13 @@
         "n": 1,
         "share": 0.14
        }
-      ]
+      ],
+      "units": {
+       "Mameluke": 3,
+       "Galley": 2,
+       "Fire Galley": 1,
+       "Hulk": 1
+      }
      },
      "first_military_building_min": 15.04,
      "military_buildings_by15": 0,
@@ -1114,7 +1183,12 @@
         "n": 3,
         "share": 0.3
        }
-      ]
+      ],
+      "units": {
+       "Hulk": 4,
+       "Mangonel": 3,
+       "Petard": 3
+      }
      },
      "first_military_building_min": 15.38,
      "military_buildings_by15": 0,
@@ -1227,7 +1301,14 @@
         "n": 1,
         "share": 0.08
        }
-      ]
+      ],
+      "units": {
+       "Spearman": 4,
+       "Knight": 4,
+       "Camel Scout": 3,
+       "Fire Galley": 1,
+       "Hulk": 1
+      }
      },
      "first_military_building_min": 11.98,
      "military_buildings_by15": 2,
@@ -1307,7 +1388,14 @@
         "n": 2,
         "share": 0.05
        }
-      ]
+      ],
+      "units": {
+       "Knight": 24,
+       "Scout Cavalry": 5,
+       "Camel Scout": 5,
+       "Galley": 2,
+       "Hulk": 1
+      }
      },
      "first_military_building_min": 12.15,
      "military_buildings_by15": 2,
@@ -1409,7 +1497,14 @@
         "n": 3,
         "share": 0.11
        }
-      ]
+      ],
+      "units": {
+       "Knight": 16,
+       "Militia": 3,
+       "Spearman": 3,
+       "Scout Cavalry": 3,
+       "Mangonel": 2
+      }
      },
      "first_military_building_min": 7.7,
      "military_buildings_by15": 2,
@@ -1475,7 +1570,12 @@
         "n": 1,
         "share": 0.02
        }
-      ]
+      ],
+      "units": {
+       "Grenadier": 42,
+       "Scout Cavalry": 4,
+       "Skirmisher": 1
+      }
      },
      "first_military_building_min": 7.0,
      "military_buildings_by15": 2,
@@ -1565,7 +1665,8 @@
       "by15": null,
       "by20": null,
       "types": 0,
-      "comp": []
+      "comp": [],
+      "units": {}
      },
      "first_military_building_min": null,
      "military_buildings_by15": 0,
@@ -1606,7 +1707,8 @@
       "by15": null,
       "by20": null,
       "types": 0,
-      "comp": []
+      "comp": [],
+      "units": {}
      },
      "first_military_building_min": null,
      "military_buildings_by15": 0,
@@ -1707,7 +1809,15 @@
         "n": 15,
         "share": 0.05
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 126,
+       "Keshik": 97,
+       "Cavalry Archer": 74,
+       "Trebuchet": 15,
+       "Spearman": 5,
+       "Battering Ram": 2
+      }
      },
      "first_military_building_min": 17.23,
      "military_buildings_by15": 0,
@@ -1818,7 +1928,18 @@
         "n": 15,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Hei Guang Cavalry": 222,
+       "Scout Cavalry": 132,
+       "Scorpion": 29,
+       "Jian Swordsman": 15,
+       "Spearman": 11,
+       "Militia": 10,
+       "Fire Archer": 8,
+       "Sun Jian": 1,
+       "Traction Trebuchet": 1
+      }
      },
      "first_military_building_min": 10.73,
      "military_buildings_by15": 2,
@@ -1903,7 +2024,8 @@
       "by15": null,
       "by20": null,
       "types": 0,
-      "comp": []
+      "comp": [],
+      "units": {}
      },
      "first_military_building_min": 9.44,
      "military_buildings_by15": 1,
@@ -1959,7 +2081,11 @@
         "n": 1,
         "share": 0.12
        }
-      ]
+      ],
+      "units": {
+       "Militia": 7,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 4.05,
      "military_buildings_by15": 1,
@@ -2061,7 +2187,12 @@
         "n": 1,
         "share": 0.06
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 13,
+       "Archer": 2,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 0.36,
      "military_buildings_by15": 3,
@@ -2123,7 +2254,12 @@
         "n": 4,
         "share": 0.18
        }
-      ]
+      ],
+      "units": {
+       "Skirmisher": 12,
+       "Spearman": 6,
+       "Archer": 4
+      }
      },
      "first_military_building_min": 0.11,
      "military_buildings_by15": 3,
@@ -2237,7 +2373,18 @@
         "n": 34,
         "share": 0.1
        }
-      ]
+      ],
+      "units": {
+       "Knight": 87,
+       "Scout Cavalry": 77,
+       "Skirmisher": 67,
+       "Scorpion": 34,
+       "Konnik": 23,
+       "Archer": 16,
+       "Trebuchet": 9,
+       "Mangonel": 7,
+       "Militia": 5
+      }
      },
      "first_military_building_min": 7.46,
      "military_buildings_by15": 3,
@@ -2359,7 +2506,15 @@
         "n": 12,
         "share": 0.06
        }
-      ]
+      ],
+      "units": {
+       "Militia": 102,
+       "Spearman": 53,
+       "Samurai": 39,
+       "Skirmisher": 12,
+       "Battering Ram": 9,
+       "Trebuchet": 3
+      }
      },
      "first_military_building_min": 7.05,
      "military_buildings_by15": 2,
@@ -2513,7 +2668,15 @@
         "n": 4,
         "share": 0.1
        }
-      ]
+      ],
+      "units": {
+       "Elephant Archer": 23,
+       "Petard": 6,
+       "Mangonel": 5,
+       "Battle Elephant": 4,
+       "Spearman": 1,
+       "Fire Galley": 1
+      }
      },
      "first_military_building_min": 13.44,
      "military_buildings_by15": 1,
@@ -2585,7 +2748,14 @@
         "n": 4,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Hand Cannoneer": 76,
+       "Mangonel": 11,
+       "Bombard Cannon": 11,
+       "Battering Ram": 4,
+       "Mounted Crossbowman": 1
+      }
      },
      "first_military_building_min": 13.35,
      "military_buildings_by15": 2,
@@ -2702,7 +2872,17 @@
         "n": 20,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 288,
+       "Shrivamsha Rider": 186,
+       "Armored Elephant": 32,
+       "Skirmisher": 20,
+       "Mangonel": 9,
+       "Trebuchet": 4,
+       "Spearman": 1,
+       "Chakram Thrower": 1
+      }
      },
      "first_military_building_min": 9.26,
      "military_buildings_by15": 4,
@@ -2813,7 +2993,14 @@
         "n": 13,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Spearman": 156,
+       "Archer": 85,
+       "Scout Cavalry": 76,
+       "Longbowman": 13,
+       "Trebuchet": 11
+      }
      },
      "first_military_building_min": 8.04,
      "military_buildings_by15": 2,
@@ -2939,7 +3126,15 @@
         "n": 2,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Archer": 32,
+       "Scout Cavalry": 7,
+       "Spearman": 3,
+       "Skirmisher": 2,
+       "Knight": 1,
+       "Mangonel": 1
+      }
      },
      "first_military_building_min": 8.5,
      "military_buildings_by15": 3,
@@ -3013,7 +3208,14 @@
         "n": 7,
         "share": 0.11
        }
-      ]
+      ],
+      "units": {
+       "Knight": 25,
+       "Scorpion": 19,
+       "Spearman": 10,
+       "Battering Ram": 7,
+       "Scout Cavalry": 5
+      }
      },
      "first_military_building_min": 8.0,
      "military_buildings_by15": 1,
@@ -3138,7 +3340,13 @@
         "n": 5,
         "share": 0.22
        }
-      ]
+      ],
+      "units": {
+       "Spearman": 6,
+       "Scout Cavalry": 6,
+       "Cavalry Archer": 6,
+       "Knight": 5
+      }
      },
      "first_military_building_min": 8.4,
      "military_buildings_by15": 2,
@@ -3209,7 +3417,12 @@
         "n": 1,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 27,
+       "Battle Elephant": 10,
+       "Knight": 1
+      }
      },
      "first_military_building_min": 9.77,
      "military_buildings_by15": 1,
@@ -3326,7 +3539,19 @@
         "n": 10,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Archer": 88,
+       "Scout Cavalry": 85,
+       "Camel Scout": 21,
+       "Knight": 10,
+       "Mameluke": 9,
+       "Trebuchet": 8,
+       "Skirmisher": 7,
+       "Battering Ram": 5,
+       "Petard": 2,
+       "Mangonel": 1
+      }
      },
      "first_military_building_min": 8.71,
      "military_buildings_by15": 4,
@@ -3409,7 +3634,16 @@
         "n": 9,
         "share": 0.05
        }
-      ]
+      ],
+      "units": {
+       "Knight": 62,
+       "Camel Scout": 54,
+       "Spearman": 43,
+       "Trebuchet": 9,
+       "Skirmisher": 5,
+       "Militia": 4,
+       "Scout Cavalry": 1
+      }
      },
      "first_military_building_min": 5.41,
      "military_buildings_by15": 5,
@@ -3561,7 +3795,15 @@
         "n": 1,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Knight": 24,
+       "Archer": 7,
+       "Scout Cavalry": 4,
+       "Militia": 1,
+       "Skirmisher": 1,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 8.54,
      "military_buildings_by15": 3,
@@ -3652,7 +3894,17 @@
         "n": 6,
         "share": 0.1
        }
-      ]
+      ],
+      "units": {
+       "Mangudai": 24,
+       "Steppe Lancer": 9,
+       "Scout Cavalry": 9,
+       "Archer": 6,
+       "Militia": 3,
+       "Skirmisher": 3,
+       "Spearman": 2,
+       "Camel Scout": 2
+      }
      },
      "first_military_building_min": 5.27,
      "military_buildings_by15": 3,
@@ -3778,7 +4030,19 @@
         "n": 19,
         "share": 0.08
        }
-      ]
+      ],
+      "units": {
+       "Archer": 163,
+       "Cataphract": 20,
+       "Knight": 19,
+       "Camel Scout": 19,
+       "Trebuchet": 6,
+       "Scout Cavalry": 6,
+       "Mangonel": 5,
+       "Cavalry Archer": 5,
+       "Battering Ram": 5,
+       "Militia": 2
+      }
      },
      "first_military_building_min": 8.35,
      "military_buildings_by15": 4,
@@ -3900,7 +4164,15 @@
         "n": 5,
         "share": 0.05
        }
-      ]
+      ],
+      "units": {
+       "Knight": 62,
+       "Spearman": 31,
+       "Trebuchet": 5,
+       "Scout Cavalry": 5,
+       "Scorpion": 3,
+       "Mangonel": 2
+      }
      },
      "first_military_building_min": 9.65,
      "military_buildings_by15": 3,
@@ -3977,7 +4249,11 @@
         "n": 1,
         "share": 0.2
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 4,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 0.27,
      "military_buildings_by15": 6,
@@ -4040,7 +4316,11 @@
         "n": 5,
         "share": 0.36
        }
-      ]
+      ],
+      "units": {
+       "Archer": 9,
+       "Spearman": 5
+      }
      },
      "first_military_building_min": 0.84,
      "military_buildings_by15": 3,
@@ -4149,7 +4429,14 @@
         "n": 3,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Knight": 87,
+       "Battering Ram": 12,
+       "Mangonel": 5,
+       "Trebuchet": 3,
+       "Skirmisher": 1
+      }
      },
      "first_military_building_min": 6.22,
      "military_buildings_by15": 3,
@@ -4222,7 +4509,12 @@
         "n": 3,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Archer": 72,
+       "Militia": 10,
+       "Trebuchet": 3
+      }
      },
      "first_military_building_min": 9.46,
      "military_buildings_by15": 5,
@@ -4336,7 +4628,16 @@
         "n": 4,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Eagle Scout": 116,
+       "Archer": 11,
+       "Plumed Archer": 5,
+       "Mangonel": 4,
+       "Trebuchet": 2,
+       "Galley": 1,
+       "Militia": 1
+      }
      },
      "first_military_building_min": 10.82,
      "military_buildings_by15": 3,
@@ -4430,7 +4731,15 @@
         "n": 3,
         "share": 0.06
        }
-      ]
+      ],
+      "units": {
+       "Composite Bowman": 38,
+       "Skirmisher": 6,
+       "Militia": 4,
+       "Trebuchet": 3,
+       "Mangonel": 1,
+       "Scorpion": 1
+      }
      },
      "first_military_building_min": 7.91,
      "military_buildings_by15": 2,
@@ -4534,7 +4843,12 @@
         "n": 2,
         "share": 0.2
        }
-      ]
+      ],
+      "units": {
+       "Ballista Elephant": 5,
+       "Mangonel": 3,
+       "Knight": 2
+      }
      },
      "first_military_building_min": 11.15,
      "military_buildings_by15": 2,
@@ -4597,7 +4911,12 @@
         "n": 4,
         "share": 0.04
        }
-      ]
+      ],
+      "units": {
+       "Militia": 86,
+       "Spearman": 8,
+       "Battering Ram": 4
+      }
      },
      "first_military_building_min": 8.62,
      "military_buildings_by15": 2,
@@ -4743,7 +5062,17 @@
         "n": 1,
         "share": 0.02
        }
-      ]
+      ],
+      "units": {
+       "Archer": 35,
+       "Spearman": 4,
+       "Skirmisher": 1,
+       "Mangonel": 1,
+       "Knight": 1,
+       "Camel Scout": 1,
+       "Battering Ram": 1,
+       "Mameluke": 1
+      }
      },
      "first_military_building_min": 8.11,
      "military_buildings_by15": 3,
@@ -4824,7 +5153,14 @@
         "n": 3,
         "share": 0.08
        }
-      ]
+      ],
+      "units": {
+       "Knight": 16,
+       "Archer": 11,
+       "Mangonel": 4,
+       "Scout Cavalry": 3,
+       "Scorpion": 2
+      }
      },
      "first_military_building_min": 7.12,
      "military_buildings_by15": 4,
@@ -4936,7 +5272,15 @@
         "n": 5,
         "share": 0.06
        }
-      ]
+      ],
+      "units": {
+       "Knight": 58,
+       "Scout Cavalry": 14,
+       "Spearman": 7,
+       "Throwing Axeman": 5,
+       "Trebuchet": 3,
+       "Petard": 2
+      }
      },
      "first_military_building_min": 8.19,
      "military_buildings_by15": 4,
@@ -5030,7 +5374,15 @@
         "n": 7,
         "share": 0.11
        }
-      ]
+      ],
+      "units": {
+       "Knight": 26,
+       "Scout Cavalry": 14,
+       "Spearman": 7,
+       "Cavalry Archer": 7,
+       "Militia": 6,
+       "Magyar Huszar": 5
+      }
      },
      "first_military_building_min": 6.97,
      "military_buildings_by15": 2,
@@ -5145,7 +5497,15 @@
         "n": 3,
         "share": 0.02
        }
-      ]
+      ],
+      "units": {
+       "Knight": 79,
+       "Archer": 53,
+       "Mangonel": 9,
+       "Scout Cavalry": 3,
+       "Trebuchet": 2,
+       "Skirmisher": 1
+      }
      },
      "first_military_building_min": 6.49,
      "military_buildings_by15": 6,
@@ -5241,7 +5601,12 @@
         "n": 2,
         "share": 0.02
        }
-      ]
+      ],
+      "units": {
+       "Skirmisher": 102,
+       "Champi Scout": 28,
+       "Mangonel": 2
+      }
      },
      "first_military_building_min": 4.95,
      "military_buildings_by15": 1,
@@ -5370,7 +5735,15 @@
         "n": 3,
         "share": 0.05
        }
-      ]
+      ],
+      "units": {
+       "Archer": 25,
+       "Knight": 18,
+       "Militia": 7,
+       "Battering Ram": 3,
+       "Rocket Cart": 2,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 5.72,
      "military_buildings_by15": 5,
@@ -5469,7 +5842,12 @@
         "n": 2,
         "share": 0.1
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 16,
+       "Militia": 2,
+       "Skirmisher": 2
+      }
      },
      "first_military_building_min": 10.06,
      "military_buildings_by15": 4,
@@ -5584,7 +5962,16 @@
         "n": 3,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Knight": 56,
+       "Archer": 38,
+       "Mangonel": 5,
+       "Berserk": 3,
+       "Petard": 2,
+       "Scorpion": 2,
+       "Battering Ram": 2
+      }
      },
      "first_military_building_min": 11.07,
      "military_buildings_by15": 5,
@@ -5666,7 +6053,14 @@
         "n": 4,
         "share": 0.07
        }
-      ]
+      ],
+      "units": {
+       "Archer": 38,
+       "Militia": 10,
+       "Trebuchet": 5,
+       "Mangonel": 4,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 5.66,
      "military_buildings_by15": 2,
@@ -5790,7 +6184,11 @@
         "n": 15,
         "share": 0.24
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 48,
+       "Skirmisher": 15
+      }
      },
      "first_military_building_min": 7.53,
      "military_buildings_by15": 7,
@@ -5864,7 +6262,14 @@
         "n": 1,
         "share": 0.01
        }
-      ]
+      ],
+      "units": {
+       "Archer": 66,
+       "Spearman": 7,
+       "Battering Ram": 6,
+       "Skirmisher": 1,
+       "Mangonel": 1
+      }
      },
      "first_military_building_min": 8.48,
      "military_buildings_by15": 2,
@@ -5988,7 +6393,13 @@
         "n": 2,
         "share": 0.02
        }
-      ]
+      ],
+      "units": {
+       "Archer": 63,
+       "Scout Cavalry": 15,
+       "Demolition Raft": 2,
+       "Galley": 2
+      }
      },
      "first_military_building_min": 0.83,
      "military_buildings_by15": 7,
@@ -6065,7 +6476,13 @@
         "n": 2,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Militia": 50,
+       "Skirmisher": 8,
+       "Spearman": 4,
+       "Archer": 2
+      }
      },
      "first_military_building_min": 0.16,
      "military_buildings_by15": 3,
@@ -6182,7 +6599,17 @@
         "n": 6,
         "share": 0.06
        }
-      ]
+      ],
+      "units": {
+       "Knight": 32,
+       "Conquistador": 31,
+       "Petard": 16,
+       "Archer": 6,
+       "Trebuchet": 4,
+       "Skirmisher": 3,
+       "Battering Ram": 3,
+       "Scout Cavalry": 1
+      }
      },
      "first_military_building_min": 8.38,
      "military_buildings_by15": 7,
@@ -6261,7 +6688,18 @@
         "n": 8,
         "share": 0.09
        }
-      ]
+      ],
+      "units": {
+       "Skirmisher": 32,
+       "Knight": 21,
+       "Mounted Crossbowman": 13,
+       "Jarl": 8,
+       "Militia": 5,
+       "Varangian Guard": 5,
+       "Battering Ram": 3,
+       "Trebuchet": 3,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 4.74,
      "military_buildings_by15": 2,
@@ -6406,7 +6844,17 @@
         "n": 6,
         "share": 0.07
        }
-      ]
+      ],
+      "units": {
+       "Fire Galley": 33,
+       "Cavalry Archer": 24,
+       "Hulk": 16,
+       "Demolition Raft": 6,
+       "Keshik": 6,
+       "Spearman": 1,
+       "Petard": 1,
+       "Trebuchet": 1
+      }
      },
      "first_military_building_min": 26.47,
      "military_buildings_by15": 0,
@@ -6483,7 +6931,14 @@
         "n": 7,
         "share": 0.08
        }
-      ]
+      ],
+      "units": {
+       "Hulk": 40,
+       "Galley": 29,
+       "Battering Ram": 7,
+       "Spearman": 7,
+       "Mangonel": 1
+      }
      },
      "first_military_building_min": 32.31,
      "military_buildings_by15": 0,
@@ -6589,7 +7044,16 @@
         "n": 10,
         "share": 0.07
        }
-      ]
+      ],
+      "units": {
+       "Spearman": 69,
+       "Scout Cavalry": 29,
+       "Arambai": 21,
+       "Militia": 10,
+       "Knight": 9,
+       "Trebuchet": 3,
+       "Petard": 2
+      }
      },
      "first_military_building_min": 7.91,
      "military_buildings_by15": 1,
@@ -6680,7 +7144,12 @@
         "n": 8,
         "share": 0.19
        }
-      ]
+      ],
+      "units": {
+       "Magyar Huszar": 19,
+       "Scout Cavalry": 15,
+       "Knight": 8
+      }
      },
      "first_military_building_min": 10.32,
      "military_buildings_by15": 2,
@@ -6787,7 +7256,15 @@
         "n": 8,
         "share": 0.12
        }
-      ]
+      ],
+      "units": {
+       "Camel Scout": 26,
+       "Archer": 21,
+       "Scout Cavalry": 8,
+       "Shrivamsha Rider": 8,
+       "Mangonel": 4,
+       "Militia": 1
+      }
      },
      "first_military_building_min": 8.12,
      "military_buildings_by15": 4,
@@ -6859,7 +7336,14 @@
         "n": 2,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Militia": 58,
+       "Knight": 7,
+       "Battering Ram": 4,
+       "Mangonel": 2,
+       "Spearman": 1
+      }
      },
      "first_military_building_min": 6.98,
      "military_buildings_by15": 1,
@@ -6998,7 +7482,13 @@
         "n": 2,
         "share": 0.06
        }
-      ]
+      ],
+      "units": {
+       "Knight": 22,
+       "Scout Cavalry": 7,
+       "Spearman": 5,
+       "Militia": 2
+      }
      },
      "first_military_building_min": 0.37,
      "military_buildings_by15": 5,
@@ -7086,7 +7576,15 @@
         "n": 3,
         "share": 0.08
        }
-      ]
+      ],
+      "units": {
+       "Spearman": 18,
+       "Archer": 10,
+       "Knight": 5,
+       "Scout Cavalry": 3,
+       "Mangonel": 2,
+       "Battering Ram": 1
+      }
      },
      "first_military_building_min": 0.2,
      "military_buildings_by15": 5,
@@ -7199,7 +7697,16 @@
         "n": 13,
         "share": 0.02
        }
-      ]
+      ],
+      "units": {
+       "Archer": 222,
+       "Spearman": 178,
+       "Scout Cavalry": 167,
+       "Battering Ram": 13,
+       "Knight": 4,
+       "Trebuchet": 4,
+       "Militia": 1
+      }
      },
      "first_military_building_min": 5.2,
      "military_buildings_by15": 3,
@@ -7310,7 +7817,17 @@
         "n": 6,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Knight": 144,
+       "Hand Cannoneer": 41,
+       "Scout Cavalry": 14,
+       "Bombard Cannon": 6,
+       "Spearman": 6,
+       "Mangonel": 2,
+       "Trebuchet": 2,
+       "Skirmisher": 2
+      }
      },
      "first_military_building_min": 7.84,
      "military_buildings_by15": 2,
@@ -7451,7 +7968,17 @@
         "n": 6,
         "share": 0.02
        }
-      ]
+      ],
+      "units": {
+       "Scout Cavalry": 98,
+       "Knight": 85,
+       "Skirmisher": 44,
+       "Arambai": 6,
+       "Trebuchet": 5,
+       "Spearman": 3,
+       "Militia": 2,
+       "Petard": 2
+      }
      },
      "first_military_building_min": 5.8,
      "military_buildings_by15": 1,
@@ -7574,7 +8101,14 @@
         "n": 6,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Spearman": 158,
+       "Cavalry Archer": 44,
+       "Archer": 8,
+       "Scout Cavalry": 6,
+       "Trebuchet": 2
+      }
      },
      "first_military_building_min": 8.01,
      "military_buildings_by15": 2,
@@ -7676,7 +8210,15 @@
         "n": 3,
         "share": 0.03
        }
-      ]
+      ],
+      "units": {
+       "Archer": 60,
+       "Scout Cavalry": 29,
+       "Knight": 9,
+       "Trebuchet": 3,
+       "Spearman": 2,
+       "Mounted Crossbowman": 2
+      }
      },
      "first_military_building_min": 0.22,
      "military_buildings_by15": 6,
@@ -7759,7 +8301,16 @@
         "n": 8,
         "share": 0.07
        }
-      ]
+      ],
+      "units": {
+       "Skirmisher": 48,
+       "Jian Swordsman": 35,
+       "Spearman": 17,
+       "Archer": 8,
+       "Scout Cavalry": 5,
+       "Fire Archer": 4,
+       "Traction Trebuchet": 2
+      }
      },
      "first_military_building_min": 0.19,
      "military_buildings_by15": 4,

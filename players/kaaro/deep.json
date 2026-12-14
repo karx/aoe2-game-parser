@@ -458,6 +458,148 @@
    "siege": 0.09
   }
  },
+ "awards": {
+  "cards": [
+   {
+    "label": "Unit of the year",
+    "value": "Scout Cavalry",
+    "detail": "1051 queued, 23% of all army orders, in 18 games with 5+ (11 won)"
+   },
+   {
+    "label": "Unit of the wins",
+    "value": "Scout Cavalry",
+    "detail": "859 queued across the 18 games you won"
+   },
+   {
+    "label": "Villagers vs army queued",
+    "value": "6267 v 4483",
+    "detail": "villager orders against army orders, whole year (orders, not units alive)"
+   },
+   {
+    "label": "Civ of the year (most wins) — a tie",
+    "value": "Bulgarians · Burmese · Tatars",
+    "detail": "2 won each, from 2 games; no civ was played enough to call it; next: Britons 1/1, Chinese 1/1, Franks 1/1"
+   },
+   {
+    "label": "Most played civ",
+    "value": "Saracens",
+    "detail": "3 games, 1 won · 28 different civs played"
+   },
+   {
+    "label": "Best civ record (3+ games)",
+    "value": "Saracens",
+    "detail": "1 of 3 won"
+   },
+   {
+    "label": "Most faced opposing civ",
+    "value": "Magyars",
+    "detail": "4 games, 4 won"
+   },
+   {
+    "label": "Toughest opposing civ (most losses)",
+    "value": "Khmer",
+    "detail": "2 losses in 4 games"
+   },
+   {
+    "label": "Map of the year",
+    "value": "Arabia",
+    "detail": "13 games, 6 won"
+   },
+   {
+    "label": "Longest game",
+    "value": "73.0 min",
+    "detail": "2026-11-20 · Bulgarians vs Japanese · Arabia · win"
+   },
+   {
+    "label": "Quickest win",
+    "value": "5.2 min",
+    "detail": "2026-11-13 · Poles vs Mongols · Arabian Desert"
+   },
+   {
+    "label": "Fastest Castle click",
+    "value": "12.31 min",
+    "detail": "2026-12-12 · Japanese vs Britons · MegaRandom · loss"
+   },
+   {
+    "label": "Biggest army order count in a game",
+    "value": "589 units queued",
+    "detail": "2026-12-14 · Britons vs Teutons · Arabia · 65.6 min · win"
+   },
+   {
+    "label": "Most villagers queued in a game",
+    "value": "461 villagers queued",
+    "detail": "2026-11-30 · Gurjaras vs Britons · MegaRandom · 63.5 min · win"
+   },
+   {
+    "label": "Most pressure applied in a game",
+    "value": "12.5 minutes",
+    "detail": "2026-12-14 · Burmese vs Magyars · Arabia · 58.2 min · win"
+   },
+   {
+    "label": "Highest APM (games of 15+ min)",
+    "value": "54.5 commands/min",
+    "detail": "2026-12-14 · Britons vs Teutons · Arabia · 65.6 min · win"
+   }
+  ],
+  "top_units": [
+   {
+    "unit": "Scout Cavalry",
+    "n": 1051,
+    "share": 0.234,
+    "games": 18,
+    "won": 11
+   },
+   {
+    "unit": "Archer",
+    "n": 869,
+    "share": 0.194,
+    "games": 17,
+    "won": 10
+   },
+   {
+    "unit": "Knight",
+    "n": 787,
+    "share": 0.176,
+    "games": 19,
+    "won": 10
+   },
+   {
+    "unit": "Spearman",
+    "n": 385,
+    "share": 0.086,
+    "games": 8,
+    "won": 6
+   },
+   {
+    "unit": "Skirmisher",
+    "n": 196,
+    "share": 0.044,
+    "games": 7,
+    "won": 4
+   },
+   {
+    "unit": "Shrivamsha Rider",
+    "n": 194,
+    "share": 0.043,
+    "games": 2,
+    "won": 1
+   },
+   {
+    "unit": "Cavalry Archer",
+    "n": 135,
+    "share": 0.03,
+    "games": 6,
+    "won": 4
+   },
+   {
+    "unit": "Eagle Scout",
+    "n": 116,
+    "share": 0.026,
+    "games": 1,
+    "won": 1
+   }
+  ]
+ },
  "tempo": {
   "first_pressure_by_20_long": {
    "early": {

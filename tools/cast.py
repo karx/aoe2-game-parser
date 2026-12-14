@@ -120,7 +120,7 @@ def measure(m, n):
         'vil': {'total': len(vil), **{f'by{c}': cum(vil, c) for c in CHECK},
                 'quiet_longest_s': longest, 'quiet_total_s': total, 'quiet_count': count},
         'army': {'total': len(army_t), **{f'by{c}': cum(army_t, c) for c in CHECK},
-                 'types': len(names), 'comp': comp},
+                 'types': len(names), 'comp': comp, 'units': dict(sorted(names.items(), key=lambda kv: -kv[1]))},
         'first_military_building_min': first_mil, 'military_buildings_by15': mil_blds_15,
         'forward': forward,
         'pressure': pressure[:12], 'pressure_minutes': round(sum(w['to'] - w['from'] for w in pressure), 1),

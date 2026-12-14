@@ -28,7 +28,7 @@
   .cav li { margin: 2px 0; }
   svg text { fill: var(--dim); font: 9px var(--font); }
   .note { border: 1px solid var(--border); padding: 6px 10px; color: var(--dim); font-size: 11px; margin: 12px 0; }
-  @media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } #awards { grid-template-columns: 1fr !important; } }
 </style>
 </head>
 <body>
@@ -40,6 +40,10 @@
   <h1 id="h1"></h1>
   <p class="dek" id="dek"></p>
   <div class="kpis" id="kpis"></div>
+  <h2>The year in awards</h2>
+  <div id="awards" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+  <div class="card"><div class="lbl">units queued across the year</div><table id="units"></table>
+    <div class="dim" style="font-size:10px">what was queued, not what survived · “games” counts games with 5 or more of that unit · “won” is how many of those games you won</div></div>
   <h2>Calendar</h2>
   <div class="card"><svg id="cal" width="100%" viewBox="0 0 880 138" role="img" aria-label="Calendar of days played, coloured by that day's record"></svg>
     <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> more wins · <span style="color:var(--amber)">■</span> level · <span style="color:var(--dim)">■</span> more losses · empty = no games · click a day</div>
@@ -152,6 +156,13 @@ const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const 
 })();
 const rcd = r => r.w + '–' + (r.n - r.w);
 const fm = v => v == null ? 'n/a' : (Math.round(v * 10) / 10).toString();
+(function awards() {
+  const box = $('awards');
+  DP.awards.cards.forEach(c => { const d = mk('div', 'card'); d.style.margin = '0';
+    const l = mk('div', 'lbl', c.label), v = mk('b', '', c.value); v.style.cssText = 'display:block;color:var(--yellow);font-size:15px;margin:2px 0'; d.append(l, v, mk('span', 'dim', c.detail)); box.append(d); });
+  const t = $('units'), h = mk('tr'); ['unit', 'queued', 'share', 'games', 'won'].forEach(c => h.append(mk('th', '', c))); t.append(h);
+  DP.awards.top_units.forEach(u => { const tr = mk('tr'); tr.append(mk('td', '', u.unit), mk('td', '', u.n), mk('td', '', Math.round(u.share * 100) + '%'), mk('td', '', u.games), mk('td', '', u.won)); t.append(tr); });
+})();
 (function auc() {
   const s = $('auc'), rows = DP.signals, rh = 21, x0 = 345, x1 = 745, mid = (x0 + x1) / 2, T = 12;
   s.setAttribute('viewBox', '0 0 960 ' + (rows.length * rh + 24));

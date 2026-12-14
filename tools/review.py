@@ -154,6 +154,80 @@ def picks(games):
     return out
 
 
+def awards(games):
+    """The year as records and favourites. Counts only; ties go to the earlier game."""
+    out, W = [], [g for g in games if wl(g)]
+    units, in_games = defaultdict(int), defaultdict(list)
+    for g in games:
+        for u, k in g['cast']['me']['army']['units'].items():
+            units[u] += k
+            if k >= 5:
+                in_games[u].append(g)
+    total_units = sum(units.values()) or 1
+    top_units = [{'unit': u, 'n': k, 'share': round(k / total_units, 3), 'games': len(in_games[u]), 'won': sum(map(wl, in_games[u]))}
+                 for u, k in sorted(units.items(), key=lambda kv: -kv[1])[:8]]
+    if top_units:
+        u = top_units[0]
+        out.append({'label': 'Unit of the year', 'value': u['unit'], 'detail': f"{u['n']} queued, {round(100 * u['share'])}% of all army orders, in {u['games']} games with 5+ ({u['won']} won)"})
+    win_units = defaultdict(int)
+    for g in W:
+        for u, k in g['cast']['me']['army']['units'].items():
+            win_units[u] += k
+    if win_units:
+        u, k = max(win_units.items(), key=lambda kv: kv[1])
+        out.append({'label': 'Unit of the wins', 'value': u, 'detail': f'{k} queued across the {len(W)} games you won'})
+    vil = sum(g['cast']['me']['vil']['total'] for g in games)
+    out.append({'label': 'Villagers vs army queued', 'value': f"{vil} v {total_units}", 'detail': 'villager orders against army orders, whole year (orders, not units alive)'})
+    civ = defaultdict(list)
+    for g in games:
+        civ[g['me']['civ']].append(g)
+    ranked = sorted(civ.items(), key=lambda kv: (-sum(map(wl, kv[1])), -sum(map(wl, kv[1])) / len(kv[1]), -len(kv[1]), kv[0]))
+    if ranked:
+        top = ranked[0]
+        key = lambda kv: (sum(map(wl, kv[1])), round(sum(map(wl, kv[1])) / len(kv[1]), 4))
+        tied = [kv for kv in ranked if key(kv) == key(top)]
+        names = ' · '.join(k for k, _ in tied)
+        small = 'no civ was played enough to call it' if max(len(v) for _, v in tied) < 4 else ''
+        rest = [kv for kv in ranked if kv not in tied][:3]
+        out.append({'label': 'Civ of the year (most wins)' + (' — a tie' if len(tied) > 1 else ''), 'value': names,
+                    'detail': f"{key(top)[0]} won" + (f' each, from {len(tied[0][1])} games' if len(tied) > 1 else f' in {len(top[1])} games')
+                    + ('; ' + small if small else '') + ('; next: ' + ', '.join(f'{k} {sum(map(wl, v))}/{len(v)}' for k, v in rest) if rest else '')})
+    most = max(civ.items(), key=lambda kv: (len(kv[1]), kv[0]))
+    out.append({'label': 'Most played civ', 'value': most[0], 'detail': f'{len(most[1])} games, {sum(map(wl, most[1]))} won · {len(civ)} different civs played'})
+    best3 = [(k, v) for k, v in civ.items() if len(v) >= 3]
+    if best3:
+        k, v = max(best3, key=lambda kv: (sum(map(wl, kv[1])) / len(kv[1]), len(kv[1])))
+        out.append({'label': 'Best civ record (3+ games)', 'value': k, 'detail': f'{sum(map(wl, v))} of {len(v)} won'})
+    opp = defaultdict(list)
+    for g in games:
+        opp[g['opp']['civ']].append(g)
+    m = max(opp.items(), key=lambda kv: (len(kv[1]), kv[0]))
+    out.append({'label': 'Most faced opposing civ', 'value': m[0], 'detail': f'{len(m[1])} games, {sum(map(wl, m[1]))} won'})
+    nem = max(opp.items(), key=lambda kv: (sum(1 for g in kv[1] if not wl(g)), len(kv[1]), kv[0]))
+    out.append({'label': 'Toughest opposing civ (most losses)', 'value': nem[0], 'detail': f'{sum(1 for g in nem[1] if not wl(g))} losses in {len(nem[1])} games'})
+    maps = defaultdict(list)
+    for g in games:
+        maps[g['map']].append(g)
+    mm = max(maps.items(), key=lambda kv: (len(kv[1]), kv[0]))
+    out.append({'label': 'Map of the year', 'value': mm[0], 'detail': f'{len(mm[1])} games, {sum(map(wl, mm[1]))} won'})
+    lg = max(games, key=lambda g: g['min'])
+    out.append({'label': 'Longest game', 'value': f"{lg['min']} min", 'detail': f"{lg['date'][:10]} · {lg['me']['civ']} vs {lg['opp']['civ']} · {lg['map']} · {lg['result']}"})
+    qw = min(W, key=lambda g: g['min']) if W else None
+    if qw:
+        out.append({'label': 'Quickest win', 'value': f"{qw['min']} min", 'detail': f"{qw['date'][:10]} · {qw['me']['civ']} vs {qw['opp']['civ']} · {qw['map']}"})
+    cs = [g for g in games if g['cast']['me']['ages'].get('C')]
+    if cs:
+        g = min(cs, key=lambda g: g['cast']['me']['ages']['C'])
+        out.append({'label': 'Fastest Castle click', 'value': f"{g['cast']['me']['ages']['C']} min", 'detail': f"{g['date'][:10]} · {g['me']['civ']} vs {g['opp']['civ']} · {g['map']} · {g['result']}"})
+    for key, label, f, fmt in (('army', 'Biggest army order count in a game', lambda g: g['cast']['me']['army']['total'], '{} units queued'),
+                               ('vil', 'Most villagers queued in a game', lambda g: g['cast']['me']['vil']['total'], '{} villagers queued'),
+                               ('pressure', 'Most pressure applied in a game', lambda g: g['cast']['me']['pressure_minutes'], '{} minutes'),
+                               ('apm', 'Highest APM (games of 15+ min)', lambda g: g['cast']['me']['apm'] if g['min'] >= 15 else -1, '{} commands/min')):
+        g = max(games, key=f)
+        out.append({'label': label, 'value': fmt.format(f(g)), 'detail': f"{g['date'][:10]} · {g['me']['civ']} vs {g['opp']['civ']} · {g['map']} · {g['min']} min · {g['result']}"})
+    return {'cards': out, 'top_units': top_units}
+
+
 def deep(games):
     games = sorted(games, key=lambda g: g['date'])
     n, w = len(games), sum(map(wl, games))
@@ -215,7 +289,7 @@ def deep(games):
         'style': {'by_dominant': {str(k): rec(v) for k, v in for_style.items()}, 'opp_dominant': {str(k): rec(v) for k, v in vs_style.items()},
                   'first_half': {k: mean_share(games[:half], k) for k in ('cavalry', 'ranged', 'infantry', 'siege')},
                   'second_half': {k: mean_share(games[half:], k) for k in ('cavalry', 'ranged', 'infantry', 'siege')}},
-        'tempo': tempo, 'tech_median': tech, 'signals': signals(games), 'picks': picks(games),
+        'awards': awards(games), 'tempo': tempo, 'tech_median': tech, 'signals': signals(games), 'picks': picks(games),
         'form': {'last4': rec(games[-4:]), 'last10': rec(games[-10:]), 'previous10': rec(games[-20:-10])},
         'half': {'first': rec(games[:half]), 'second': rec(games[half:])},
     }

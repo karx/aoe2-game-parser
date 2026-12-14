@@ -1,0 +1,720 @@
+{
+ "overview": {
+  "games": 39,
+  "wins": 18,
+  "hours": 23.6,
+  "median_min": 35.7,
+  "busiest_day": {
+   "date": "2026-12-12",
+   "n": 9,
+   "w": 6
+  },
+  "streaks": {
+   "longest_win": {
+    "n": 4,
+    "from": "2026-12-12 16:36"
+   },
+   "longest_loss": {
+    "n": 5,
+    "from": "2026-02-04 22:34"
+   },
+   "current": {
+    "kind": "win",
+    "n": 4
+   }
+  },
+  "first": "2025-12-23",
+  "last": "2026-12-14"
+ },
+ "months": [
+  {
+   "k": "2025-12",
+   "n": 3,
+   "w": 1
+  },
+  {
+   "k": "2026-02",
+   "n": 2,
+   "w": 0
+  },
+  {
+   "k": "2026-07",
+   "n": 1,
+   "w": 0
+  },
+  {
+   "k": "2026-09",
+   "n": 2,
+   "w": 0
+  },
+  {
+   "k": "2026-11",
+   "n": 7,
+   "w": 4
+  },
+  {
+   "k": "2026-12",
+   "n": 24,
+   "w": 13
+  }
+ ],
+ "sessions": [
+  {
+   "start": "2025-12-23 19:11",
+   "games": 2,
+   "wins": 0,
+   "minutes": 38.0,
+   "results": "LL"
+  },
+  {
+   "start": "2025-12-23 23:10",
+   "games": 1,
+   "wins": 1,
+   "minutes": 68.0,
+   "results": "W"
+  },
+  {
+   "start": "2026-02-04 22:34",
+   "games": 2,
+   "wins": 0,
+   "minutes": 47.0,
+   "results": "LL"
+  },
+  {
+   "start": "2026-07-18 02:18",
+   "games": 1,
+   "wins": 0,
+   "minutes": 26.0,
+   "results": "L"
+  },
+  {
+   "start": "2026-09-09 18:16",
+   "games": 2,
+   "wins": 0,
+   "minutes": 57.0,
+   "results": "LL"
+  },
+  {
+   "start": "2026-11-13 22:23",
+   "games": 2,
+   "wins": 2,
+   "minutes": 65.0,
+   "results": "WW"
+  },
+  {
+   "start": "2026-11-20 00:27",
+   "games": 3,
+   "wins": 1,
+   "minutes": 95.0,
+   "results": "LLW"
+  },
+  {
+   "start": "2026-11-30 22:57",
+   "games": 2,
+   "wins": 1,
+   "minutes": 100.0,
+   "results": "LW"
+  },
+  {
+   "start": "2026-12-10 19:30",
+   "games": 1,
+   "wins": 0,
+   "minutes": 31.0,
+   "results": "L"
+  },
+  {
+   "start": "2026-12-11 00:41",
+   "games": 1,
+   "wins": 0,
+   "minutes": 28.0,
+   "results": "L"
+  },
+  {
+   "start": "2026-12-11 18:28",
+   "games": 1,
+   "wins": 0,
+   "minutes": 67.0,
+   "results": "L"
+  },
+  {
+   "start": "2026-12-11 23:48",
+   "games": 2,
+   "wins": 1,
+   "minutes": 89.0,
+   "results": "LW"
+  },
+  {
+   "start": "2026-12-12 14:40",
+   "games": 5,
+   "wins": 2,
+   "minutes": 156.0,
+   "results": "LLWLW"
+  },
+  {
+   "start": "2026-12-12 19:15",
+   "games": 1,
+   "wins": 1,
+   "minutes": 44.0,
+   "results": "W"
+  },
+  {
+   "start": "2026-12-12 21:49",
+   "games": 7,
+   "wins": 4,
+   "minutes": 253.0,
+   "results": "WWLLWLW"
+  },
+  {
+   "start": "2026-12-13 13:22",
+   "games": 1,
+   "wins": 1,
+   "minutes": 43.0,
+   "results": "W"
+  },
+  {
+   "start": "2026-12-13 23:47",
+   "games": 3,
+   "wins": 2,
+   "minutes": 121.0,
+   "results": "LWW"
+  },
+  {
+   "start": "2026-12-14 14:47",
+   "games": 2,
+   "wins": 2,
+   "minutes": 89.0,
+   "results": "WW"
+  }
+ ],
+ "by_position": {
+  "1": {
+   "n": 18,
+   "w": 6
+  },
+  "2": {
+   "n": 11,
+   "w": 6
+  },
+  "3": {
+   "n": 4,
+   "w": 3
+  },
+  "4": {
+   "n": 6,
+   "w": 3
+  }
+ },
+ "after": {
+  "after_win": {
+   "n": 7,
+   "w": 4
+  },
+  "after_loss": {
+   "n": 14,
+   "w": 8
+  }
+ },
+ "time_of_day": {
+  "00-06": {
+   "n": 13,
+   "w": 6
+  },
+  "12-18": {
+   "n": 8,
+   "w": 5
+  },
+  "18-24": {
+   "n": 18,
+   "w": 7
+  }
+ },
+ "length": {
+  "under_15": {
+   "n": 6,
+   "w": 1
+  },
+  "15_to_30": {
+   "n": 7,
+   "w": 2
+  },
+  "30_plus": {
+   "n": 26,
+   "w": 15
+  }
+ },
+ "own_civ": [
+  {
+   "k": "Saracens",
+   "n": 3,
+   "w": 1,
+   "min": 41.7
+  },
+  {
+   "k": "Bulgarians",
+   "n": 2,
+   "w": 2,
+   "min": 45.5
+  },
+  {
+   "k": "Burmese",
+   "n": 2,
+   "w": 2,
+   "min": 50.6
+  },
+  {
+   "k": "Byzantines",
+   "n": 2,
+   "w": 1,
+   "min": 38.7
+  },
+  {
+   "k": "Ethiopians",
+   "n": 2,
+   "w": 1,
+   "min": 16.4
+  },
+  {
+   "k": "Gurjaras",
+   "n": 2,
+   "w": 1,
+   "min": 50.5
+  },
+  {
+   "k": "Huns",
+   "n": 2,
+   "w": 0,
+   "min": 29.5
+  },
+  {
+   "k": "Italians",
+   "n": 2,
+   "w": 0,
+   "min": 19.6
+  }
+ ],
+ "opp_civ": [
+  {
+   "k": "Khmer",
+   "n": 4,
+   "w": 2,
+   "min": 36.6
+  },
+  {
+   "k": "Magyars",
+   "n": 4,
+   "w": 4,
+   "min": 44.4
+  },
+  {
+   "k": "Armenians",
+   "n": 3,
+   "w": 2,
+   "min": 26.5
+  },
+  {
+   "k": "Britons",
+   "n": 3,
+   "w": 1,
+   "min": 37.3
+  },
+  {
+   "k": "Wu",
+   "n": 3,
+   "w": 2,
+   "min": 41.9
+  },
+  {
+   "k": "Berbers",
+   "n": 2,
+   "w": 0,
+   "min": 27.1
+  },
+  {
+   "k": "Byzantines",
+   "n": 2,
+   "w": 0,
+   "min": 37.4
+  },
+  {
+   "k": "Franks",
+   "n": 2,
+   "w": 1,
+   "min": 21.6
+  }
+ ],
+ "map": [
+  {
+   "k": "Arabia",
+   "n": 13,
+   "w": 6,
+   "min": 46.3
+  },
+  {
+   "k": "MegaRandom",
+   "n": 9,
+   "w": 5,
+   "min": 41.9
+  },
+  {
+   "k": "Arabian Desert",
+   "n": 5,
+   "w": 2,
+   "min": 30.8
+  },
+  {
+   "k": "Karsts",
+   "n": 2,
+   "w": 1,
+   "min": 20.8
+  },
+  {
+   "k": "Acclivity",
+   "n": 1,
+   "w": 1,
+   "min": 18.0
+  },
+  {
+   "k": "Atacama",
+   "n": 1,
+   "w": 0,
+   "min": 14.0
+  },
+  {
+   "k": "Crownwood",
+   "n": 1,
+   "w": 0,
+   "min": 8.3
+  },
+  {
+   "k": "Glacis",
+   "n": 1,
+   "w": 1,
+   "min": 21.9
+  }
+ ],
+ "style": {
+  "by_dominant": {
+   "cavalry": {
+    "n": 22,
+    "w": 9
+   },
+   "infantry": {
+    "n": 2,
+    "w": 1
+   },
+   "ranged": {
+    "n": 10,
+    "w": 6
+   },
+   "navy": {
+    "n": 2,
+    "w": 1
+   },
+   "None": {
+    "n": 2,
+    "w": 1
+   },
+   "siege": {
+    "n": 1,
+    "w": 0
+   }
+  },
+  "opp_dominant": {
+   "cavalry": {
+    "n": 13,
+    "w": 8
+   },
+   "infantry": {
+    "n": 10,
+    "w": 5
+   },
+   "ranged": {
+    "n": 13,
+    "w": 3
+   },
+   "siege": {
+    "n": 1,
+    "w": 0
+   },
+   "None": {
+    "n": 1,
+    "w": 1
+   },
+   "navy": {
+    "n": 1,
+    "w": 1
+   }
+  },
+  "first_half": {
+   "cavalry": 0.47,
+   "ranged": 0.23,
+   "infantry": 0.11,
+   "siege": 0.04
+  },
+  "second_half": {
+   "cavalry": 0.48,
+   "ranged": 0.3,
+   "infantry": 0.09,
+   "siege": 0.09
+  }
+ },
+ "tempo": {
+  "first_pressure_by_20_long": {
+   "early": {
+    "n": 18,
+    "w": 13
+   },
+   "late_or_none": {
+    "n": 14,
+    "w": 3
+   }
+  },
+  "pressure_at_least_opponent": {
+   "yes": {
+    "n": 14,
+    "w": 13
+   },
+   "no": {
+    "n": 25,
+    "w": 5
+   }
+  },
+  "castle_faster": {
+   "n": 12,
+   "w": 5
+  },
+  "castle_not_faster": {
+   "n": 16,
+   "w": 8
+  },
+  "median_first_pressure_min": 15.5
+ },
+ "tech_median": {
+  "loom_min": 6.8,
+  "wheelbarrow_min": 29.1,
+  "first_smith_min": 17.5,
+  "eco_by15": 4
+ },
+ "signals": [
+  {
+   "name": "Minutes of pressure on the opponent",
+   "group": "pressure",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 4.75,
+   "med_l": 0.5,
+   "auc": 0.894,
+   "p": 0.0002
+  },
+  {
+   "name": "Pressure minutes, you minus them",
+   "group": "pressure",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 1.25,
+   "med_l": -5.0,
+   "auc": 0.89,
+   "p": 0.0002
+  },
+  {
+   "name": "Army queued by 20 min, minus opponent",
+   "group": "army",
+   "n_w": 16,
+   "n_l": 16,
+   "med_w": 4.5,
+   "med_l": -3.0,
+   "auc": 0.789,
+   "p": 0.0057
+  },
+  {
+   "name": "Kinds of unit queued",
+   "group": "army",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 7.0,
+   "med_l": 5,
+   "auc": 0.766,
+   "p": 0.004
+  },
+  {
+   "name": "Army queued by 15 min, minus opponent",
+   "group": "army",
+   "n_w": 17,
+   "n_l": 16,
+   "med_w": 3,
+   "med_l": -1.5,
+   "auc": 0.744,
+   "p": 0.0152
+  },
+  {
+   "name": "Defence buildings placed",
+   "group": "defence",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 9.0,
+   "med_l": 3,
+   "auc": 0.742,
+   "p": 0.0087
+  },
+  {
+   "name": "Minutes of pressure on you",
+   "group": "pressure",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 2.5,
+   "med_l": 5.5,
+   "auc": 0.292,
+   "p": 0.0245
+  },
+  {
+   "name": "APM, you minus opponent",
+   "group": "apm",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 4.0,
+   "med_l": -4.4,
+   "auc": 0.681,
+   "p": 0.0542
+  },
+  {
+   "name": "Castle click, minus opponent (min, lower is faster)",
+   "group": "age",
+   "n_w": 13,
+   "n_l": 15,
+   "med_w": 2.17,
+   "med_l": 0.27,
+   "auc": 0.677,
+   "p": 0.1162
+  },
+  {
+   "name": "Loom ordered at (min)",
+   "group": "tech",
+   "n_w": 14,
+   "n_l": 18,
+   "med_w": 6.46,
+   "med_l": 6.93,
+   "auc": 0.351,
+   "p": 0.1697
+  },
+  {
+   "name": "Longest stretch with no villager order (s)",
+   "group": "economy",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 124.5,
+   "med_l": 145.0,
+   "auc": 0.386,
+   "p": 0.2397
+  },
+  {
+   "name": "Villagers queued by 15 min, minus opponent",
+   "group": "economy",
+   "n_w": 17,
+   "n_l": 16,
+   "med_w": 4,
+   "med_l": 1.5,
+   "auc": 0.592,
+   "p": 0.3909
+  },
+  {
+   "name": "Houses placed by 15 min",
+   "group": "economy",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 8.0,
+   "med_l": 7,
+   "auc": 0.589,
+   "p": 0.3582
+  },
+  {
+   "name": "Military buildings by 15 min",
+   "group": "army",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 3.5,
+   "med_l": 3,
+   "auc": 0.538,
+   "p": 0.6851
+  },
+  {
+   "name": "Eco upgrades ordered by 15 min",
+   "group": "tech",
+   "n_w": 18,
+   "n_l": 21,
+   "med_w": 4.0,
+   "med_l": 4,
+   "auc": 0.476,
+   "p": 0.7978
+  },
+  {
+   "name": "Feudal click, minus opponent (min, lower is faster)",
+   "group": "age",
+   "n_w": 14,
+   "n_l": 19,
+   "med_w": -0.02,
+   "med_l": -0.01,
+   "auc": 0.523,
+   "p": 0.8415
+  },
+  {
+   "name": "Villagers queued by 10 min, minus opponent",
+   "group": "economy",
+   "n_w": 17,
+   "n_l": 19,
+   "med_w": -1,
+   "med_l": 1,
+   "auc": 0.485,
+   "p": 0.8815
+  }
+ ],
+ "picks": [
+  {
+   "i": 12,
+   "why": "The longest game of the year"
+  },
+  {
+   "i": 17,
+   "why": "The longest loss"
+  },
+  {
+   "i": 20,
+   "why": "The quickest loss"
+  },
+  {
+   "i": 36,
+   "why": "The biggest army lead at 20 minutes in a win"
+  },
+  {
+   "i": 26,
+   "why": "A win while the opponent applied more pressure: the exception to the rule"
+  },
+  {
+   "i": 37,
+   "why": "The most pressure you applied in a win"
+  }
+ ],
+ "form": {
+  "last4": {
+   "n": 4,
+   "w": 4
+  },
+  "last10": {
+   "n": 10,
+   "w": 7
+  },
+  "previous10": {
+   "n": 10,
+   "w": 6
+  }
+ },
+ "half": {
+  "first": {
+   "n": 19,
+   "w": 5
+  },
+  "second": {
+   "n": 20,
+   "w": 13
+  }
+ }
+}

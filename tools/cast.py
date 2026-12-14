@@ -12,6 +12,23 @@ Standard library only (this file also suits Pyodide).
 """
 import math
 
+STYLE = {   # unit name -> style; anything unlisted counts as "other" (mostly unique units)
+    'cavalry': 'Scout Cavalry,Light Cavalry,Hussar,Knight,Cavalier,Paladin,Camel Scout,Camel Rider,Heavy Camel Rider,Imperial Camel Rider,'
+               'Battle Elephant,Armored Elephant,Steppe Lancer,Tarkan,Cataphract,Magyar Huszar,Mameluke,Coustillier,Konnik,Keshik,'
+               'Hei Guang Cavalry,Shrivamsha Rider,Leitis,Fire Lancer,Champi Scout,Eagle Scout,Eagle Warrior,Elite Eagle Warrior',
+    'ranged': 'Archer,Crossbowman,Arbalester,Skirmisher,Elite Skirmisher,Hand Cannoneer,Cavalry Archer,Heavy Cavalry Archer,Mangudai,'
+              'Camel Archer,Elephant Archer,Mounted Crossbowman,Chu Ko Nu,Longbowman,Composite Bowman,Plumed Archer,Janissary,'
+              'Conquistador,Genitour,Kipchak,Fire Archer,Chakram Thrower,Arambai,Grenadier',
+    'infantry': 'Militia,Man-at-Arms,Long Swordsman,Two-Handed Swordsman,Champion,Spearman,Pikeman,Halberdier,Samurai,Berserk,Jarl,'
+                'Teutonic Knight,Woad Raider,Throwing Axeman,Huskarl,Serjeant,Obuch,Urumi Swordsman,Varangian Guard,Jian Swordsman,'
+                'Sun Jian,Ghulam,Legionary,Gbeto',
+    'siege': 'Mangonel,Onager,Siege Onager,Scorpion,Heavy Scorpion,Battering Ram,Capped Ram,Siege Ram,Trebuchet,Traction Trebuchet,'
+             'Bombard Cannon,Petard,Rocket Cart,Ballista Elephant,Siege Tower,Armored Elephant Siege',
+    'navy': 'Galley,War Galley,Galleon,Dromon,Hulk,Fire Galley,Fire Ship,Cannon Galleon,Demolition Raft,Demolition Ship,Longboat,Caravel,Turtle Ship',
+}
+STYLE_OF = {u: k for k, names in STYLE.items() for u in names.split(',')}
+WALLS = ('Palisade Wall', 'Stone Wall', 'Fortified Wall', 'Palisade Gate', 'Gate')
+DEFENCE = ('Watch Tower', 'Guard Tower', 'Keep', 'Outpost', 'Castle', 'Krepost', 'Donjon', 'Bombard Tower')
 ZONE = 28                       # tiles, same radius flows.html uses for "toward the enemy"
 QUIET_S = 40                    # a villager-order gap longer than this counts as quiet
 CHECK = (10, 15, 20)            # minutes
@@ -78,8 +95,28 @@ def measure(m, n):
     tot = sum(names.values()) or 1
     comp = [{'unit': k, 'n': v, 'share': round(v / tot, 2)} for k, v in sorted(names.items(), key=lambda kv: -kv[1])[:4]]
 
+    # tech: when the economy and the smith were set going (orders, not finished research)
+    res = [e for e in mine if e['k'] == 'RESEARCH']
+    first_res = lambda name: next((_min(e['t']) for e in res if e.get('name') == name), None)
+    cnt = lambda cat, mins: sum(1 for e in res if e.get('c') == cat and e['t'] <= mins * 60000)
+    tech = {'loom_min': first_res('Loom'), 'wheelbarrow_min': first_res('Wheelbarrow'),
+            'first_smith_min': next((_min(e['t']) for e in res if e.get('c') == 'smith'), None),
+            'eco_by10': cnt('eco', 10), 'eco_by15': cnt('eco', 15), 'smith_by20': cnt('smith', 20), 'total': len(res)}
+    blds = [e for e in mine if e['k'] == 'BUILD']
+    houses15 = sum(1 for e in blds if e.get('name') == 'House' and e['t'] <= 15 * 60000)
+    defence = sum(1 for e in blds if e.get('name') in DEFENCE)
+    first_castle = next((_min(e['t']) for e in blds if e.get('name') == 'Castle'), None)
+    walls = sum(1 for e in blds if e.get('name') in WALLS)
+    style = {}
+    for e in army:
+        k = STYLE_OF.get(e.get('name', ''), 'other')
+        style[k] = style.get(k, 0) + e.get('n', 1)
+    style = {k: round(v / tot, 2) for k, v in sorted(style.items(), key=lambda kv: -kv[1])}
+
     return {
         'civ': me['civ'], 'ages': ages,
+        'tech': tech, 'houses_by15': houses15, 'defence_buildings': defence, 'first_castle_min': first_castle, 'walls': walls,
+        'style': style,
         'vil': {'total': len(vil), **{f'by{c}': cum(vil, c) for c in CHECK},
                 'quiet_longest_s': longest, 'quiet_total_s': total, 'quiet_count': count},
         'army': {'total': len(army_t), **{f'by{c}': cum(army_t, c) for c in CHECK},

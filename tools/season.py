@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import library as L
 import cast
+import review
 
 ROOT = L.ROOT
 PLAYERS = os.path.join(ROOT, 'players')
@@ -86,6 +87,9 @@ def collect(a):
     with open(os.path.join(folder, 'season.json'), 'w', encoding='utf-8') as fh:
         json.dump({'handle': handle, 'player': a.player, 'games': games}, fh, ensure_ascii=False, indent=1)
         fh.write('\n')
+    with open(os.path.join(folder, 'deep.json'), 'w', encoding='utf-8') as fh:
+        json.dump(review.deep(games), fh, ensure_ascii=False, indent=1)
+        fh.write('\n')
     w = sum(g['result'] == 'win' for g in games)
     print(f'{len(games)} games ({w}W/{len(games) - w}L), {games[0]["date"][:10]} to {games[-1]["date"][:10]}  skipped: {skipped}')
     print(f'wrote players/{handle}/season.json. Next: write players/{handle}/voices.json, then build --handle {handle}')
@@ -98,13 +102,15 @@ def build(a):
             data = json.load(fh)
         with open(os.path.join(folder, 'voices.json'), encoding='utf-8') as fh:
             voices = json.load(fh)
+        with open(os.path.join(folder, 'deep.json'), encoding='utf-8') as fh:
+            deep = json.load(fh)
     except OSError as err:
-        die(f'{err}. Need season.json (collect) and voices.json.')
+        die(f'{err}. Need season.json and deep.json (collect) and voices.json.')
     for i, v in enumerate(voices):
         for k in ('persona', 'headline', 'dek', 'sections', 'caveats'):
             if k not in v:
                 die(f'voices.json[{i}] lacks "{k}"')
-    blob = json.dumps({'player': data['player'], 'games': data['games'], 'voices': voices}, ensure_ascii=False).replace('</', '<\\/')
+    blob = json.dumps({'player': data['player'], 'games': data['games'], 'deep': deep, 'voices': voices}, ensure_ascii=False).replace('</', '<\\/')
     with open(a.template or TEMPLATE, encoding='utf-8') as fh:
         page = fh.read()
     page = page.replace('__HANDLE__', html.escape(data['handle'])).replace('__DATA__', blob)

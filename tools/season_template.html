@@ -47,12 +47,24 @@
   <h2>Every game</h2>
   <div class="card"><svg id="strip" width="100%" viewBox="0 0 840 170" role="img" aria-label="Army queued minus opponent army queued, per game in date order"></svg>
     <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> won · <span style="color:var(--dim)">■</span> lost · bar = army queued minus opponent's, game by game in date order</div></div>
-  <h2>Signals: wins vs losses</h2>
-  <div class="card"><table id="sig"></table>
-    <div class="dim" style="font-size:10px">median per game · proxies built from commands (orders, not units alive) · “by 15 min” counts only games that lasted that long · small samples, no causes</div></div>
+  <h2>What separates your wins</h2>
+  <div class="card"><svg id="auc" width="100%" viewBox="0 0 960 400" role="img" aria-label="How well each measure separates wins from losses"></svg>
+    <div class="dim" style="font-size:10px">bar = chance a random win scores higher than a random loss on that measure (middle = no difference; <span style="color:var(--green)">■</span> higher in wins · <span style="color:var(--amber)">■</span> higher in losses) · <span style="color:var(--yellow)">●</span> survives a correction for trying many measures · p from a seeded permutation test · proxies from commands, no causes</div>
+    <div id="tempo" style="margin-top:8px"></div></div>
   <h2>Pressure per game</h2>
   <div class="card"><svg id="prs" width="100%" viewBox="0 0 840 170" role="img" aria-label="Minutes of army orders toward the enemy start, per game"></svg>
     <div class="dim" style="font-size:10px"><span style="color:var(--orange)">■</span> up: this player's orders landing within 28 tiles of the enemy start (minutes) · <span style="color:var(--cyan)">■</span> down: the opponent's, toward this player · a proxy for pressure, not for fights won</div></div>
+  <h2>Sessions</h2>
+  <div class="card"><div id="sess"></div><table id="pos" style="margin-top:8px"></table>
+    <div class="dim" style="font-size:10px">a break of more than 90 minutes starts a new session · <span style="color:var(--green)">■</span> won · <span style="color:var(--dim)">□</span> lost · games in one session are not independent</div></div>
+  <h2>Style and matchups</h2>
+  <div class="card"><table id="sty"></table>
+    <div class="dim" style="font-size:10px">rows: the kind of unit you queued most · columns: the kind the opponent queued most · cells: wins–losses · what was queued, not what fought</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px"><table id="civ"></table><table id="map"></table></div></div>
+  <h2>Games that define the year</h2>
+  <div id="picks"></div>
+  <h2>Recent form</h2>
+  <div id="form" class="card"></div>
   <h2>Army gap vs game length</h2>
   <div class="card"><svg id="sc" width="100%" viewBox="0 0 840 220" role="img" aria-label="Army queued gap against game length"></svg>
     <div class="dim" style="font-size:10px">x = game length (min) · y = army queued minus opponent's · each dot is a game</div></div>
@@ -75,10 +87,11 @@ const gate = () => { const st = (() => { try { return JSON.parse(localStorage.ge
 $('reveal').onclick = () => { $('gate').hidden = true; $('report').hidden = false; };
 gate();
 $('dek').textContent = G.length + ' one-on-one games, ' + G[0].date.slice(0, 10) + ' to ' + G[G.length - 1].date.slice(0, 10) + '. One dataset, ' + D.voices.length + ' analysts working separately, each from a different angle.';
+const DP = D.deep;
 [[W + ' / ' + G.length, 'games won (' + Math.round(100 * W / G.length) + '%)'],
- [(G.reduce((s, g) => s + g.min, 0) / 60).toFixed(1) + ' h', 'of game time'],
+ [DP.overview.hours.toFixed(1) + ' h', 'of game time'],
  [Math.max.apply(null, G.map(g => g.min)).toFixed(1) + ' min', 'longest game'],
- [G.filter(g => g.me.vil > g.opp.vil).length + ' / ' + G.length, 'more villagers queued']].forEach(k => {
+ [DP.overview.busiest_day.n + ' games', 'on ' + DP.overview.busiest_day.date + ' (' + DP.overview.busiest_day.w + ' won)']].forEach(k => {
   const c = mk('div', 'card'); c.append(mk('b', '', k[0]), mk('span', 'dim', k[1])); $('kpis').append(c); });
 const NS = 'http://www.w3.org/2000/svg';
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
@@ -125,24 +138,6 @@ const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const 
   G.forEach((g, i) => { const c = el('circle', { cx: X(g.min), cy: Y(d[i]), r: 4, fill: g.result === 'win' ? '#00ff88' : 'none', stroke: g.result === 'win' ? '#00ff88' : '#445544' }, s);
     el('title', {}, c).textContent = g.date.slice(0, 10) + ' · ' + g.me.civ + ' · ' + g.min + ' min · ' + g.result; });
 })();
-(function signals() {
-  const t = $('sig'), med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); const n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; };
-  const has = G.filter(g => g.cast);
-  const rows = [
-    ['Army queued by 15 min, minus opponent', g => g.cast.me.army.by15 == null ? null : g.cast.me.army.by15 - g.cast.opp.army.by15],
-    ['Army queued by 20 min, minus opponent', g => g.cast.me.army.by20 == null ? null : g.cast.me.army.by20 - g.cast.opp.army.by20],
-    ['Villagers queued by 10 min, minus opponent', g => g.cast.me.vil.by10 == null ? null : g.cast.me.vil.by10 - g.cast.opp.vil.by10],
-    ['Longest stretch with no villager order (s)', g => g.cast.me.vil.quiet_longest_s],
-    ['Military buildings by 15 min', g => g.cast.me.military_buildings_by15],
-    ['Minutes of pressure on the opponent', g => g.cast.me.pressure_minutes],
-    ['Minutes of pressure on this player', g => g.cast.opp.pressure_minutes],
-    ['Kinds of unit queued', g => g.cast.me.army.types]];
-  const h = mk('tr'); ['signal', 'wins', 'losses'].forEach(c => h.append(mk('th', '', c))); t.append(h);
-  rows.forEach(r => {
-    const w = has.filter(g => g.result === 'win').map(r[1]), l = has.filter(g => g.result !== 'win').map(r[1]);
-    const f = a => { const m = med(a); return m == null ? 'n/a' : (Math.round(m * 10) / 10) + '  (n=' + a.filter(x => x != null).length + ')'; };
-    const tr = mk('tr'); tr.append(mk('td', '', r[0]), mk('td', '', f(w)), mk('td', '', f(l))); t.append(tr); });
-})();
 (function pressure() {
   const s = $('prs'), n = G.length, bw = 840 / n, mid = 85, has = G.filter(g => g.cast);
   const m = Math.max.apply(null, has.map(g => Math.max(g.cast.me.pressure_minutes, g.cast.opp.pressure_minutes))) || 1;
@@ -154,6 +149,67 @@ const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const 
     el('rect', { x: i * bw + 2, y: mid, width: bw - 4, height: Math.max(d, 0.5), fill: '#00cccc' }, s);
     if (g.result === 'win') el('rect', { x: i * bw + 2, y: 166, width: bw - 4, height: 3, fill: '#00ff88' }, s); });
   [0, n - 1].forEach(i => { const t = el('text', { x: i ? 840 : 0, y: 160, 'text-anchor': i ? 'end' : 'start' }, s); t.textContent = G[i].date.slice(0, 10); });
+})();
+const rcd = r => r.w + '–' + (r.n - r.w);
+const fm = v => v == null ? 'n/a' : (Math.round(v * 10) / 10).toString();
+(function auc() {
+  const s = $('auc'), rows = DP.signals, rh = 21, x0 = 345, x1 = 745, mid = (x0 + x1) / 2, T = 12;
+  s.setAttribute('viewBox', '0 0 960 ' + (rows.length * rh + 24));
+  el('line', { x1: mid, x2: mid, y1: 4, y2: rows.length * rh + 10, stroke: '#445544' }, s);
+  rows.forEach((r, i) => {
+    const y = T + i * rh, lab = el('text', { x: 0, y: y + 8 }, s); lab.textContent = r.name;
+    if (r.auc == null) { const t = el('text', { x: mid, y: y + 8, 'text-anchor': 'middle' }, s); t.textContent = 'too few games'; return; }
+    const w = (r.auc - 0.5) * (x1 - x0), bar = el('rect', { x: w >= 0 ? mid : mid + w, y: y, width: Math.max(Math.abs(w), 1), height: 11, fill: r.auc >= 0.5 ? '#00ff88' : '#ffaa00' }, s);
+    el('title', {}, bar).textContent = r.name + ' · AUC ' + r.auc + ' · p ' + r.p + ' · median ' + fm(r.med_w) + ' in wins, ' + fm(r.med_l) + ' in losses (n ' + r.n_w + '/' + r.n_l + ')';
+    const sur = r.p < 0.05 / rows.length; if (sur) el('circle', { cx: (r.auc >= 0.5 ? mid + w : mid + w) + (w >= 0 ? 8 : -8), cy: y + 5.5, r: 3, fill: '#e8e000' }, s);
+    const t = el('text', { x: 760, y: y + 8 }, s); t.textContent = 'p ' + (r.p < 0.001 ? '<0.001' : r.p.toFixed(3)) + ' · ' + fm(r.med_w) + ' v ' + fm(r.med_l);
+  });
+  const tp = DP.tempo, box = $('tempo');
+  [['First pressure by minute 20, games of 20+ min', tp.first_pressure_by_20_long.early, 'no early pressure', tp.first_pressure_by_20_long.late_or_none],
+   ['Your pressure at least the opponent’s', tp.pressure_at_least_opponent.yes, 'less than the opponent’s', tp.pressure_at_least_opponent.no]]
+    .forEach(r => { const d = mk('div', 'stat'); d.append(mk('span', '', r[0] + ' → ' + rcd(r[1]) + ' · ' + r[2] + ' → ' + rcd(r[3])), mk('span', 'v', 'wins–losses')); box.append(d); });
+})();
+(function sessions() {
+  const box = $('sess');
+  DP.sessions.forEach(x => { const row = mk('div'); row.style.cssText = 'display:flex;gap:10px;align-items:center;margin:2px 0';
+    const d = mk('span', 'dim', x.start.slice(0, 10) + ' ' + x.start.slice(11)); d.style.minWidth = '9.5em'; row.append(d);
+    x.results.split('').forEach(c => { const q = mk('span', '', c === 'W' ? '■' : '□'); q.style.color = c === 'W' ? 'var(--green)' : 'var(--dim)'; row.append(q); });
+    const m = mk('span', 'dim', x.games + ' games · ' + Math.round(x.minutes) + ' min'); m.style.marginLeft = 'auto'; row.append(m); box.append(row); });
+  const t = $('pos'), h = mk('tr'); ['when', 'games', 'won'].forEach(c => h.append(mk('th', '', c))); t.append(h);
+  const row = (a, r) => { const tr = mk('tr'); tr.append(mk('td', '', a), mk('td', '', r.n), mk('td', '', r.w + ' (' + Math.round(100 * r.w / r.n) + '%)')); t.append(tr); };
+  const bp = DP.by_position; row('First game of a session', bp['1']);
+  const rest = { n: bp['2'].n + bp['3'].n + bp['4'].n, w: bp['2'].w + bp['3'].w + bp['4'].w }; row('Later games of a session', rest);
+  row('Game after a win (same session)', DP.after.after_win); row('Game after a loss (same session)', DP.after.after_loss);
+})();
+(function style() {
+  const kinds = ['cavalry', 'ranged', 'infantry'], dom = x => { const k = Object.keys(x.style)[0]; return k || 'other'; };
+  const t = $('sty'), h = mk('tr'); h.append(mk('th', '', 'you queued most ↓ / opponent →')); kinds.concat(['other']).forEach(k => h.append(mk('th', '', k))); h.append(mk('th', '', 'all')); t.append(h);
+  kinds.concat(['other']).forEach(a => {
+    const mine = G.filter(g => g.cast && dom(g.cast.me) === a); if (!mine.length) return;
+    const tr = mk('tr'); tr.append(mk('td', '', a));
+    kinds.concat(['other']).forEach(b => { const x = mine.filter(g => dom(g.cast.opp) === b), w = x.filter(g => g.result === 'win').length; tr.append(mk('td', '', x.length ? w + '–' + (x.length - w) : '·')); });
+    const w = mine.filter(g => g.result === 'win').length; tr.append(mk('td', '', w + '–' + (mine.length - w))); t.append(tr); });
+  const tab = (id, title, rows) => { const t = $(id), h = mk('tr'); [title, 'games', 'won'].forEach(c => h.append(mk('th', '', c))); t.append(h);
+    rows.slice(0, 6).forEach(r => { const tr = mk('tr'); tr.append(mk('td', '', r.k), mk('td', '', r.n), mk('td', '', r.w)); t.append(tr); }); };
+  tab('civ', 'your civ', DP.own_civ); tab('map', 'map', DP.map);
+})();
+(function picks() {
+  const box = $('picks');
+  DP.picks.forEach(p => { const g = G[p.i], me = g.cast.me, op = g.cast.opp, c = mk('div', 'card');
+    c.append(mk('div', 'lbl', p.why));
+    const head = mk('div', '', g.date.slice(0, 10) + ' ' + g.date.slice(11) + ' · ' + g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + g.min + ' min · '); const r = mk('b', '', g.result); r.style.color = g.result === 'win' ? 'var(--green)' : 'var(--dim)'; head.append(r); c.append(head);
+    const age = k => me.ages[k] != null ? fm(me.ages[k]) + ' v ' + fm(op.ages[k]) : 'n/a';
+    const st = o => Object.keys(o.style).slice(0, 2).map(k => k + ' ' + Math.round(o.style[k] * 100) + '%').join(', ');
+    [['ages (you v them, min)', 'Feudal ' + age('F') + ' · Castle ' + age('C') + ' · Imperial ' + age('I')],
+     ['army queued by 20 min', fm(me.army.by20) + ' v ' + fm(op.army.by20) + ' · whole game ' + me.army.total + ' v ' + op.army.total],
+     ['pressure (min)', me.pressure_minutes + ' v ' + op.pressure_minutes + ' · first window ' + fm((me.pressure[0] || {}).from) + ' v ' + fm((op.pressure[0] || {}).from)],
+     ['queued style', st(me) + '  |  them: ' + st(op)]].forEach(x => { const d = mk('div', 'cav'); d.textContent = x[0] + ': ' + x[1]; c.append(d); });
+    box.append(c); });
+})();
+(function form() {
+  const box = $('form'), last = G.slice(-4);
+  box.append(mk('div', 'lbl', 'last four games: ' + DP.form.last4.w + ' won · last ten: ' + DP.form.last10.w + '–' + (DP.form.last10.n - DP.form.last10.w) + ' · the ten before: ' + DP.form.previous10.w + '–' + (DP.form.previous10.n - DP.form.previous10.w)));
+  last.forEach(g => { const d = mk('div', '', g.date.slice(0, 10) + ' ' + g.date.slice(11) + ' · ' + g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + g.min + ' min · '); const r = mk('b', '', g.result); r.style.color = g.result === 'win' ? 'var(--green)' : 'var(--dim)'; d.append(r); box.append(d); });
 })();
 const tabs = $('tabs'); let cur = 0;
 function show(i) {

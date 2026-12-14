@@ -94,3 +94,13 @@ Replay parsing builds on [happyleavesaoc/aoc-mgz](https://github.com/happyleaves
 ([aoc-reference-data](https://github.com/siegeengineers/aoc-reference-data)). The package and website ship the patched aoc-mgz and
 construct with their licences, plus one aocref dataset file.
 Not affiliated with Microsoft or World's Edge; Age of Empires II is their trademark.
+
+## Game content
+Age of Empires II © Microsoft Corporation. Hawkeye was created under Microsoft's "Game Content Usage Rules" using assets from Age of Empires II, and it is not endorsed by or affiliated with Microsoft.
+[Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules).
+
+- **Icons are optional and stay on your computer.** In a source checkout, `python tools/icons.py` (needs Pillow) copies icons from your own
+  installed game into `data/icons/`. That folder is git-ignored and is not in the repository, the npm package or the website.
+- **The MIT licence covers Hawkeye's code only**, not the game's art, names or trademarks.
+- **Your side of it:** the rules allow personal, non-commercial use only. Do not sell anything made with the icons or put ads on it, and
+  keep the notice above with anything you share that shows them, such as a screenshot or a video.

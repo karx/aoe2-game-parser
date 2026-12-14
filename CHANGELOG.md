@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-14
+
 - Map ground draws with WebGL2 when the browser has it. The footprint is the same isometric grid. A higher tile grows a solid step on its two screen-front edges, from the stored elevation. Marks stay on the canvas. `[ gl ]` / `[ 2d ]` chooses the ground.
 - My games first: run locally with a save folder found, the library leads with your own games (scan progress shown while they arrive) and sits above the welcome. The folders found are reported in the app's page state.
 - Notes: any number of notes per game, in a panel beside the Overview on wide screens (a card after the summary on narrow ones). A note can be pinned to a game time and any `m:ss` in its text links to the map at that moment; `https://` addresses become links. Edit, delete with undo. The library shows a snippet and the count, and searches them. Kept in this browser only; optionally also copied to a folder you pick as `hawkeye-notes.json` (merged note by note, deletions included, never overwriting a file it cannot read). Notes are plain text: built with DOM calls only, https links without credentials only, and everything read from the folder file is validated.

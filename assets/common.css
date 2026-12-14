@@ -171,3 +171,30 @@ ol.chat .t { flex: none; min-width: 52px; color: var(--yellow); font-variant-num
 ol.chat .cwho { flex: none; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 ol.chat .msg { flex: 1 1 18ch; min-width: 0; overflow-wrap: anywhere; color: var(--text); }
 ol.chat .taunt { color: var(--amber); font-size: 11px; }
+
+/* ---- notes on a game (assets/notes.js): the panel on the Overview, the folder line, the snippet in the library ---- */
+.notePanel { display: grid; gap: 12px; }
+.noteForm { display: grid; gap: 4px; }
+.noteForm textarea { width: 100%; min-height: 76px; resize: vertical; font: inherit; line-height: 1.45; color: var(--yellow); background: var(--bg);
+  border: 1px solid var(--border-strong); padding: 8px 12px; }
+.noteForm textarea:focus, .noteForm input:focus { border-color: var(--orange); }
+.noteForm input { width: 9ch; min-height: 36px; font: inherit; color: var(--yellow); background: var(--bg); border: 1px solid var(--border-strong); padding: 0 8px; }
+.noteRow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; justify-content: space-between; margin-top: 4px; }
+.noteRow .btn { min-height: 36px; }
+.noteWhen { display: grid; gap: 4px; }
+.noteStatus { margin: 0; min-height: 1.35em; }
+.noteList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.noteItem { padding: 12px 0; border-top: 1px solid var(--border); }
+.noteHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.noteWhenTag { color: var(--dim-text); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+a.tm, span.tm { color: var(--yellow); font-variant-numeric: tabular-nums; }
+a.tm:hover { color: var(--orange); }
+.noteBody { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.noteBody a.tm { text-decoration: underline; text-underline-offset: 3px; }
+.noteActs { display: inline-flex; gap: 4px; }
+button.linkbtn { min-height: 32px; padding: 0 8px; color: var(--dim-text); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+button.linkbtn:hover, button.linkbtn:focus-visible { color: var(--orange); }
+.noteFolder { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 12px 0 16px; }
+.noteFolder .btn { min-height: 36px; }
+.noteSnip { display: block; margin-top: 2px; color: var(--amber); font-size: 11px; overflow-wrap: anywhere; }
+.noteSnip::before { content: attr(data-n) " · "; color: var(--dim-text); letter-spacing: .08em; text-transform: uppercase; }

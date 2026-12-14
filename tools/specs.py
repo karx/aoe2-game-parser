@@ -78,3 +78,17 @@ def tech_cat(name, unit_names):
     if name.endswith(' Age'): return 'age'
     if name in unit_names or name.startswith('Elite '): return 'unit'
     return 'unique'
+
+
+# object_id → class for gaia start marks. Exact whole names from aocref 2.0.42.
+# Oysters and Cow are on the allow-list and have no id in that dataset, so they are absent here.
+GAIA_CLASS = {}
+for _ids, _cat in (
+    ((59, 69, 53, 455, 456, 457, 458, 1141), 'food'),          # bush, shore fish, perch, dorado, salmon, tuna, snapper, box turtles
+    ((594, 65, 333, 48, 822, 936, 1301, 1139, 1060, 833, 1026, 1019, 1239, 305, 1245, 1142), 'hunt'),
+    ((66,), 'gold'),                                           # Gold Mine
+    ((102,), 'stone'),                                         # Stone Mine
+    ((126, 812, 1029, 1031, 486), 'hostile'),                  # wolf, jaguar, lion, crocodile, bear
+):
+    for _i in _ids:
+        GAIA_CLASS[_i] = _cat

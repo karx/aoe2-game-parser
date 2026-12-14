@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-14
+
+- Map ground draws with WebGL2 when the browser has it. The footprint is the same isometric grid. A higher tile grows a solid step on its two screen-front edges, from the stored elevation. Marks stay on the canvas. `[ gl ]` / `[ 2d ]` chooses the ground.
+- My games first: run locally with a save folder found, the library leads with your own games (scan progress shown while they arrive) and sits above the welcome. The folders found are reported in the app's page state.
+- Notes: any number of notes per game, in a panel beside the Overview on wide screens (a card after the summary on narrow ones). A note can be pinned to a game time and any `m:ss` in its text links to the map at that moment; `https://` addresses become links. Edit, delete with undo. The library shows a snippet and the count, and searches them. Kept in this browser only; optionally also copied to a folder you pick as `hawkeye-notes.json` (merged note by note, deletions included, never overwriting a file it cannot read). Notes are plain text: built with DOM calls only, https links without credentials only, and everything read from the folder file is validated.
 - Spoiler wall: a header setting (Auto / Hide / Show, plus Strict, which also hides the length) keeps who won out of sight until you ask. Auto hides showcase and tournament games and shows your own uploads. Results and lengths sit behind per-element Reveal buttons (keyboard and screen-reader friendly, nothing announced while hidden), with "Reveal all on this page". Applies to the library rows, the overview, map and flows, the page title, share cards and share text. The choice lives in `localStorage` (`hk-spoilers`); `?spoilers=hide|strict|show` on a link wins for that visit, and links Hawkeye makes ask for hidden results when yours are hidden. It is a wall, not secrecy: the result is still in the page's data.
 - Chat: games that carry chat show it in the overview's Story and beside the map, in time with the game, filterable (everyone, team, before the game). Goodbyes and anything near the end sit behind the spoiler wall. Uploads and local games keep chat; published showcase games do not, unless `publish.py --chat` is used, which writes it to a sidecar `<slug>.chat.js` that is lazy-loaded and left out of `robots.txt`.
 - Share cards say "result hidden" and leave out the length unless you tick the box on the card.
@@ -31,6 +35,15 @@
 - GitHub Pages deploy workflow (`.github/workflows/pages.yml`), publishes only the static site.
 - Share readiness: LICENSE (MIT), README screenshots, OG meta, narrow-screen layout, missing-data message.
 - Privacy: player profile ids are no longer written to match data.
+
+## 0.3.0 — 2026-12-11
+
+- Match files from `extract()` are schema v2. Pages still open a schema 1 showcase file. A newer schema says so in the status line, without naming a winner or a length.
+- The map draws gaia start positions (food, hunt, gold, stone, hostile), one Town Center per starting cluster, a short stroke on an isolated class-1 tile, and the dataset terrain name on hover when the file has packed tiles.
+- Order heat splits into military (player color), workers (amber), and unclassified (dim) when the file has `role`. One selected command chain can be drawn. The chain is commands, not a position.
+- A house, town center, or castle with an enemy order inside 1.6 tiles is marked contested. That is not a confirmed loss. A starting object named by DELETE is struck. A placed building stays.
+- Overview gains a composition table: army queued, villagers by age, market clicks, deletes, relic orders.
+- Flows keeps the mixed zone series and, when `role` is present, adds a military series and an amber worker stroke.
 
 ## 0.1.0 — 2026-11-20
 - Fast-parser extraction of DE save v68.9 replays (upstream aoc-mgz + PR #147, tracked as a diff).

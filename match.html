@@ -60,6 +60,14 @@
   p { margin: 4px 0; }
   a.inline { text-decoration: underline; text-underline-offset: 3px; }
   .card[id], #views { scroll-margin-top: 60px; }
+
+  /* ---- wide screens: the notes are a panel on the right that stays in view; narrower, a card after the summary ---- */
+  @media (min-width: 1240px) {
+    #col { max-width: 1440px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 24px; }
+    #col > * { grid-column: 1; }
+    #col > #notes { grid-column: 2; grid-row: 1 / span 40; align-self: start; position: sticky; top: 0; max-height: calc(100vh - 140px); overflow-y: auto; }
+    #toc a[href="#notes"] { display: none; }          /* always in view: nothing to jump to */
+  }
   h3 { margin: 20px 0 8px; font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
   h3 .dim { letter-spacing: 0; text-transform: none; }
   #story h3:first-of-type { margin-top: 0; }
@@ -92,6 +100,10 @@
   .cmp tbody th { color: var(--text); font-size: 12px; text-transform: none; letter-spacing: 0; white-space: nowrap; width: 1%; }
   .cmp td { color: var(--yellow); width: 45%; }
   .cmp td .dim { color: var(--dim-text); }
+  /* game icons (local only): empty markers take no room */
+  .ico img { width: 20px; height: 20px; border: 1px solid var(--border); vertical-align: middle; margin-right: 4px; }
+  .ico-civ img { width: 28px; height: 28px; object-fit: contain; border: 0; }
+  .it { white-space: nowrap; }
   .bo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
   .bo h3 { margin-top: 0; }
   .bo h4 { margin: 16px 0 4px; font-size: 11px; font-weight: 400; color: var(--dim-text); letter-spacing: .08em; text-transform: uppercase; }
@@ -213,11 +225,13 @@
   <header id="top" class="game"></header>
   <main id="wrap"><div id="col">
     <section class="card" id="summary" aria-labelledby="title" data-h1></section>
-    <nav id="toc" aria-label="On this page"><a href="#summary">Summary</a><a href="#story">Story</a><a href="#versus">Head to head</a><a href="#economy">Economy</a><a href="#military">Military</a><a href="#build">Build order</a><a href="#views">Map &amp; Flows</a><a href="#share">Share</a><a href="#details">Details</a></nav>
+    <nav id="toc" aria-label="On this page"><a href="#summary">Summary</a><a href="#notes">Notes</a><a href="#story">Story</a><a href="#versus">Head to head</a><a href="#economy">Economy</a><a href="#military">Military</a><a href="#build">Build order</a><a href="#views">Map &amp; Flows</a><a href="#share">Share</a><a href="#details">Details</a></nav>
 
     <!-- 2 · the story: when each side aged up, and the moments that shaped the game -->
+    <section class="card" id="notes" aria-labelledby="hNotes"><h2 id="hNotes">Notes</h2><div id="noteMount"></div></section>
     <section class="card" id="story" aria-labelledby="hStory"><h2 id="hStory">Story</h2>
       <h3 id="hAges">Age-ups</h3><div id="ages"></div>
+      <h3 id="hComp">Composition <span class="dim">· commands, not units alive</span></h3><div id="comp"></div>
       <h3 id="hMoments">Key moments <span class="dim">· each opens the map at that time</span></h3><ol id="moments" aria-labelledby="hMoments"></ol>
       <div id="chatSec" data-nosnippet hidden>
         <h3 id="hChat">Chat <span class="dim">· what the players typed</span></h3>
@@ -241,7 +255,7 @@
 
     <nav class="views" id="views" aria-label="Other views of this game">
       <section class="card"><h2>Map</h2><p>Scrub the game on the map: buildings placed, order dots and heat, the recorder's camera, gather points, relics.</p><a class="btn primary" id="goMap" href="map.html">Open the map ▸</a></section>
-      <section class="card"><h2>Flows</h2><p>Charts over time: age lanes, production per minute, queues, build rate, APM and army-order <a class="inline" href="about.html#g-pressure">pressure</a>, with candidate fight moments.</p><a class="btn" id="goFlows" href="flows.html">Open the flows ▸</a></section>
+      <section class="card"><h2>Flows</h2><p>Charts over time: age lanes, production per minute, queues, build rate, APM and <a class="inline" href="about.html#g-pressure">order pressure</a>, with candidate fight moments.</p><a class="btn" id="goFlows" href="flows.html">Open the flows ▸</a></section>
     </nav>
     <section class="card" id="share" aria-labelledby="hShare">
       <div id="shareBar"><h2 id="hShare">Share card</h2><button class="btn" id="bShare" aria-expanded="false" aria-controls="shareBody">Show the card ▸</button><span class="dim">a picture of this game to pass around · key <kbd>s</kbd></span></div>
@@ -254,14 +268,17 @@
     </section>
     <details class="card" id="details"><summary><h2>Replay details</h2></summary><dl class="kv" id="kv"></dl>
       <p class="note">Rebuilt from commands, not game state: no resources, kills or unit positions, and chat only when the file has it. <a class="inline" href="about.html#limits">What a replay holds ▸</a></p></details>
+    <p class="note" data-ico-notice hidden>icons © Microsoft Corporation · not endorsed by Microsoft · <a class="inline" href="about.html#content">game content ▸</a></p>
   </div></main>
   <footer id="status"></footer>
 </div>
 <script src="assets/spoilers.js"></script>
+<script src="assets/notes.js"></script>
 <script src="assets/chat.js"></script>
 <script src="assets/load.js"></script>
 <script src="assets/share-text.js"></script>
 <script src="assets/share-card.js"></script>
+<script src="assets/icons.js"></script>
 <script>
 HK.page(() => {
   const { M, PN, fmt, winner, byP, AGES } = K;
@@ -274,6 +291,10 @@ HK.page(() => {
     return e;
   }
   const w = winner(), cls = p => K.PCLS[p];
+  // your notes on this game: the browser's, keyed by game (an upload apart from a library game of the same name)
+  const notes = HKNotes.panel((HK.source().group === 'upload' ? 'up:' : '') + HK.slug(), { maxT: M.duration / 1000, href: s => K.url('map.html', 't=' + s) });
+  $('noteMount').append(notes, HKNotes.folderControl());
+  if (location.hash === '#notes') notes.focusNew();                  // the library's "note" link lands in the box
   $('goMap').href = K.url('map.html');
   $('goFlows').href = K.url('flows.html');
 
@@ -283,7 +304,7 @@ HK.page(() => {
     const r = K.resignOf(p);
     const tag = HKSpoil.slot({ key: 'result', label: 'result', quiet: true,
       make: () => (w === p ? h('span', 'tag won', 'Won') : r ? h('span', 'tag', `resigned ${fmt(r.t)}`) : h('span', 'tag', w ? '' : 'result unknown')) });
-    return h('div', 'side' + (right ? ' r' : ''), h('span', 'name ' + cls(p), PN[p].name), h('span', 'civ', PN[p].civ), tag);
+    return h('div', 'side' + (right ? ' r' : ''), h('span', 'name ' + cls(p), PN[p].name), h('span', 'civ', HKIcons.slot('civ', PN[p].civ), PN[p].civ), tag);
   };
   const title = h('h1', 'matchup', side(1), h('span', 'vs', 'vs'), side(2));
   title.id = 'title';
@@ -384,30 +405,33 @@ HK.page(() => {
     const sec = t => Math.floor(t / 1000);
     const firstOf = (p, test) => byP[p].find(test) || null;
     const label = (n, what) => (/^#\d+$/.test(n) ? `${what || 'tech'} ${n}` : n);   // ids the parser has no name for
+    const withIcon = (kind, name, text) => h('span', 'it', HKIcons.slot(kind, name), text);
+    const KIND = { BUILD: 'building', DE_QUEUE: 'unit', RESEARCH: 'tech' };
+    const joined = parts => { const s = h('span', ''); parts.forEach((x, i) => s.append(i ? ' · ' : '', x)); return s; };
     const moments = [];
     [1, 2].forEach(p => {
       const reached = Object.fromEntries(M.ages.filter(a => a.p === p).map(a => [a.age + ' Age', a.t]));
       ['Feudal Age', 'Castle Age', 'Imperial Age'].forEach(age => {
         const clicks = byP[p].filter(e => e.k === 'RESEARCH' && e.name === age), r = reached[age];
         const click = r != null ? clicks.filter(e => e.t <= r).pop() || clicks[0] : clicks[0];
-        if (click) moments.push({ t: click.t, p, what: `clicked ${age}` });
-        if (r != null) moments.push({ t: r, p, what: `reached ${age}`, big: true });
+        if (click) moments.push({ t: click.t, p, what: `clicked ${age}`, ico: ['tech', age] });
+        if (r != null) moments.push({ t: r, p, what: `reached ${age}`, big: true, ico: ['tech', age] });
       });
       const mb = firstOf(p, e => e.k === 'BUILD' && e.c === 'mil');
-      if (mb) moments.push({ t: mb.t, p, what: `first military building: ${mb.name}` });
+      if (mb) moments.push({ t: mb.t, p, what: `first military building: ${mb.name}`, ico: ['building', mb.name] });
       const army = firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil');
-      if (army) moments.push({ t: army.t, p, what: `first army queued: ${army.name}${army.n > 1 ? ' ×' + army.n : ''}` });
+      if (army) moments.push({ t: army.t, p, what: `first army queued: ${army.name}${army.n > 1 ? ' ×' + army.n : ''}`, ico: ['unit', army.name] });
       const tc = firstOf(p, e => e.k === 'BUILD' && e.name === 'Town Center');
-      if (tc) moments.push({ t: tc.t, p, what: 'extra town centre placed' });
+      if (tc) moments.push({ t: tc.t, p, what: 'extra town centre placed', ico: ['building', 'Town Center'] });
       const castle = firstOf(p, e => e.k === 'BUILD' && e.name === 'Castle');
-      if (castle) moments.push({ t: castle.t, p, what: 'castle placed' });
+      if (castle) moments.push({ t: castle.t, p, what: 'castle placed', ico: ['building', 'Castle'] });
       const r = K.resignOf(p);
       if (r) moments.push({ t: r.t, p, what: 'resigned', big: true, spoil: true });
     });
     moments.sort((a, b) => a.t - b.t);
     $('moments').append(...moments.map(m => {
       const link = () => {
-        const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ' + m.what), h('span', 'go', 'map ▸'));
+        const a = h('a', '', h('span', 't', fmt(m.t)), h('span', '', h('span', cls(m.p), K.pname(m.p)), ' ', m.ico ? HKIcons.slot(...m.ico) : '', m.what), h('span', 'go', 'map ▸'));
         a.href = K.url('map.html', `t=${sec(m.t)}`);
         a.setAttribute('aria-label', `${fmt(m.t)}: ${K.pname(m.p)} ${m.what}. Open the map at this time`);
         return a;
@@ -422,9 +446,9 @@ HK.page(() => {
     /* ---- deep dives: one table per topic, the recorder on the left ---- */
     const count = (p, test, by) => byP[p].filter(test).reduce((n, e) => n + (by ? e.n || 1 : 1), 0);
     const tally2 = (p, test) => { const m = new Map(); byP[p].filter(test).forEach(e => m.set(e.name, (m.get(e.name) || 0) + (e.n || 1))); return [...m].sort((a, b) => b[1] - a[1]); };
-    const list = (pairs, max) => pairs.length ? pairs.slice(0, max || 99).map(([n, c]) => `${label(n)} ${c}`).join(' · ') : '—';
+    const list = (pairs, max, kind = 'unit') => pairs.length ? joined(pairs.slice(0, max || 99).map(([n, c]) => withIcon(kind, n, `${label(n)} ${c}`))) : '—';
     const firsts = (p, test) => { const seen = new Set(); return byP[p].filter(e => test(e) && !seen.has(e.name) && seen.add(e.name)); };   // a re-click counts once
-    const at = e => (e ? `${label(e.name)} at ${fmt(e.t)}` : '—');
+    const at = e => (e ? withIcon(KIND[e.k], e.name, `${label(e.name)} at ${fmt(e.t)}`) : '—');
     const ageOf = (p, t) => { let i = 0; [1, 2, 3].forEach(k => { if (T[p][k] !== null && T[p][k] <= t) i = k; }); return i; };
     function cmp(rows) {
       const t = h('table', 'cmp'), head = h('thead', '', h('tr', '', h('th', '', ''), h('th', cls(1), PN[1].name), h('th', cls(2), PN[2].name)));
@@ -434,6 +458,50 @@ HK.page(() => {
       t.append(head, body); return t;
     }
     const vilByAge = p => { const c = [0, 0, 0, 0]; byP[p].forEach(e => { if (e.k === 'DE_QUEUE' && e.c === 'vil') c[ageOf(p, e.t)] += e.n || 1; }); return c.map((n, i) => `${AGES[i][0]} ${n}`).join(' · '); };
+    const RESW = { 0: 'food', 1: 'wood', 2: 'stone', 3: 'gold' };
+    const resWord = n => (Object.prototype.hasOwnProperty.call(RESW, n) ? RESW[n] : '#' + n);
+    const marketClicks = p => {
+      let buy = 0, sell = 0;
+      byP[p].forEach(e => { if (e.k === 'BUY') buy++; else if (e.k === 'SELL') sell++; });
+      return `buy ${buy} · sell ${sell}`;
+    };
+    const hasRes = M.events.some(e => (e.k === 'BUY' || e.k === 'SELL') && e.res != null);
+    const marketGoods = p => {
+      const m = new Map();
+      byP[p].forEach(e => {
+        if ((e.k !== 'BUY' && e.k !== 'SELL') || e.res == null) return;
+        const k = (e.k === 'BUY' ? 'buy ' : 'sell ') + resWord(e.res);
+        m.set(k, (m.get(k) || 0) + 1);
+      });
+      return [...m].map(([k, n]) => `${k} ${n}`).join(' · ') || '—';
+    };
+    const deletes = p => {
+      let vil = 0, oth = 0;
+      byP[p].forEach(e => { if (e.k !== 'DELETE') return; if (e.c === 'vil') vil++; else oth++; });
+      return `${vil} villagers (at least) · ${oth} other`;
+    };
+    const relicCell = p => {
+      const orders = [];
+      (M.relics || []).forEach(r => (r.orders || []).forEach(o => { if (o.p === p) orders.push(o); }));
+      if (!orders.length) return '0';
+      orders.sort((a, b) => a.t - b.t);
+      let relics = 0;
+      (M.relics || []).forEach(r => { if ((r.orders || []).some(o => o.p === p)) relics++; });
+      const a = h('a', '', `${orders.length} orders · ${relics} relics`);
+      a.href = K.url('map.html', `t=${sec(orders[0].t)}&l=relics`);
+      return a;
+    };
+    const compRows = [
+      ['army queued · queued, not alive', p => list(tally2(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'), 999)],
+      ['villagers by age · D F C I, queued', vilByAge],
+      ['market clicks', marketClicks],
+    ];
+    if (hasRes) compRows.push(['market goods · parsed resource id per click, not the stockpile', marketGoods]);
+    compRows.push(
+      ['deletes · villagers (at least) · other', deletes],
+      ['relic orders · ordered or rally-pointed, not picked up', relicCell],
+    );
+    $('comp').appendChild(cmp(compRows));
     $('eco').appendChild(cmp([
       ['villagers queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'vil', true)],
       ['… by age (D · F · C · I)', vilByAge],
@@ -441,14 +509,14 @@ HK.page(() => {
       ['extra town centres', p => count(p, e => e.k === 'BUILD' && e.name === 'Town Center')],
       ['farms placed', p => count(p, e => e.k === 'BUILD' && e.name === 'Farm')],
       ['houses placed', p => count(p, e => e.k === 'BUILD' && e.name === 'House')],
-      ['eco upgrades', p => firsts(p, e => e.k === 'RESEARCH' && e.c === 'eco' && e.name !== 'Loom').map(e => `${e.name} ${fmt(e.t)}`).join(' · ') || '—'],
+      ['eco upgrades', p => (es => (es.length ? joined(es.map(e => withIcon('tech', e.name, `${e.name} ${fmt(e.t)}`))) : '—'))(firsts(p, e => e.k === 'RESEARCH' && e.c === 'eco' && e.name !== 'Loom'))],
     ]));
     $('mil').appendChild(cmp([
       ['army queued', p => count(p, e => e.k === 'DE_QUEUE' && e.c === 'mil', true)],
       ['most queued', p => list(tally2(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'), 6)],
       ['first military building', p => at(firstOf(p, e => e.k === 'BUILD' && e.c === 'mil'))],
       ['first army queued', p => at(firstOf(p, e => e.k === 'DE_QUEUE' && e.c === 'mil'))],
-      ['military buildings', p => list(tally2(p, e => e.k === 'BUILD' && e.c === 'mil'))],
+      ['military buildings', p => list(tally2(p, e => e.k === 'BUILD' && e.c === 'mil'), 99, 'building')],
       ['military upgrades', p => count(p, e => e.k === 'RESEARCH' && ['smith', 'unit', 'mil', 'univ'].includes(e.c))],
     ]));
 
@@ -458,13 +526,14 @@ HK.page(() => {
       byP[p].forEach(e => {
         if (e.t < from || e.t > to) return;
         let kind, name;
+        const ico = KIND[e.k], raw = e.name;
         if (e.k === 'BUILD') { kind = e.c === 'mil' ? 'mil' : 'b'; name = label(e.name, 'building'); }
         else if (e.k === 'DE_QUEUE') { kind = e.c === 'vil' ? 'vil' : e.c === 'mil' ? 'mil' : 'q'; name = label(e.name, 'unit'); }
         else if (e.k === 'RESEARCH') { kind = e.c === 'age' ? 'age' : 'r'; name = label(e.name); }
         else return;
         const last = out[out.length - 1];
         if (last && last.name === name && kind !== 'age') { last.n += e.n || 1; return; }   // runs of the same thing read as one line
-        out.push({ t: e.t, kind, name, n: e.n || 1 });
+        out.push({ t: e.t, kind, name, ico, raw, n: e.n || 1 });
       });
       return out;
     }
@@ -476,7 +545,7 @@ HK.page(() => {
       col.append(h('h3', cls(p), PN[p].name));
       const phase = (title, from, to, cap) => {
         const st = steps(p, from, to), ol = h('ol');
-        st.slice(0, cap).forEach(x => ol.appendChild(h('li', 'k-' + x.kind, h('span', 't', fmt(x.t)), `${x.name}${x.n > 1 ? ' ×' + x.n : ''}`)));
+        st.slice(0, cap).forEach(x => ol.appendChild(h('li', 'k-' + x.kind, h('span', 't', fmt(x.t)), withIcon(x.ico, x.raw, `${x.name}${x.n > 1 ? ' ×' + x.n : ''}`))));
         if (st.length > cap) ol.appendChild(h('li', 'dim', h('span', 't', '…'), `${st.length - cap} more until ${fmt(to)}`));
         col.append(h('h4', '', title), ol);
       };
@@ -485,6 +554,9 @@ HK.page(() => {
       bo.appendChild(col);
     });
     $('bo').append(bo, h('p', 'note', 'Placed and queued, not finished: a cancelled order still shows. Runs of the same unit or building are folded into one line (×n).'));
+
+    HKIcons.fill(document);
+    HKSpoil.onChange(() => setTimeout(() => HKIcons.fill(document), 0));
 
     /* ---- details ---- */
     const kv = (k, v) => [h('dt', '', k), h('dd', '', v)];
@@ -550,7 +622,7 @@ HK.page(() => {
     let here = null;
     const mark = () => {
       let cur = toc[0];
-      toc.forEach(a => { const t = document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 130) cur = a; });
+      toc.forEach(a => { const t = a.offsetParent && document.getElementById(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 130) cur = a; });   // a hidden chip (Notes on wide screens) never counts
       if (cur === here) return; here = cur;
       toc.forEach(a => (a === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       $('toc').scrollLeft = Math.max(0, cur.offsetLeft - 24);        // keep the current chip in sight on phones

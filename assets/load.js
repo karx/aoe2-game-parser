@@ -126,6 +126,13 @@
 
   let toPlayer = n => n;                                          // the recorder-first numbering normalize() chose
 
+  const PAGE_SCHEMA = 2;
+  function schemaOf(m) {
+    const v = m && m.v;
+    if (v == null || typeof v !== 'number' || v < 1) return 1;
+    return v;
+  }
+
   /* The game's chat, loaded when asked for: inside the game (an upload, or an older local parse) or from its
      <slug>.chat.js beside it. Cleaned like everything from a replay; players renumbered like the rest. */
   let chatLines = null;
@@ -148,7 +155,10 @@
     const first = rec === null ? Math.min(...nums) : rec, other = nums.find(n => n !== first);
     const to = n => (n === first ? 1 : n === other ? 2 : 0);
     toPlayer = to;
-    const remap = a => (a || []).forEach(x => { x.p = to(x.p); });
+    const remap = a => (a || []).forEach(x => {
+      x.p = to(x.p);
+      if (x.to != null) x.to = to(x.to);                          // tribute and GAME targets use the same numbering as p
+    });
     m.players.forEach(p => { p.n = to(p.n); });
     m.players.sort((a, b) => a.n - b.n);
     [m.events, m.ages, m.resign, m.chat].forEach(remap);
@@ -156,6 +166,7 @@
     if (m.vision) m.vision = Object.fromEntries(Object.entries(m.vision).map(([p, g]) => [to(+p), g]));
     m.recorder = 1;
     m.spectated = rec === null;                                   // camera belongs to neither player
+    if (schemaOf(m) > PAGE_SCHEMA) m.schemaUnknown = true;
     return m;
   }
 

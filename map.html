@@ -51,7 +51,9 @@
 <style>
   #main { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
   #stage { position: relative; min-height: 0; overflow: hidden; }
-  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cv, #cvgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cvgl { pointer-events: none; }
+  #cvgl[hidden] { display: none; }
   #legend { position: absolute; left: 10px; top: 8px; pointer-events: none; font-size: 10px; color: var(--dim-text); }
   #legend div { margin-bottom: 2px; }
   #scrub { border-top: 1px solid var(--border); background: var(--panel); padding: 6px 10px 4px; }
@@ -82,6 +84,7 @@
   <header id="top" class="game"></header>
   <main id="main">
     <div id="stage">
+      <canvas id="cvgl" hidden></canvas>
       <canvas id="cv"></canvas>
       <div id="legend"></div>
     </div>
@@ -91,7 +94,7 @@
         <h2>Layers</h2>
         <div id="layers"></div>
         <div class="row" style="margin-top:6px">
-          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button></span>
+          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button> <button id="bGl" aria-pressed="false">[ 2d ]</button> <button id="bIcons" hidden>[ icons ]</button></span>
           <span><button id="bP1"></button> <button id="bP2"></button></span>
         </div>
       </section>
@@ -102,6 +105,7 @@
       <section>
         <h2>Under cursor</h2>
         <div id="hover" class="dim">hover the map</div>
+        <div id="idpick"></div>
       </section>
       <section id="chatSec" data-nosnippet hidden>
         <details id="chatBox">
@@ -117,7 +121,7 @@
       </section>
       <section>
         <h2>Keys</h2>
-        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
+        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>b</kbd> icons/shapes · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
       </section>
     </aside>
   </main>
@@ -136,6 +140,8 @@
 <script src="assets/spoilers.js"></script>
 <script src="assets/chat.js"></script>
 <script src="assets/load.js"></script>
+<script src="assets/map-gl.js"></script>
+<script src="assets/icons.js"></script>
 <script>
 HK.page(() => {
   const { M, COL, PCOL, PN, ME, byP, fmt, upper, ageAt, nextAge, resignOf, winner, tag, ORDER_KINDS, bsize } = K;
@@ -143,18 +149,21 @@ HK.page(() => {
   const CAM = M.spectated ? 'recorder' : PN[ME].name;
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const SPEEDS = [1, 8, 30, 60, 120, 300];
-  const LAYERS = [
-    { g: 'Static', id: 'start', name: 'Start objects', on: true },
+  const HAS_ROLE = (M.events || []).some(e => e.role);
+  const LAYERS = [{ g: 'Static', id: 'start', name: 'Start objects', on: true }];
+  if (M.gaia && M.gaia.length) LAYERS.push({ g: 'Static', id: 'gaia', name: 'Gaia starts', on: true });
+  LAYERS.push(
     { g: 'Static', id: 'relics', name: 'Relics', on: true },
     { g: 'Build', id: 'build', name: 'Buildings placed', on: true },
     { g: 'Build', id: 'gather', name: 'Gather points', on: false },
     { g: 'Orders', id: 'dots', name: 'Order dots (recent)', on: true },
-    { g: 'Orders', id: 'oheat', name: 'Order heat', on: false },
+    { g: 'Orders', id: 'oheat', name: HAS_ROLE ? 'Order heat · workers / mil / unclassified' : 'Order heat', on: false },
+    { g: 'Orders', id: 'paths', name: 'Command chain (one id)', on: false },
     { g: 'Camera', id: 'ctrail', name: `Camera trail (${CAM})`, on: true },
     { g: 'Camera', id: 'cheat', name: `Camera heat (${CAM})`, on: false },
     { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
-  ];
-  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, show: { 1: true, 2: true }, hover: null };
+  );
+  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, icons: true, show: { 1: true, 2: true }, hover: null, chainId: null };
   const L = {}; LAYERS.forEach(l => { L[l.id] = l.on; });
 
   K.chrome('Map');
@@ -165,10 +174,15 @@ HK.page(() => {
 
   /* ---------- projection (affine tile -> screen) ---------- */
   let W = 0, H = 0, dpr = 1, A = null;
+  const cvgl = document.getElementById('cvgl');
+  let GL = null;
+  function glPref() { try { return sessionStorage.getItem('hk-map-gl') !== '0'; } catch (e) { return true; } }
+  function setGlPref(on) { try { sessionStorage.setItem('hk-map-gl', on ? '1' : '0'); } catch (e) {} }
   function layout() {
     const r = cv.parentElement.getBoundingClientRect();
     dpr = window.devicePixelRatio || 1; W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cvgl.width = cv.width; cvgl.height = cv.height;
     if (S.iso) {
       // In-game DE view: tile (0,0) is the LEFT corner. x runs up-right, y runs down-right.
       // screen_x ∝ x + y, screen_y ∝ y − x  (verified against a live-game frame: kaaro lower-left, opponent right).
@@ -179,6 +193,7 @@ HK.page(() => {
       A = { a: s, b: 0, c: 0, d: s, e: (W - DIM * s) / 2, f: (H - DIM * s) / 2, s };
     }
     terrainCache = null;
+    if (GL && !GL.lost) GL.setView(A, dpr, W, H);
   }
   const P = (x, y) => [A.a * x + A.c * y + A.e, A.b * x + A.d * y + A.f];
   function unP(sx, sy) {
@@ -210,8 +225,15 @@ HK.page(() => {
     const oc = document.createElement('canvas'); oc.width = cv.width; oc.height = cv.height;
     const o = oc.getContext('2d');
     o.setTransform(dpr * A.a, dpr * A.b, dpr * A.c, dpr * A.d, dpr * A.e, dpr * A.f);
+    const wood = (x, y) => x >= 0 && y >= 0 && x < DIM && y < DIM && M.terrain[y * DIM + x] === 1;
     for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
-      const i = y * DIM + x; o.fillStyle = tileColor(M.terrain[i], M.elev[i]); o.fillRect(x, y, 1.05, 1.05);
+      const i = y * DIM + x, c = M.terrain[i];
+      o.fillStyle = tileColor(c, M.elev[i]); o.fillRect(x, y, 1.05, 1.05);
+      // class-1 tile with no orthogonal class-1 neighbor: a short stroke. Bush, palm, jungle and bamboo count too.
+      if (c === 1 && !wood(x - 1, y) && !wood(x + 1, y) && !wood(x, y - 1) && !wood(x, y + 1)) {
+        o.strokeStyle = COL.green; o.lineWidth = 0.14;
+        o.beginPath(); o.moveTo(x + 0.18, y + 0.5); o.lineTo(x + 0.82, y + 0.5); o.stroke();
+      }
     }
     return (terrainCache = oc);
   }
@@ -225,6 +247,70 @@ HK.page(() => {
     else if (ORDER_KINDS.has(e.k)) ordersP[p].push(e);
   }));
   const view = M.view;
+  const HOUSING_B = new Set(['House', 'Town Center', 'Castle']);
+  const contestAt = new Map();
+  const bkey = e => e.p + '|' + e.t + '|' + e.x + '|' + e.y;
+  [1, 2].forEach(v => {
+    const own = buildsP[v].filter(e => HOUSING_B.has(e.name));
+    byP[K.OPP(v)].forEach(e => {
+      if (e.k !== 'ORDER' || e.x === undefined) return;
+      let best = null, bd = 1.6;
+      for (const b of own) {
+        if (b.t > e.t) break;
+        const d = Math.hypot(b.x - e.x, b.y - e.y);
+        if (d < bd) { bd = d; best = b; }
+      }
+      if (!best) return;
+      const key = bkey(best), prev = contestAt.get(key);
+      if (prev == null || e.t < prev) contestAt.set(key, e.t);
+    });
+  });
+  const contestText = t => `contested · enemy order at ${fmt(t)} (d < 1.6) · not a confirmed loss`;
+  const deletedAt = new Map();
+  M.events.forEach(e => {
+    if (e.k !== 'DELETE' || !e.ids) return;
+    e.ids.forEach(id => { if (!deletedAt.has(id)) deletedAt.set(id, e.t); });
+  });
+  const GAIA_KINDS = new Set(['ORDER', 'GATHER_POINT', 'DE_MULTI_GATHERPOINT']);
+  const gaiaOrdered = new Map();
+  M.events.forEach(e => {
+    if (!GAIA_KINDS.has(e.k) || e.target == null) return;
+    const prev = gaiaOrdered.get(e.target);
+    if (prev == null || e.t < prev) gaiaOrdered.set(e.target, e.t);
+  });
+  const CHAIN_KINDS = new Set(['MOVE', 'ORDER', 'PATROL', 'DE_ATTACK_MOVE', 'ATTACK_GROUND', 'BUILD', 'WALL', 'REPAIR']);
+  const chainCache = new Map();
+  function chainOf(id) {
+    let ev = chainCache.get(id);
+    if (ev) return ev;
+    ev = [];
+    M.events.forEach(e => { if (CHAIN_KINDS.has(e.k) && e.ids && e.ids.includes(id)) ev.push(e); });
+    chainCache.set(id, ev);
+    return ev;
+  }
+  let chainMsg = '';
+  function selectId(id) {
+    S.chainId = id;
+    L.paths = true;
+    const ev = chainOf(id), last = ev.length ? ev[ev.length - 1] : null;
+    chainMsg = `id ${id} · ${ev.length} commands · last ${last ? fmt(last.t) : '—'} · commands, not a position`;
+    layersUI();
+  }
+  let TILES = null, PAL = null;
+  function tilePack() {
+    if (TILES || !M.tiles) return TILES;
+    const bin = atob(M.tiles), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    TILES = new Uint16Array(u8.buffer);
+    PAL = {};
+    (M.palette || []).forEach(p => { PAL[p.id] = p.name; });
+    return TILES;
+  }
+  function tileName(i) {
+    const t = tilePack(); if (!t || !PAL) return '';
+    return PAL[t[i] & 4095] || '';
+  }
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
   function range(arr, t) {            // events inside the active time window [lo, t]
     const hi = upper(arr, t, 't'), lo = S.win ? upper(arr, t - S.winMs, 't') : 0;
@@ -241,21 +327,33 @@ HK.page(() => {
     }
     ctx.globalAlpha = 1;
   }
-  function orderHeat() {
-    const g = { 1: new Float32Array(DIM * DIM), 2: new Float32Array(DIM * DIM) }; let max = 1;
+  function orderLayers() {
+    const roles = HAS_ROLE ? ['unk', 'vil', 'mil'] : [null];
+    const grids = {};
+    roles.forEach(r => { grids[r] = { 1: new Float32Array(DIM * DIM), 2: new Float32Array(DIM * DIM) }; });
+    let max = 1;
     [1, 2].forEach(p => {
       if (!S.show[p]) return;
       const [lo, hi] = range(ordersP[p], S.t);
       for (let i = lo; i < hi; i++) {
         const e = ordersP[p][i], x = Math.floor(e.x), y = Math.floor(e.y);
         if (x < 0 || y < 0 || x >= DIM || y >= DIM) continue;
-        const v = (g[p][y * DIM + x] += Math.min(e.n || 1, 12)); if (v > max) max = v;
+        const bucket = !HAS_ROLE ? null : (e.role === 'mil' ? 'mil' : e.role === 'vil' ? 'vil' : 'unk');
+        const v = (grids[bucket][p][y * DIM + x] += Math.min(e.n || 1, 12)); if (v > max) max = v;
       }
     });
-    [1, 2].forEach(p => S.show[p] && heat(g[p], PCOL[p], max));
+    const paint = HAS_ROLE
+      ? [['unk', () => COL.dim], ['vil', () => COL.amber], ['mil', p => PCOL[p]]]
+      : [[null, p => PCOL[p]]];
+    const layers = [];
+    paint.forEach(([bucket, color]) => {
+      [1, 2].forEach(p => { if (S.show[p]) layers.push({ grid: grids[bucket][p], hex: color(p), max }); });
+    });
+    return layers;
   }
-  function cameraHeat() {
-    if (!S.show[ME]) return;
+  function orderHeat() { orderLayers().forEach(layer => heat(layer.grid, layer.hex, layer.max)); }
+  function cameraLayer() {
+    if (!S.show[ME]) return null;
     const g = new Float32Array(DIM * DIM); let max = 1;
     const vi =(() => { let lo = 0, h = view.length; while (lo < h) { const m = (lo + h) >> 1; if (view[m][0] <= S.t) lo = m + 1; else h = m; } return lo; })();
     const vlo = S.win ? (() => { let lo = 0, h = view.length; while (lo < h) { const m = (lo + h) >> 1; if (view[m][0] <= S.t - S.winMs) lo = m + 1; else h = m; } return lo; })() : 0;
@@ -267,8 +365,9 @@ HK.page(() => {
         const v = (g[y * DIM + x] += w / (1 + Math.abs(dx) + Math.abs(dy))); if (v > max) max = v;
       }
     }
-    heat(g, COL.orange, max);
+    return { grid: g, hex: COL.orange, max };
   }
+  function cameraHeat() { const Lr = cameraLayer(); if (Lr) heat(Lr.grid, Lr.hex, Lr.max); }
   function cameraTrail() {
     if (!S.show[ME]) return;
     let hi = 0, h = view.length, lo = 0;
@@ -304,6 +403,25 @@ HK.page(() => {
     });
     ctx.globalAlpha = 1;
   }
+  // a picture on the footprint; its border keeps the owner (yellow once contested)
+  function badge(name, x, y, color) {
+    const img = HKIcons.image('building', name);
+    if (!img) return;
+    const [cx, cy] = P(x, y), side = Math.round(Math.max(11, Math.min(34, bsize(name) * A.s * 1.4))), l = Math.round(cx - side / 2), t = Math.round(cy - side / 2);
+    ctx.globalAlpha = 1; ctx.drawImage(img, l, t, side, side);
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.strokeRect(l - 0.5, t - 0.5, side + 1, side + 1);
+  }
+  // after every footprint, small before large, so a castle is not hidden under a house. Farms stay as tiles.
+  function buildingIcons() {
+    const list = [];
+    [1, 2].forEach(p => {
+      if (!S.show[p]) return;
+      const arr = buildsP[p], hi = upper(arr, S.t, 't');
+      for (let i = 0; i < hi; i++) if (arr[i].name !== 'Farm') list.push(arr[i]);
+    });
+    list.sort((a, b) => bsize(a.name) - bsize(b.name) || a.t - b.t);
+    list.forEach(e => { const ct = contestAt.get(bkey(e)); badge(e.name, e.x, e.y, ct != null && ct <= S.t ? COL.yellow : PCOL[e.p]); });
+  }
   function buildings() {
     [1, 2].forEach(p => {
       if (!S.show[p]) return;
@@ -315,23 +433,28 @@ HK.page(() => {
         else if (e.c === 'tech' || e.name === 'Town Center') { ctx.globalAlpha = 1; quad(e.x, e.y, sz * 0.92); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.fill(); }
         else { ctx.globalAlpha = 0.32; quad(e.x, e.y, sz * 0.9); ctx.fill(); }
         if (recent) { ctx.globalAlpha = 1; ctx.strokeStyle = COL.yellow; quad(e.x, e.y, sz * 1.5); ctx.stroke(); }
+        const ct = contestAt.get(bkey(e));
+        if (ct != null && ct <= S.t) { ctx.globalAlpha = 1; ctx.strokeStyle = COL.yellow; ctx.lineWidth = 1.5; quad(e.x, e.y, sz * 0.92); ctx.stroke(); }
       }
     });
     ctx.globalAlpha = 1;
   }
   // fog: tiles NOT yet seen by any shown player are darkened. One pixel per tile, drawn through the tile transform.
   const VIS = K.vision(), fogC = document.createElement('canvas'); fogC.width = DIM; fogC.height = DIM;
-  let fogKey = '';
-  function fog() {
+  let fogKey = '', fogAlphaBuf = null;
+  function updateFog() {
     const sec = Math.floor(S.t / 1000), key = sec + '|' + S.show[1] + S.show[2];
-    if (key !== fogKey) {
-      fogKey = key; const fc = fogC.getContext('2d'), img = fc.createImageData(DIM, DIM);
-      for (let i = 0; i < DIM * DIM; i++) {
-        const seen = [1, 2].some(p => S.show[p] && VIS[p] && VIS[p][i] <= sec);
-        if (!seen) img.data[i * 4 + 3] = 170;                       // black, ~67% opaque
-      }
-      fc.putImageData(img, 0, 0);
+    if (key === fogKey) return;
+    fogKey = key; const fc = fogC.getContext('2d'), img = fc.createImageData(DIM, DIM);
+    fogAlphaBuf = new Uint8Array(DIM * DIM);
+    for (let i = 0; i < DIM * DIM; i++) {
+      const seen = [1, 2].some(p => S.show[p] && VIS[p] && VIS[p][i] <= sec);
+      if (!seen) { img.data[i * 4 + 3] = 170; fogAlphaBuf[i] = 170; }   // black, ~67% opaque
     }
+    fc.putImageData(img, 0, 0);
+  }
+  function fog() {
+    updateFog();
     ctx.save(); ctx.setTransform(dpr * A.a, dpr * A.b, dpr * A.c, dpr * A.d, dpr * A.e, dpr * A.f);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(fogC, 0, 0); ctx.restore();
   }
@@ -344,32 +467,139 @@ HK.page(() => {
       if (p) { ctx.fillStyle = PCOL[p]; ctx.fill(); }
     });
   }
+  const hashName = n => /^#\d+$/.test(n);
+  function tcParts(objects) {
+    const tcs = objects.filter(o => o.name === 'Town Center');
+    const parent = tcs.map((_, i) => i);
+    const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+    for (let i = 0; i < tcs.length; i++) for (let j = i + 1; j < tcs.length; j++) {
+      if (Math.hypot(tcs[i].x - tcs[j].x, tcs[i].y - tcs[j].y) <= 1.5) {
+        const a = find(i), b = find(j); if (a !== b) parent[a] = b;
+      }
+    }
+    const groups = new Map();
+    tcs.forEach((o, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(o); });
+    return [...groups.values()].map(parts => ({
+      x: parts.reduce((s, o) => s + o.x, 0) / parts.length,
+      y: parts.reduce((s, o) => s + o.y, 0) / parts.length,
+      parts,
+    }));
+  }
+  function drawnStarts(pl) {
+    const comps = tcParts(pl.objects), absorbed = new Set();
+    comps.forEach(c => c.parts.forEach(p => {
+      absorbed.add(p);
+      pl.objects.forEach(o => { if (o !== p && hashName(o.name) && o.x === p.x && o.y === p.y) absorbed.add(o); });
+    }));
+    return { comps, dots: pl.objects.filter(o => !absorbed.has(o) && o.name !== 'Town Center') };
+  }
+  function strikeAt(tx, ty, px) {
+    const [x, y] = P(tx, ty);
+    ctx.save(); ctx.globalAlpha = 1; ctx.strokeStyle = COL.yellow; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x - px, y - px); ctx.lineTo(x + px, y + px); ctx.moveTo(x + px, y - px); ctx.lineTo(x - px, y + px); ctx.stroke();
+    ctx.restore();
+  }
+  function deletedBy(id) { return id != null && deletedAt.has(id) && deletedAt.get(id) <= S.t ? deletedAt.get(id) : null; }
   function starts() {
     M.players.forEach(pl => {
       if (!S.show[pl.n]) return;
-      ctx.fillStyle = PCOL[pl.n]; ctx.strokeStyle = PCOL[pl.n];
-      pl.objects.forEach(o => {
+      const { comps, dots } = drawnStarts(pl);
+      ctx.strokeStyle = PCOL[pl.n]; ctx.fillStyle = PCOL[pl.n];
+      comps.forEach(c => {
+        ctx.globalAlpha = 1; ctx.lineWidth = 2; quad(c.x, c.y, bsize('Town Center')); ctx.stroke();
+        const gone = c.parts.map(p => deletedBy(p.id)).find(t => t != null);
+        if (gone != null) strikeAt(c.x, c.y, 8);
+      });
+      dots.forEach(o => {
         const [x, y] = P(o.x, o.y);
-        if (o.name === 'Town Center') { ctx.globalAlpha = 1; ctx.lineWidth = 2; quad(o.x, o.y, 3.6); ctx.stroke(); }
-        else { ctx.globalAlpha = 0.7; ctx.fillRect(x - 1.5, y - 1.5, 3, 3); }
+        ctx.globalAlpha = 0.7; ctx.fillStyle = PCOL[pl.n]; ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        if (deletedBy(o.id) != null) strikeAt(o.x, o.y, 5);
       });
       const [sx, sy] = P(pl.start[0], pl.start[1]);
       ctx.globalAlpha = 1; ctx.font = '700 11px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = PCOL[pl.n];
       ctx.fillText(`${pl.name} · ${pl.civ}`, sx, sy - 26);
     });
     ctx.globalAlpha = 1;
   }
+  function gaiaLayer() {
+    (M.gaia || []).forEach(g => {
+      const [x, y] = P(g.x, g.y);
+      const ordered = gaiaOrdered.has(g.id) && gaiaOrdered.get(g.id) <= S.t;
+      const color = g.c === 'gold' ? COL.yellow : g.c === 'stone' ? COL.dim : g.c === 'hostile' ? COL.text : COL.amber;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1; ctx.globalAlpha = 1;
+      if (g.c === 'hostile') {
+        ctx.beginPath(); ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke();
+        if (ordered) ctx.fillRect(x - 1, y - 1, 2, 2);
+      } else if (ordered) ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      else ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function paths() {
+    if (S.chainId == null) return;
+    const ev = chainOf(S.chainId).filter(e => e.x !== undefined && e.t <= S.t);
+    if (!ev.length) return;
+    ctx.lineWidth = 1.25; ctx.globalAlpha = 0.9; ctx.beginPath();
+    ev.forEach((e, i) => { const [x, y] = P(e.x, e.y); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.strokeStyle = PCOL[ev[ev.length - 1].p] || COL.text; ctx.stroke();
+    const [lx, ly] = P(ev[ev.length - 1].x, ev[ev.length - 1].y);
+    ctx.strokeStyle = COL.yellow; ctx.lineWidth = 1.5; ctx.strokeRect(lx - 4, ly - 4, 8, 8);
+    ctx.globalAlpha = 1;
+  }
 
+  let heatKey = '', heatImg = null, heatSent = '', fogSent = '';
+  function heatComposite() {
+    const key = [S.t, S.show[1], S.show[2], S.win ? 1 : 0, S.winMs, L.cheat ? 1 : 0, L.oheat ? 1 : 0].join(':');
+    if (key === heatKey) return heatImg;
+    const layers = [];
+    if (L.cheat) { const c = cameraLayer(); if (c) layers.push(c); }
+    if (L.oheat) orderLayers().forEach(layer => layers.push(layer));
+    heatImg = layers.length ? HKMapGL.composite(DIM, layers.map(layer => ({
+      grid: layer.grid, rgb: HKMapGL.parseHex(layer.hex), max: layer.max,
+    }))) : null;
+    heatKey = key;
+    return heatImg;
+  }
+  function drawGround() {
+    if (!GL || GL.lost) return false;
+    try {
+      let fogOn = false, heatOn = false;
+      if (L.fog) {
+        updateFog();
+        if (fogKey !== fogSent && fogAlphaBuf) { GL.setFog(fogAlphaBuf); fogSent = fogKey; }
+        fogOn = true;
+      }
+      if (L.cheat || L.oheat) {
+        const img = heatComposite();
+        if (img) {
+          if (heatKey !== heatSent) { GL.setHeat(img); heatSent = heatKey; }
+          heatOn = true;
+        }
+      }
+      GL.draw({ faces: S.iso, fog: fogOn, heat: heatOn });
+      return true;
+    } catch (err) {
+      console.error(err);
+      destroyGl();
+      return false;
+    }
+  }
   function draw() {
+    const glDrew = drawGround();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(terrainLayer(), 0, 0);
+    if (!glDrew) ctx.drawImage(terrainLayer(), 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (L.fog) fog();
-    if (L.cheat) cameraHeat();
-    if (L.oheat) orderHeat();
+    if (!glDrew && L.fog) fog();
+    if (!glDrew && L.cheat) cameraHeat();
+    if (!glDrew && L.oheat) orderHeat();
+    if (L.paths) paths();
     if (L.gather) gatherPts();
     if (L.build) buildings();
-    if (L.start) starts();
+    if (L.gaia) gaiaLayer();
+    if (L.build && S.icons) buildingIcons();
+    if (L.start && S.icons) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => badge('Town Center', c.x, c.y, PCOL[pl.n])); });
+    if (L.start) starts();          // after the icons: the player's name stays readable
     if (L.relics) relics();
     if (L.dots) orderDots();
     if (L.ctrail) cameraTrail();
@@ -403,20 +633,93 @@ HK.page(() => {
     });
     document.getElementById('readout').innerHTML = h;
   }
-  function hoverInfo() {
-    const el = document.getElementById('hover');
-    if (!S.hover) { el.innerHTML = '<span class="dim">hover the map</span>'; return; }
-    const [x, y] = S.hover;
-    if (x < 0 || y < 0 || x >= DIM || y >= DIM) { el.innerHTML = '<span class="dim">off map</span>'; return; }
-    const i = Math.floor(y) * DIM + Math.floor(x), cls = ['grass', 'forest', 'water', 'beach', 'other'][M.terrain[i]];
+  function nearestBuilding(x, y) {
     let best = null, bd = 3.2;
     [1, 2].forEach(p => buildsP[p].forEach(e => { if (e.t > S.t) return; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }));
+    return best;
+  }
+  function nearestStart(x, y) {
+    let best = null, bd = 2;
+    M.players.forEach(pl => {
+      if (!S.show[pl.n]) return;
+      const drawn = drawnStarts(pl);
+      drawn.comps.forEach(c => { const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = { kind: 'tc', c }; } });
+      drawn.dots.forEach(o => { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = { kind: 'dot', o }; } });
+    });
+    return best;
+  }
+  function nearestGaia(x, y) {
+    let best = null, bd = 1.2;
+    (M.gaia || []).forEach(g => { const d = Math.hypot(g.x - x, g.y - y); if (d < bd) { bd = d; best = g; } });
+    return best;
+  }
+  function nearestDot(x, y) {
+    let best = null, bd = 1.4;
+    [1, 2].forEach(p => {
+      if (!S.show[p]) return;
+      const arr = ordersP[p], hi = upper(arr, S.t, 't'), lo = upper(arr, S.t - 45000, 't');
+      for (let i = lo; i < hi; i++) {
+        const e = arr[i];
+        if (!e.ids || !e.ids.length) continue;
+        const d = Math.hypot(e.x - x, e.y - y);
+        if (d < bd) { bd = d; best = e; }
+      }
+    });
+    return best;
+  }
+  let idKey = '';
+  function idPick(e) {
+    const box = document.getElementById('idpick'), key = e && e.ids ? e.t + ':' + e.ids.join(',') : '';
+    if (key === idKey) return;
+    idKey = key; box.replaceChildren();
+    if (!e || !e.ids || !e.ids.length) return;
+    const note = document.createElement('div');
+    note.className = 'dim';
+    note.textContent = 'choose an id · commands, not a position';
+    box.appendChild(note);
+    e.ids.forEach(id => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'id ' + id;
+      b.onclick = () => selectId(id);
+      box.appendChild(b);
+    });
+  }
+  function hoverInfo() {
+    const el = document.getElementById('hover');
+    if (!S.hover) { el.innerHTML = '<span class="dim">hover the map</span>'; idPick(null); return; }
+    const [x, y] = S.hover;
+    if (x < 0 || y < 0 || x >= DIM || y >= DIM) { el.innerHTML = '<span class="dim">off map</span>'; idPick(null); return; }
+    const i = Math.floor(y) * DIM + Math.floor(x), cls = ['grass', 'forest', 'water', 'beach', 'other'][M.terrain[i]];
+    const name = tileName(i);
+    const best = nearestBuilding(x, y), st = nearestStart(x, y), ga = nearestGaia(x, y), dot = nearestDot(x, y);
     const sv = [1, 2].map(p => { const v = VIS[p] ? VIS[p][i] : 65535; return `${tag(p)} <span class="${v <= S.t / 1000 ? 'val' : 'dim'}">${v === 65535 ? 'never' : fmt(v * 1000)}</span>`; }).join(' · ');
     const rl = (M.relics || []).find(r => Math.hypot(r.x - x, r.y - y) < 2);
-    el.innerHTML = `<div><span class="lbl">tile</span> <span class="val">${Math.floor(x)},${Math.floor(y)}</span> <span class="dim">· ${cls} · elev ${M.elev[i]}</span></div>` +
+    let building = '<div class="dim">no building nearby</div>';
+    if (best) {
+      const ct = contestAt.get(bkey(best));
+      building = (ct != null && ct <= S.t)
+        ? `<div>${esc(contestText(ct))}</div>`
+        : `<div>placed ${esc(best.name)} · ordered ${fmt(best.t)}</div>`;
+    }
+    let start = '';
+    if (st && st.kind === 'dot') {
+      const dt = deletedBy(st.o.id);
+      if (dt != null) start = `<div>deleted ${fmt(dt)} · a DELETE command named this id</div>`;
+    } else if (st && st.kind === 'tc') {
+      const gone = st.c.parts.map(p => deletedBy(p.id)).find(t => t != null);
+      if (gone != null) start = `<div>deleted ${fmt(gone)} · a DELETE command named this id</div>`;
+    }
+    let gaia = '';
+    if (ga) {
+      const ot = gaiaOrdered.get(ga.id);
+      const when = ot != null && ot <= S.t ? `ordered ${fmt(ot)} · ` : '';
+      gaia = `<div>${esc(ga.c)} · ${when}still drawn</div>`;
+    }
+    el.innerHTML = `<div><span class="lbl">tile</span> <span class="val">${Math.floor(x)},${Math.floor(y)}</span> <span class="dim">· ${cls}${name ? ' · ' + esc(name) : ''} · elev ${M.elev[i]}</span></div>` +
       `<div><span class="lbl">first seen</span> ${sv}</div>` +
       (rl ? `<div><span class="lbl">relic</span> ${rl.orders.length ? rl.orders.map(o => `${tag(o.p)} ${o.k === 'GATHER_POINT' ? 'rally' : 'order'} <span class="val">${fmt(o.t)}</span>`).join(' · ') : '<span class="dim">never ordered</span>'}</div>` : '') +
-      (best ? `<div><span class="lbl">nearest</span> ${tag(best.p)} <span class="val">${best.name}</span> <span class="dim">@ ${fmt(best.t)}</span></div>` : '<div class="dim">no building nearby</div>');
+      gaia + start + building;
+    idPick(dot);
   }
   function relicUI() {
     const R = M.relics || [], ords = R.flatMap(r => r.orders.map(o => ({ ...o, r }))).sort((a, b) => a.t - b.t);
@@ -426,11 +729,17 @@ HK.page(() => {
       '<div class="dim" style="font-size:10px;margin-top:4px">orders only: pickups and deposits are not recorded · click to jump</div>';
     el.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { setT(+d.dataset.t); L.relics = true; layersUI(); });
   }
+  let hasIcons = false;
   function legend() {
     document.getElementById('legend').innerHTML =
       `<div>${tag(1)} ■ eco ░ · ■ military █ · ▢ tech/TC</div><div>${tag(2)} same marks · yellow ring = placed &lt; 4s ago</div>` +
       `<div>◇ relic · ◆ filled = a player ordered it${L.fog ? ' · dark = unexplored by shown players (LOS model)' : ''}</div>` +
-      `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>`;
+      (L.gaia ? '<div>gaia · amber food/hunt · yellow gold · dim stone · cross hostile · filled = ordered · still drawn</div>' : '') +
+      (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
+      '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
+      `<div>${GL && !GL.lost ? 'ground · webgl2' : 'ground · canvas'}${GL && !GL.lost && S.iso ? ' · elevation step · footprint stays' : ''}</div>` +
+      `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>` +
+      (hasIcons && S.icons ? '<div>icons © Microsoft Corporation · not endorsed by Microsoft</div>' : '');
   }
   function layersUI() {
     const box = document.getElementById('layers'); box.innerHTML = '';
@@ -441,12 +750,19 @@ HK.page(() => {
         g.onclick = () => { ls.forEach(x => { L[x.id] = !on; }); layersUI(); }; box.appendChild(g);
       }
       const d = document.createElement('div'); d.className = 'layer' + (L[l.id] ? '' : ' off');
-      d.innerHTML = `<span><span class="k">${i + 1}</span> ${l.name}</span><span>${L[l.id] ? '[x]' : '[ ]'}</span>`;
+      const key = i < 9 ? `<span class="k">${i + 1}</span> ` : '';
+      d.innerHTML = `<span>${key}${l.name}</span><span>${L[l.id] ? '[x]' : '[ ]'}</span>`;
       d.onclick = () => { L[l.id] = !L[l.id]; layersUI(); };
       box.appendChild(d);
     });
+    const bGl = document.getElementById('bGl');
+    const glOn = !!(GL && !GL.lost);
+    bGl.textContent = glOn ? '[ gl ]' : '[ 2d ]';
+    bGl.setAttribute('aria-pressed', glOn ? 'true' : 'false');
+    bGl.title = glOn ? 'ground is webgl2' : 'ground is the 2d canvas';
     document.getElementById('bProj').textContent = S.iso ? '[ iso ]' : '[ top ]';
     document.getElementById('bMode').textContent = S.win ? '[ window ]' : '[ cumulative ]';
+    document.getElementById('bIcons').textContent = S.icons ? '[ icons ]' : '[ shapes ]';
     [1, 2].forEach(p => { const b = document.getElementById('bP' + p); b.textContent = (S.show[p] ? '[x] ' : '[ ] ') + K.pname(p); b.style.color = S.show[p] ? PCOL[p] : COL.dim; });
     legend();
   }
@@ -460,7 +776,7 @@ HK.page(() => {
     if (S.playing) { setT(S.t + dt * SPEEDS[S.si]); if (S.t >= M.duration) play(false); }
     draw(); readout(); if (window.chatTick) window.chatTick();
     document.getElementById('clock').textContent = fmt(S.t);
-    K.status(flash || (S.playing ? '▶ playing' : '❚❚ paused'), `${fmt(S.t)}${HKSpoil.lengthHidden() ? '' : ' / ' + fmt(M.duration)} · ${SPEEDS[S.si]}× · ${M.players.map(p => p.name).join(' vs ')}`);
+    K.status(flash || chainMsg || (S.playing ? '▶ playing' : '❚❚ paused'), `${fmt(S.t)}${HKSpoil.lengthHidden() ? '' : ' / ' + fmt(M.duration)} · ${SPEEDS[S.si]}× · ${M.players.map(p => p.name).join(' vs ')}`);
     requestAnimationFrame(frame);
   }
   function play(on) { S.playing = on; const b = document.getElementById('bPlay'); b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'pause' : 'play'); if (on && S.t >= M.duration) setT(0); }
@@ -479,7 +795,7 @@ HK.page(() => {
   let flash = '', flashTimer = 0;
   function say(msg) { flash = msg; clearTimeout(flashTimer); flashTimer = setTimeout(() => { flash = ''; }, 4000); }
   async function copyLink() {
-    const hash = `t=${Math.floor(S.t / 1000)}&l=${LAYERS.filter(l => L[l.id]).map(l => l.id).join(',')}${S.iso ? '' : '&v=top'}${S.win ? '' : '&m=cum'}`;
+    const hash = `t=${Math.floor(S.t / 1000)}&l=${LAYERS.filter(l => L[l.id]).map(l => l.id).join(',')}${S.iso ? '' : '&v=top'}${S.win ? '' : '&m=cum'}${S.icons ? '' : '&ic=0'}`;
     const shared = HK.publicLink('map.html', hash), link = shared || new URL(K.url('map.html', hash), location.href).href;
     history.replaceState(null, '', '#' + hash);                     // also in the address bar, if the clipboard refuses
     try { await navigator.clipboard.writeText(link); say(`✓ link to ${fmt(S.t)} copied${shared ? '' : ' (opens on this computer only)'}`); }
@@ -489,10 +805,23 @@ HK.page(() => {
   document.getElementById('bPlay').onclick = () => play(!S.playing);
   document.getElementById('bSpeed').onclick = () => { S.si = (S.si + 1) % SPEEDS.length; document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; legend(); };
   document.getElementById('bProj').onclick = () => { S.iso = !S.iso; layout(); layersUI(); };
+  document.getElementById('bGl').onclick = () => {
+    setGlPref(!(GL && !GL.lost));
+    mountGl();
+    layout();
+    layersUI();
+  };
   document.getElementById('bMode').onclick = () => { S.win = !S.win; layersUI(); };
+  document.getElementById('bIcons').onclick = () => { S.icons = !S.icons; layersUI(); };
+  HKIcons.ready.then(i => { hasIcons = !!i; document.getElementById('bIcons').hidden = !i; legend(); });   // no icons here: no button
   [1, 2].forEach(p => document.getElementById('bP' + p).onclick = () => { S.show[p] = !S.show[p]; layersUI(); });
   cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.hover = unP(e.clientX - r.left, e.clientY - r.top); hoverInfo(); });
   cv.addEventListener('mouseleave', () => { S.hover = null; hoverInfo(); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), [x, y] = unP(e.clientX - r.left, e.clientY - r.top);
+    const hit = nearestDot(x, y);
+    if (hit) selectId(hit.ids[0]);
+  });
   window.addEventListener('resize', layout);
   window.addEventListener('keydown', e => {
     const k = e.key;
@@ -502,9 +831,10 @@ HK.page(() => {
     else if (k === 'c' && !e.ctrlKey && !e.metaKey) copyLink();
     else if (k === ']') { S.si = Math.min(SPEEDS.length - 1, S.si + 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
     else if (k === '[') { S.si = Math.max(0, S.si - 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
-    else if (k >= '1' && k <= String(LAYERS.length)) { const l = LAYERS[+k - 1]; L[l.id] = !L[l.id]; layersUI(); }
+    else if (k >= '1' && k <= '9' && +k <= LAYERS.length) { const l = LAYERS[+k - 1]; L[l.id] = !L[l.id]; layersUI(); }
     else if (k === 'i') { S.iso = !S.iso; layout(); layersUI(); }
     else if (k === 'w') { S.win = !S.win; layersUI(); }
+    else if (k === 'b' && !e.ctrlKey && !e.metaKey) { S.icons = !S.icons; layersUI(); }
     else if (k === 'k') { S.show[1] = !S.show[1]; layersUI(); }
     else if (k === 'f') { S.show[2] = !S.show[2]; layersUI(); }
   });
@@ -530,11 +860,34 @@ HK.page(() => {
     });
   }
 
+  function destroyGl() {
+    if (GL && GL.drop) GL.drop();
+    GL = null;
+    cvgl.hidden = true;
+    fogSent = '';
+    heatKey = '';
+    heatSent = '';
+  }
+  function mountGl() {
+    destroyGl();
+    if (!glPref() || !window.HKMapGL || !M.terrain || !M.elev) return;
+    const next = HKMapGL.create(cvgl);
+    if (!next) return;
+    const built = HKMapGL.buildTerrain(DIM, M.terrain, M.elev, (c, el) => {
+      const rgb = HKMapGL.parseHex(tileColor(c, el));
+      return [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
+    });
+    next.setTerrain(built, DIM);
+    GL = next;
+    cvgl.hidden = false;
+  }
   K.boot(K.bootLines('map'), () => {
     const hp = new URLSearchParams(location.hash.slice(1));            // #t=1500&l=oheat,build&v=top&m=cum
     if (hp.has('l')) { const on = hp.get('l').split(','); LAYERS.forEach(l => { L[l.id] = on.includes(l.id); }); }
     if (hp.get('v') === 'top') S.iso = false;
     if (hp.get('m') === 'cum') S.win = false;
+    mountGl();
+    if (hp.get('ic') === '0') S.icons = false;
     layout(); layersUI(); ticks(); relicUI();
     const h = K.hashT(); setT(h !== null ? h : M.duration * 0.5);
     requestAnimationFrame(frame);

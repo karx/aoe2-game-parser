@@ -1,6 +1,6 @@
 {
   "name": "aoe2-hawkeye",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "Age of Empires II DE replay review: a local library of your 1v1 games with map layers and time-flow charts.",
   "keywords": ["aoe2", "age-of-empires", "replay", "aoe2record", "analysis"],
   "license": "MIT",
@@ -22,7 +22,7 @@
   "scripts": {
     "start": "node bin/hawkeye.js",
     "prepack": "node lib/bundle.js",
-    "test": "node --test test/share.test.mjs test/spoilers.test.mjs",
+    "test": "node --test test/share.test.mjs test/spoilers.test.mjs test/map-gl.test.mjs test/notes.test.mjs",
     "smoke": "node test/smoke.mjs"
   },
   "dependencies": {

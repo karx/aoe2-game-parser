@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hawkeye — __HANDLE__: season review</title>
+<meta name="description" content="__HANDLE__’s Age of Empires II DE 1v1 games read three ways: as a feature, as statistics and as coaching notes. Built from replay commands.">
+<link rel="stylesheet" href="../../assets/common.css">
+<style>
+  html, body { overflow: auto; height: auto; }
+  #wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px 40px; }
+  header.top { border-bottom: 1px solid var(--border); background: var(--panel); padding: 6px 16px; display: flex; gap: 12px; align-items: center; }
+  header.top .brand { color: var(--orange); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-size: 20px; letter-spacing: .04em; color: var(--yellow); margin: 14px 0 4px; font-weight: 700; }
+  .dek { color: var(--text); margin: 0 0 14px; max-width: 70ch; }
+  .tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--border); margin: 14px 0; padding-bottom: 4px; }
+  .tabs button { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; color: var(--dim); padding: 2px 0; }
+  .tabs button.on { color: var(--orange); border-bottom: 1px solid var(--orange); }
+  .card { border: 1px solid var(--border); background: var(--card); padding: 10px 12px; margin: 10px 0; }
+  .stat { display: flex; justify-content: space-between; gap: 12px; border-left: 2px solid var(--orange); padding: 2px 8px; margin: 8px 0; background: var(--panel); }
+  .stat .v { color: var(--yellow); font-weight: 700; text-align: right; }
+  p { margin: 6px 0; max-width: 72ch; line-height: 1.5; }
+  section.s { margin: 20px 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+  .kpis .card { margin: 0; }
+  .kpis b { display: block; color: var(--yellow); font-size: 18px; }
+  .cav { color: var(--dim); font-size: 11px; }
+  .cav li { margin: 2px 0; }
+  svg text { fill: var(--dim); font: 9px var(--font); }
+  .note { border: 1px solid var(--border); padding: 6px 10px; color: var(--dim); font-size: 11px; margin: 12px 0; }
+  @media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">Hawkeye</a><a class="dim" href="../index.html">players</a><span class="dim">__HANDLE__</span><span class="dim" style="margin-left:auto">built from replay commands</span></header>
+<div id="wrap">
+  <div class="card" id="gate" hidden><p><b>This report states results</b>: wins, losses and game lengths, for every game. Nothing here is shown until you ask.</p>
+    <p><button type="button" id="reveal" class="tabs-btn">[ show results ]</button></p></div>
+  <div id="report" hidden>
+  <h1 id="h1"></h1>
+  <p class="dek" id="dek"></p>
+  <div class="kpis" id="kpis"></div>
+  <h2>Calendar</h2>
+  <div class="card"><svg id="cal" width="100%" viewBox="0 0 840 138" role="img" aria-label="Calendar of days played, coloured by that day's record"></svg>
+    <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> more wins · <span style="color:var(--amber)">■</span> level · <span style="color:var(--dim)">■</span> more losses · empty = no games · click a day</div>
+    <div id="day" style="margin-top:6px;min-height:16px"></div></div>
+  <h2>Every game</h2>
+  <div class="card"><svg id="strip" width="100%" viewBox="0 0 840 170" role="img" aria-label="Army queued minus opponent army queued, per game in date order"></svg>
+    <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> won · <span style="color:var(--dim)">■</span> lost · bar = army queued minus opponent's, game by game in date order</div></div>
+  <h2>Army gap vs game length</h2>
+  <div class="card"><svg id="sc" width="100%" viewBox="0 0 840 220" role="img" aria-label="Army queued gap against game length"></svg>
+    <div class="dim" style="font-size:10px">x = game length (min) · y = army queued minus opponent's · each dot is a game</div></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="voice"></div>
+  <div class="note" id="note">Result means who resigned, the only outcome a replay records. “Queued” is production orders, not units alive. Replays hold commands, not state: no resources, kills or positions. <span id="n"></span> games, so read patterns as hypotheses. Opponents are not named here.</div>
+  </div>
+</div>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const G = D.games, W = G.filter(g => g.result === 'win').length;
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+$('h1').textContent = D.player + ': ' + G.length + ' games of 1v1, read three ways';
+$('n').textContent = G.length;
+const gate = () => { const st = (() => { try { return JSON.parse(localStorage.getItem('hk-spoilers')); } catch (e) { return null; } })(), q = new URLSearchParams(location.search).get('spoilers');
+  const open = q ? q === 'show' : !!st && st.mode === 'show';
+  $('gate').hidden = open; $('report').hidden = !open; };
+$('reveal').onclick = () => { $('gate').hidden = true; $('report').hidden = false; };
+gate();
+$('dek').textContent = G.length + ' one-on-one games, ' + G[0].date.slice(0, 10) + ' to ' + G[G.length - 1].date.slice(0, 10) + '. One dataset, three analysts working separately: a feature writer, a statistician and a coach.';
+[[W + ' / ' + G.length, 'games won (' + Math.round(100 * W / G.length) + '%)'],
+ [(G.reduce((s, g) => s + g.min, 0) / 60).toFixed(1) + ' h', 'of game time'],
+ [Math.max.apply(null, G.map(g => g.min)).toFixed(1) + ' min', 'longest game'],
+ [G.filter(g => g.me.vil > g.opp.vil).length + ' / ' + G.length, 'more villagers queued']].forEach(k => {
+  const c = mk('div', 'card'); c.append(mk('b', '', k[0]), mk('span', 'dim', k[1])); $('kpis').append(c); });
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+(function calendar() {
+  const s = $('cal'), by = {};
+  G.forEach(g => { (by[g.date.slice(0, 10)] = by[g.date.slice(0, 10)] || []).push(g); });
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const a = G[0].date.slice(0, 10), z = G[G.length - 1].date.slice(0, 10);
+  const start = new Date(a + 'T12:00:00'); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const end = new Date(z + 'T12:00:00'), cs = 14, gap = 2, x0 = 24, y0 = 16;
+  let sel = null, lastM = -1;
+  ['Mon', 'Wed', 'Fri'].forEach((t, i) => { const e = el('text', { x: 0, y: y0 + i * 2 * (cs + gap) + 10 }, s); e.textContent = t; });
+  for (let d = new Date(start), w = 0; d <= end; d.setDate(d.getDate() + 1)) {
+    const wi = Math.floor((d - start) / 864e5 / 7), di = (d.getDay() + 6) % 7, k = iso(d), gs = by[k];
+    if (di === 0 && d.getMonth() !== lastM) { lastM = d.getMonth(); const t = el('text', { x: x0 + wi * (cs + gap), y: 10 }, s); t.textContent = d.toLocaleString('en', { month: 'short' }); }
+    if (d < new Date(a + 'T00:00:00')) continue;
+    const w_ = gs ? gs.filter(g => g.result === 'win').length : 0, l_ = gs ? gs.length - w_ : 0;
+    const col = !gs ? 'none' : w_ > l_ ? '#00ff88' : w_ < l_ ? '#445544' : '#ffaa00';
+    const r = el('rect', { x: x0 + wi * (cs + gap), y: y0 + di * (cs + gap), width: cs, height: cs, fill: col, stroke: gs ? col : '#1e1e00', style: gs ? 'cursor:pointer' : '' }, s);
+    el('title', {}, r).textContent = k + (gs ? ' · ' + gs.length + ' games · ' + w_ + 'W ' + l_ + 'L' : ' · no games');
+    if (gs) r.onclick = () => { if (sel) sel.setAttribute('stroke', sel.getAttribute('fill')); sel = r; r.setAttribute('stroke', '#e8e000');
+      const box = $('day'); box.replaceChildren(mk('div', 'lbl', k + ' · ' + w_ + 'W ' + l_ + 'L'));
+      gs.forEach(g => { const row = mk('div', '', g.date.slice(11) + '  ' + g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + g.min + ' min · ');
+        const rs = mk('span', g.result === 'win' ? '' : 'dim', g.result); if (g.result === 'win') rs.style.color = 'var(--green)'; row.append(rs); box.append(row); }); };
+  }
+})();
+(function strip() {
+  const s = $('strip'), w = 840, mid = 85, n = G.length, bw = w / n;
+  const d = G.map(g => g.me.army - g.opp.army), m = Math.max.apply(null, d.map(Math.abs)) || 1;
+  el('line', { x1: 0, x2: w, y1: mid, y2: mid, stroke: '#1e1e00' }, s);
+  G.forEach((g, i) => { const h = Math.abs(d[i]) / m * 70, y = d[i] >= 0 ? mid - h : mid;
+    const r = el('rect', { x: i * bw + 2, y: y, width: bw - 4, height: Math.max(h, 1), fill: g.result === 'win' ? '#00ff88' : '#445544' }, s);
+    el('title', {}, r).textContent = g.date.slice(0, 10) + ' · ' + g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + g.min + ' min · ' + g.result + ' · army ' + g.me.army + ' v ' + g.opp.army; });
+  [0, n - 1].forEach(i => { const t = el('text', { x: i ? w : 0, y: 165, 'text-anchor': i ? 'end' : 'start' }, s); t.textContent = G[i].date.slice(0, 10); });
+})();
+(function scatter() {
+  const s = $('sc'), L = 36, R = 830, T = 10, B = 190, xm = Math.max.apply(null, G.map(g => g.min)) + 2;
+  const d = G.map(g => g.me.army - g.opp.army), dm = Math.max.apply(null, d.map(Math.abs)) + 10;
+  const X = v => L + v / xm * (R - L), Y = v => (T + B) / 2 - v / dm * ((B - T) / 2);
+  el('line', { x1: L, x2: R, y1: Y(0), y2: Y(0), stroke: '#1e1e00' }, s);
+  el('line', { x1: L, x2: L, y1: T, y2: B, stroke: '#1e1e00' }, s);
+  [0, 20, 40, 60].forEach(v => { const t = el('text', { x: X(v), y: 205, 'text-anchor': 'middle' }, s); t.textContent = v + 'm'; });
+  [-100, 0, 100].forEach(v => { if (Math.abs(v) < dm) { const t = el('text', { x: L - 4, y: Y(v) + 3, 'text-anchor': 'end' }, s); t.textContent = v; } });
+  G.forEach((g, i) => { const c = el('circle', { cx: X(g.min), cy: Y(d[i]), r: 4, fill: g.result === 'win' ? '#00ff88' : 'none', stroke: g.result === 'win' ? '#00ff88' : '#445544' }, s);
+    el('title', {}, c).textContent = g.date.slice(0, 10) + ' · ' + g.me.civ + ' · ' + g.min + ' min · ' + g.result; });
+})();
+const tabs = $('tabs'); let cur = 0;
+function show(i) {
+  cur = i; [].forEach.call(tabs.children, (b, j) => b.classList.toggle('on', j === i));
+  const v = D.voices[i], box = $('voice'); box.replaceChildren();
+  box.append(mk('div', 'lbl', v.persona), mk('h1', '', v.headline), mk('p', 'dek', v.dek));
+  v.sections.forEach(sec => {
+    const s = mk('section', 's'); s.append(mk('h2', '', sec.title));
+    if (sec.stat) { const st = mk('div', 'stat'); st.append(mk('span', '', sec.stat.label), mk('span', 'v', sec.stat.value)); s.append(st); }
+    sec.body.split(/\n\n+/).forEach(p => s.append(mk('p', '', p)));
+    if (sec.table) { const t = mk('table'); const h = mk('tr'); sec.table.cols.forEach(c => h.append(mk('th', '', c))); t.append(h);
+      sec.table.rows.forEach(r => { const tr = mk('tr'); r.forEach(c => tr.append(mk('td', '', c))); t.append(tr); }); s.append(t); }
+    box.append(s); });
+  const c = mk('ul', 'cav'); v.caveats.forEach(x => c.append(mk('li', '', x))); box.append(mk('h2', '', 'Caveats'), c);
+}
+D.voices.forEach((v, i) => { const b = mk('button', '', v.persona); b.type = 'button'; b.onclick = () => show(i); tabs.append(b); });
+show(0);
+</script>
+</body>
+</html>

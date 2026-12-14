@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hawkeye — __HANDLE__: season review</title>
-<meta name="description" content="__HANDLE__’s Age of Empires II DE 1v1 games read three ways: as a feature, as statistics and as coaching notes. Built from replay commands.">
+<meta name="description" content="__HANDLE__’s Age of Empires II DE 1v1 games read several ways: as a feature, as statistics and as coaching notes. Built from replay commands.">
 <link rel="stylesheet" href="../../assets/common.css">
 <style>
   html, body { overflow: auto; height: auto; }
@@ -41,12 +41,18 @@
   <p class="dek" id="dek"></p>
   <div class="kpis" id="kpis"></div>
   <h2>Calendar</h2>
-  <div class="card"><svg id="cal" width="100%" viewBox="0 0 840 138" role="img" aria-label="Calendar of days played, coloured by that day's record"></svg>
+  <div class="card"><svg id="cal" width="100%" viewBox="0 0 880 138" role="img" aria-label="Calendar of days played, coloured by that day's record"></svg>
     <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> more wins · <span style="color:var(--amber)">■</span> level · <span style="color:var(--dim)">■</span> more losses · empty = no games · click a day</div>
     <div id="day" style="margin-top:6px;min-height:16px"></div></div>
   <h2>Every game</h2>
   <div class="card"><svg id="strip" width="100%" viewBox="0 0 840 170" role="img" aria-label="Army queued minus opponent army queued, per game in date order"></svg>
     <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> won · <span style="color:var(--dim)">■</span> lost · bar = army queued minus opponent's, game by game in date order</div></div>
+  <h2>Signals: wins vs losses</h2>
+  <div class="card"><table id="sig"></table>
+    <div class="dim" style="font-size:10px">median per game · proxies built from commands (orders, not units alive) · “by 15 min” counts only games that lasted that long · small samples, no causes</div></div>
+  <h2>Pressure per game</h2>
+  <div class="card"><svg id="prs" width="100%" viewBox="0 0 840 170" role="img" aria-label="Minutes of army orders toward the enemy start, per game"></svg>
+    <div class="dim" style="font-size:10px"><span style="color:var(--orange)">■</span> up: this player's orders landing within 28 tiles of the enemy start (minutes) · <span style="color:var(--cyan)">■</span> down: the opponent's, toward this player · a proxy for pressure, not for fights won</div></div>
   <h2>Army gap vs game length</h2>
   <div class="card"><svg id="sc" width="100%" viewBox="0 0 840 220" role="img" aria-label="Army queued gap against game length"></svg>
     <div class="dim" style="font-size:10px">x = game length (min) · y = army queued minus opponent's · each dot is a game</div></div>
@@ -61,14 +67,14 @@ const $ = id => document.getElementById(id);
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const G = D.games, W = G.filter(g => g.result === 'win').length;
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
-$('h1').textContent = D.player + ': ' + G.length + ' games of 1v1, read three ways';
+$('h1').textContent = D.player + ': ' + G.length + ' games of 1v1, read several ways';
 $('n').textContent = G.length;
 const gate = () => { const st = (() => { try { return JSON.parse(localStorage.getItem('hk-spoilers')); } catch (e) { return null; } })(), q = new URLSearchParams(location.search).get('spoilers');
   const open = q ? q === 'show' : !!st && st.mode === 'show';
   $('gate').hidden = open; $('report').hidden = !open; };
 $('reveal').onclick = () => { $('gate').hidden = true; $('report').hidden = false; };
 gate();
-$('dek').textContent = G.length + ' one-on-one games, ' + G[0].date.slice(0, 10) + ' to ' + G[G.length - 1].date.slice(0, 10) + '. One dataset, three analysts working separately: a feature writer, a statistician and a coach.';
+$('dek').textContent = G.length + ' one-on-one games, ' + G[0].date.slice(0, 10) + ' to ' + G[G.length - 1].date.slice(0, 10) + '. One dataset, ' + D.voices.length + ' analysts working separately, each from a different angle.';
 [[W + ' / ' + G.length, 'games won (' + Math.round(100 * W / G.length) + '%)'],
  [(G.reduce((s, g) => s + g.min, 0) / 60).toFixed(1) + ' h', 'of game time'],
  [Math.max.apply(null, G.map(g => g.min)).toFixed(1) + ' min', 'longest game'],
@@ -118,6 +124,36 @@ const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const 
   [-100, 0, 100].forEach(v => { if (Math.abs(v) < dm) { const t = el('text', { x: L - 4, y: Y(v) + 3, 'text-anchor': 'end' }, s); t.textContent = v; } });
   G.forEach((g, i) => { const c = el('circle', { cx: X(g.min), cy: Y(d[i]), r: 4, fill: g.result === 'win' ? '#00ff88' : 'none', stroke: g.result === 'win' ? '#00ff88' : '#445544' }, s);
     el('title', {}, c).textContent = g.date.slice(0, 10) + ' · ' + g.me.civ + ' · ' + g.min + ' min · ' + g.result; });
+})();
+(function signals() {
+  const t = $('sig'), med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); const n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; };
+  const has = G.filter(g => g.cast);
+  const rows = [
+    ['Army queued by 15 min, minus opponent', g => g.cast.me.army.by15 == null ? null : g.cast.me.army.by15 - g.cast.opp.army.by15],
+    ['Army queued by 20 min, minus opponent', g => g.cast.me.army.by20 == null ? null : g.cast.me.army.by20 - g.cast.opp.army.by20],
+    ['Villagers queued by 10 min, minus opponent', g => g.cast.me.vil.by10 == null ? null : g.cast.me.vil.by10 - g.cast.opp.vil.by10],
+    ['Longest stretch with no villager order (s)', g => g.cast.me.vil.quiet_longest_s],
+    ['Military buildings by 15 min', g => g.cast.me.military_buildings_by15],
+    ['Minutes of pressure on the opponent', g => g.cast.me.pressure_minutes],
+    ['Minutes of pressure on this player', g => g.cast.opp.pressure_minutes],
+    ['Kinds of unit queued', g => g.cast.me.army.types]];
+  const h = mk('tr'); ['signal', 'wins', 'losses'].forEach(c => h.append(mk('th', '', c))); t.append(h);
+  rows.forEach(r => {
+    const w = has.filter(g => g.result === 'win').map(r[1]), l = has.filter(g => g.result !== 'win').map(r[1]);
+    const f = a => { const m = med(a); return m == null ? 'n/a' : (Math.round(m * 10) / 10) + '  (n=' + a.filter(x => x != null).length + ')'; };
+    const tr = mk('tr'); tr.append(mk('td', '', r[0]), mk('td', '', f(w)), mk('td', '', f(l))); t.append(tr); });
+})();
+(function pressure() {
+  const s = $('prs'), n = G.length, bw = 840 / n, mid = 85, has = G.filter(g => g.cast);
+  const m = Math.max.apply(null, has.map(g => Math.max(g.cast.me.pressure_minutes, g.cast.opp.pressure_minutes))) || 1;
+  el('line', { x1: 0, x2: 840, y1: mid, y2: mid, stroke: '#1e1e00' }, s);
+  G.forEach((g, i) => { if (!g.cast) return;
+    const u = g.cast.me.pressure_minutes / m * 78, d = g.cast.opp.pressure_minutes / m * 78;
+    const a = el('rect', { x: i * bw + 2, y: mid - u, width: bw - 4, height: Math.max(u, 0.5), fill: '#ff6600' }, s);
+    el('title', {}, a).textContent = g.date.slice(0, 10) + ' · ' + g.result + ' · pressure ' + g.cast.me.pressure_minutes + ' min on the opponent, ' + g.cast.opp.pressure_minutes + ' on this player';
+    el('rect', { x: i * bw + 2, y: mid, width: bw - 4, height: Math.max(d, 0.5), fill: '#00cccc' }, s);
+    if (g.result === 'win') el('rect', { x: i * bw + 2, y: 166, width: bw - 4, height: 3, fill: '#00ff88' }, s); });
+  [0, n - 1].forEach(i => { const t = el('text', { x: i ? 840 : 0, y: 160, 'text-anchor': i ? 'end' : 'start' }, s); t.textContent = G[i].date.slice(0, 10); });
 })();
 const tabs = $('tabs'); let cur = 0;
 function show(i) {

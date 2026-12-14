@@ -26,6 +26,136 @@
      "F": 7.8,
      "C": 18.6
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Italians",
+     "ages": {
+      "F": 10.42,
+      "C": 19.03
+     },
+     "vil": {
+      "total": 50,
+      "by10": 19,
+      "by15": 27,
+      "by20": 35,
+      "quiet_longest_s": 165.0,
+      "quiet_total_s": 616.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 23,
+      "by10": 0,
+      "by15": 8,
+      "by20": 15,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 14,
+        "share": 0.61
+       },
+       {
+        "unit": "Spearman",
+        "n": 5,
+        "share": 0.22
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 4,
+        "share": 0.17
+       }
+      ]
+     },
+     "first_military_building_min": 9.16,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 36.7
+    },
+    "opp": {
+     "civ": "Franks",
+     "ages": {
+      "F": 7.78,
+      "C": 18.6
+     },
+     "vil": {
+      "total": 48,
+      "by10": 14,
+      "by15": 25,
+      "by20": 27,
+      "quiet_longest_s": 184.0,
+      "quiet_total_s": 588.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 27,
+      "by10": 4,
+      "by15": 6,
+      "by20": 10,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 17,
+        "share": 0.63
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 8,
+        "share": 0.3
+       },
+       {
+        "unit": "Mangonel",
+        "n": 2,
+        "share": 0.07
+       }
+      ]
+     },
+     "first_military_building_min": 6.32,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 5.2,
+      "name": "Mill"
+     },
+     "pressure": [
+      {
+       "from": 11.0,
+       "to": 11.5
+      },
+      {
+       "from": 12.0,
+       "to": 12.5
+      },
+      {
+       "from": 15.0,
+       "to": 15.5
+      },
+      {
+       "from": 16.5,
+       "to": 17.0
+      },
+      {
+       "from": 19.5,
+       "to": 20.5
+      },
+      {
+       "from": 21.0,
+       "to": 21.5
+      },
+      {
+       "from": 22.0,
+       "to": 23.0
+      },
+      {
+       "from": 24.0,
+       "to": 25.0
+      }
+     ],
+     "pressure_minutes": 5.5,
+     "apm": 38.9
+    }
    }
   },
   {
@@ -49,6 +179,96 @@
     "apm": 58.9,
     "ages": {
      "F": 10.5
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Turks",
+     "ages": {
+      "F": 10.16
+     },
+     "vil": {
+      "total": 30,
+      "by10": 21,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 136.0,
+      "quiet_total_s": 415.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 2,
+      "by10": 0,
+      "by15": null,
+      "by20": null,
+      "types": 2,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 1,
+        "share": 0.5
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 1,
+        "share": 0.5
+       }
+      ]
+     },
+     "first_military_building_min": 8.79,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 42.8
+    },
+    "opp": {
+     "civ": "Bulgarians",
+     "ages": {
+      "F": 10.51
+     },
+     "vil": {
+      "total": 35,
+      "by10": 28,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 78.0,
+      "quiet_total_s": 467.0,
+      "quiet_count": 9
+     },
+     "army": {
+      "total": 5,
+      "by10": 0,
+      "by15": null,
+      "by20": null,
+      "types": 2,
+      "comp": [
+       {
+        "unit": "Militia",
+        "n": 4,
+        "share": 0.8
+       },
+       {
+        "unit": "Spearman",
+        "n": 1,
+        "share": 0.2
+       }
+      ]
+     },
+     "first_military_building_min": 9.24,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 9.24,
+      "name": "Barracks"
+     },
+     "pressure": [
+      {
+       "from": 2.5,
+       "to": 3.0
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 58.9
     }
    }
   },
@@ -78,6 +298,173 @@
      "C": 23.2,
      "I": 44.8
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Sicilians",
+     "ages": {
+      "F": 0.0,
+      "C": 27.86,
+      "I": 43.2
+     },
+     "vil": {
+      "total": 396,
+      "by10": 28,
+      "by15": 38,
+      "by20": 51,
+      "quiet_longest_s": 112.0,
+      "quiet_total_s": 608.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 297,
+      "by10": 0,
+      "by15": 6,
+      "by20": 13,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 138,
+        "share": 0.46
+       },
+       {
+        "unit": "Spearman",
+        "n": 82,
+        "share": 0.28
+       },
+       {
+        "unit": "Cavalry Archer",
+        "n": 19,
+        "share": 0.06
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 16,
+        "share": 0.05
+       }
+      ]
+     },
+     "first_military_building_min": 9.8,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 0.25,
+      "name": "Town Center"
+     },
+     "pressure": [
+      {
+       "from": 8.5,
+       "to": 9.0
+      },
+      {
+       "from": 10.5,
+       "to": 11.0
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      },
+      {
+       "from": 18.0,
+       "to": 18.5
+      },
+      {
+       "from": 19.0,
+       "to": 19.5
+      },
+      {
+       "from": 20.5,
+       "to": 21.5
+      },
+      {
+       "from": 33.0,
+       "to": 33.5
+      },
+      {
+       "from": 36.0,
+       "to": 36.5
+      },
+      {
+       "from": 46.0,
+       "to": 46.5
+      },
+      {
+       "from": 47.0,
+       "to": 50.0
+      },
+      {
+       "from": 54.0,
+       "to": 54.5
+      },
+      {
+       "from": 56.0,
+       "to": 56.5
+      }
+     ],
+     "pressure_minutes": 11.0,
+     "apm": 43.1
+    },
+    "opp": {
+     "civ": "Gurjaras",
+     "ages": {
+      "F": 0.0,
+      "C": 23.16,
+      "I": 44.84
+     },
+     "vil": {
+      "total": 216,
+      "by10": 20,
+      "by15": 31,
+      "by20": 36,
+      "quiet_longest_s": 110.0,
+      "quiet_total_s": 703.0,
+      "quiet_count": 10
+     },
+     "army": {
+      "total": 202,
+      "by10": 0,
+      "by15": 8,
+      "by20": 12,
+      "types": 9,
+      "comp": [
+       {
+        "unit": "Camel Scout",
+        "n": 68,
+        "share": 0.34
+       },
+       {
+        "unit": "Shrivamsha Rider",
+        "n": 51,
+        "share": 0.25
+       },
+       {
+        "unit": "Archer",
+        "n": 30,
+        "share": 0.15
+       },
+       {
+        "unit": "Chakram Thrower",
+        "n": 23,
+        "share": 0.11
+       }
+      ]
+     },
+     "first_military_building_min": 9.04,
+     "military_buildings_by15": 4,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 16.0,
+       "to": 16.5
+      },
+      {
+       "from": 53.5,
+       "to": 54.0
+      }
+     ],
+     "pressure_minutes": 1.0,
+     "apm": 37.3
+    }
    }
   },
   {
@@ -104,6 +491,155 @@
      "F": 10.0,
      "C": 24.8
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Magyars",
+     "ages": {
+      "F": 9.8,
+      "C": 23.06
+     },
+     "vil": {
+      "total": 132,
+      "by10": 21,
+      "by15": 32,
+      "by20": 42,
+      "quiet_longest_s": 133.0,
+      "quiet_total_s": 411.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 31,
+      "by10": 0,
+      "by15": 7,
+      "by20": 12,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 8,
+        "share": 0.26
+       },
+       {
+        "unit": "Knight",
+        "n": 7,
+        "share": 0.23
+       },
+       {
+        "unit": "Cavalry Archer",
+        "n": 7,
+        "share": 0.23
+       },
+       {
+        "unit": "Archer",
+        "n": 4,
+        "share": 0.13
+       }
+      ]
+     },
+     "first_military_building_min": 8.52,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 23.95,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 24.0,
+       "to": 24.5
+      },
+      {
+       "from": 25.0,
+       "to": 25.5
+      }
+     ],
+     "pressure_minutes": 1.0,
+     "apm": 44.4
+    },
+    "opp": {
+     "civ": "Wu",
+     "ages": {
+      "F": 10.03,
+      "C": 24.78
+     },
+     "vil": {
+      "total": 75,
+      "by10": 23,
+      "by15": 35,
+      "by20": 45,
+      "quiet_longest_s": 174.0,
+      "quiet_total_s": 560.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 60,
+      "by10": 3,
+      "by15": 6,
+      "by20": 21,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Jian Swordsman",
+        "n": 27,
+        "share": 0.45
+       },
+       {
+        "unit": "Militia",
+        "n": 11,
+        "share": 0.18
+       },
+       {
+        "unit": "Archer",
+        "n": 11,
+        "share": 0.18
+       },
+       {
+        "unit": "Spearman",
+        "n": 8,
+        "share": 0.13
+       }
+      ]
+     },
+     "first_military_building_min": 6.85,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 12.5,
+       "to": 13.0
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 16.5,
+       "to": 17.0
+      },
+      {
+       "from": 18.5,
+       "to": 19.0
+      },
+      {
+       "from": 19.5,
+       "to": 20.5
+      },
+      {
+       "from": 22.0,
+       "to": 23.0
+      },
+      {
+       "from": 32.5,
+       "to": 34.5
+      },
+      {
+       "from": 35.5,
+       "to": 36.0
+      }
+     ],
+     "pressure_minutes": 6.5,
+     "apm": 35.4
+    }
    }
   },
   {
@@ -124,6 +660,92 @@
     "army": 23,
     "apm": 53.4,
     "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Ethiopians",
+     "ages": {},
+     "vil": {
+      "total": 34,
+      "by10": 28,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 110.0,
+      "quiet_total_s": 261.0,
+      "quiet_count": 4
+     },
+     "army": {
+      "total": 26,
+      "by10": 26,
+      "by15": null,
+      "by20": null,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Skirmisher",
+        "n": 15,
+        "share": 0.58
+       },
+       {
+        "unit": "Archer",
+        "n": 10,
+        "share": 0.38
+       },
+       {
+        "unit": "Spearman",
+        "n": 1,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 0.14,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 40.9
+    },
+    "opp": {
+     "civ": "Britons",
+     "ages": {},
+     "vil": {
+      "total": 30,
+      "by10": 24,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 171.0,
+      "quiet_total_s": 336.0,
+      "quiet_count": 3
+     },
+     "army": {
+      "total": 23,
+      "by10": 21,
+      "by15": null,
+      "by20": null,
+      "types": 1,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 23,
+        "share": 1.0
+       }
+      ]
+     },
+     "first_military_building_min": 0.16,
+     "military_buildings_by15": 3,
+     "forward": {
+      "t": 9.7,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 9.0,
+       "to": 10.5
+      }
+     ],
+     "pressure_minutes": 1.5,
+     "apm": 53.4
+    }
    }
   },
   {
@@ -149,6 +771,165 @@
     "ages": {
      "F": 13.2,
      "C": 16.9
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Saracens",
+     "ages": {
+      "F": 13.23,
+      "C": 17.15
+     },
+     "vil": {
+      "total": 52,
+      "by10": 22,
+      "by15": 28,
+      "by20": 42,
+      "quiet_longest_s": 160.0,
+      "quiet_total_s": 610.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 7,
+      "by10": 0,
+      "by15": 0,
+      "by20": 2,
+      "types": 4,
+      "comp": [
+       {
+        "unit": "Mameluke",
+        "n": 3,
+        "share": 0.43
+       },
+       {
+        "unit": "Galley",
+        "n": 2,
+        "share": 0.29
+       },
+       {
+        "unit": "Fire Galley",
+        "n": 1,
+        "share": 0.14
+       },
+       {
+        "unit": "Hulk",
+        "n": 1,
+        "share": 0.14
+       }
+      ]
+     },
+     "first_military_building_min": 15.04,
+     "military_buildings_by15": 0,
+     "forward": {
+      "t": 0.43,
+      "name": "Town Center"
+     },
+     "pressure": [
+      {
+       "from": 0.5,
+       "to": 1.0
+      },
+      {
+       "from": 5.0,
+       "to": 5.5
+      },
+      {
+       "from": 9.5,
+       "to": 10.5
+      },
+      {
+       "from": 12.5,
+       "to": 13.0
+      },
+      {
+       "from": 14.0,
+       "to": 14.5
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 19.5,
+       "to": 20.0
+      },
+      {
+       "from": 21.0,
+       "to": 22.5
+      },
+      {
+       "from": 24.5,
+       "to": 25.0
+      },
+      {
+       "from": 25.5,
+       "to": 26.0
+      }
+     ],
+     "pressure_minutes": 6.5,
+     "apm": 32.3
+    },
+    "opp": {
+     "civ": "Berbers",
+     "ages": {
+      "F": 13.2,
+      "C": 16.88
+     },
+     "vil": {
+      "total": 61,
+      "by10": 23,
+      "by15": 26,
+      "by20": 37,
+      "quiet_longest_s": 143.0,
+      "quiet_total_s": 619.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 10,
+      "by10": 0,
+      "by15": 2,
+      "by20": 4,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Hulk",
+        "n": 4,
+        "share": 0.4
+       },
+       {
+        "unit": "Mangonel",
+        "n": 3,
+        "share": 0.3
+       },
+       {
+        "unit": "Petard",
+        "n": 3,
+        "share": 0.3
+       }
+      ]
+     },
+     "first_military_building_min": 15.38,
+     "military_buildings_by15": 0,
+     "forward": {
+      "t": 0.24,
+      "name": "Town Center"
+     },
+     "pressure": [
+      {
+       "from": 14.0,
+       "to": 14.5
+      },
+      {
+       "from": 24.0,
+       "to": 24.5
+      },
+      {
+       "from": 25.0,
+       "to": 25.5
+      }
+     ],
+     "pressure_minutes": 1.5,
+     "apm": 37.1
     }
    }
   },
@@ -176,6 +957,127 @@
      "F": 12.8,
      "C": 21.1
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Byzantines",
+     "ages": {
+      "F": 12.26,
+      "C": 16.54
+     },
+     "vil": {
+      "total": 82,
+      "by10": 29,
+      "by15": 32,
+      "by20": 53,
+      "quiet_longest_s": 150.0,
+      "quiet_total_s": 517.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 13,
+      "by10": 0,
+      "by15": 2,
+      "by20": 10,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 4,
+        "share": 0.31
+       },
+       {
+        "unit": "Knight",
+        "n": 4,
+        "share": 0.31
+       },
+       {
+        "unit": "Camel Scout",
+        "n": 3,
+        "share": 0.23
+       },
+       {
+        "unit": "Fire Galley",
+        "n": 1,
+        "share": 0.08
+       }
+      ]
+     },
+     "first_military_building_min": 11.98,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 21.28,
+      "name": "Watch Tower"
+     },
+     "pressure": [
+      {
+       "from": 23.0,
+       "to": 23.5
+      },
+      {
+       "from": 24.0,
+       "to": 25.0
+      }
+     ],
+     "pressure_minutes": 1.5,
+     "apm": 37.2
+    },
+    "opp": {
+     "civ": "Berbers",
+     "ages": {
+      "F": 12.84,
+      "C": 21.14
+     },
+     "vil": {
+      "total": 68,
+      "by10": 32,
+      "by15": 40,
+      "by20": 45,
+      "quiet_longest_s": 179.0,
+      "quiet_total_s": 444.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 37,
+      "by10": 0,
+      "by15": 4,
+      "by20": 8,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 24,
+        "share": 0.65
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 5,
+        "share": 0.14
+       },
+       {
+        "unit": "Camel Scout",
+        "n": 5,
+        "share": 0.14
+       },
+       {
+        "unit": "Galley",
+        "n": 2,
+        "share": 0.05
+       }
+      ]
+     },
+     "first_military_building_min": 12.15,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 24.5,
+       "to": 28.0
+      }
+     ],
+     "pressure_minutes": 3.5,
+     "apm": 43.5
+    }
    }
   },
   {
@@ -202,6 +1104,129 @@
      "F": 8.8,
      "C": 20.7
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Celts",
+     "ages": {
+      "F": 9.94,
+      "C": 21.59
+     },
+     "vil": {
+      "total": 89,
+      "by10": 22,
+      "by15": 37,
+      "by20": 50,
+      "quiet_longest_s": 179.0,
+      "quiet_total_s": 529.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 27,
+      "by10": 3,
+      "by15": 5,
+      "by20": 9,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 16,
+        "share": 0.59
+       },
+       {
+        "unit": "Militia",
+        "n": 3,
+        "share": 0.11
+       },
+       {
+        "unit": "Spearman",
+        "n": 3,
+        "share": 0.11
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 3,
+        "share": 0.11
+       }
+      ]
+     },
+     "first_military_building_min": 7.7,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 21.62,
+      "name": "Siege Workshop"
+     },
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 46.0
+    },
+    "opp": {
+     "civ": "Jurchens",
+     "ages": {
+      "F": 8.85,
+      "C": 20.68
+     },
+     "vil": {
+      "total": 86,
+      "by10": 21,
+      "by15": 43,
+      "by20": 52,
+      "quiet_longest_s": 103.0,
+      "quiet_total_s": 395.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 47,
+      "by10": 2,
+      "by15": 4,
+      "by20": 4,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Grenadier",
+        "n": 42,
+        "share": 0.89
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 4,
+        "share": 0.09
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 1,
+        "share": 0.02
+       }
+      ]
+     },
+     "first_military_building_min": 7.0,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 9.0,
+       "to": 9.5
+      },
+      {
+       "from": 10.0,
+       "to": 12.0
+      },
+      {
+       "from": 14.0,
+       "to": 15.0
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 25.5,
+       "to": 28.5
+      }
+     ],
+     "pressure_minutes": 7.0,
+     "apm": 58.2
+    }
    }
   },
   {
@@ -225,6 +1250,65 @@
     "army": 0,
     "apm": 32.9,
     "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Poles",
+     "ages": {
+      "F": 0.0,
+      "C": 0.0
+     },
+     "vil": {
+      "total": 21,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 73.0,
+      "quiet_total_s": 178.0,
+      "quiet_count": 3
+     },
+     "army": {
+      "total": 0,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "types": 0,
+      "comp": []
+     },
+     "first_military_building_min": null,
+     "military_buildings_by15": 0,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 40.7
+    },
+    "opp": {
+     "civ": "Mongols",
+     "ages": {},
+     "vil": {
+      "total": 16,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 86.0,
+      "quiet_total_s": 143.0,
+      "quiet_count": 2
+     },
+     "army": {
+      "total": 0,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "types": 0,
+      "comp": []
+     },
+     "first_military_building_min": null,
+     "military_buildings_by15": 0,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 32.9
+    }
    }
   },
   {
@@ -253,6 +1337,168 @@
      "C": 15.6,
      "I": 36.2
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Tatars",
+     "ages": {
+      "F": 10.8,
+      "C": 15.24,
+      "I": 32.74
+     },
+     "vil": {
+      "total": 261,
+      "by10": 22,
+      "by15": 27,
+      "by20": 49,
+      "quiet_longest_s": 173.0,
+      "quiet_total_s": 589.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 319,
+      "by10": 0,
+      "by15": 0,
+      "by20": 1,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 126,
+        "share": 0.39
+       },
+       {
+        "unit": "Keshik",
+        "n": 97,
+        "share": 0.3
+       },
+       {
+        "unit": "Cavalry Archer",
+        "n": 74,
+        "share": 0.23
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 15,
+        "share": 0.05
+       }
+      ]
+     },
+     "first_military_building_min": 17.23,
+     "military_buildings_by15": 0,
+     "forward": {
+      "t": 19.84,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 14.0,
+       "to": 14.5
+      },
+      {
+       "from": 30.5,
+       "to": 31.0
+      },
+      {
+       "from": 34.5,
+       "to": 35.0
+      },
+      {
+       "from": 40.0,
+       "to": 40.5
+      },
+      {
+       "from": 43.5,
+       "to": 44.0
+      },
+      {
+       "from": 48.5,
+       "to": 49.0
+      },
+      {
+       "from": 53.0,
+       "to": 53.5
+      },
+      {
+       "from": 54.5,
+       "to": 55.0
+      },
+      {
+       "from": 57.5,
+       "to": 58.5
+      }
+     ],
+     "pressure_minutes": 5.0,
+     "apm": 38.6
+    },
+    "opp": {
+     "civ": "Wu",
+     "ages": {
+      "F": 11.1,
+      "C": 15.61,
+      "I": 36.24
+     },
+     "vil": {
+      "total": 226,
+      "by10": 29,
+      "by15": 33,
+      "by20": 50,
+      "quiet_longest_s": 215.0,
+      "quiet_total_s": 621.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 429,
+      "by10": 0,
+      "by15": 0,
+      "by20": 3,
+      "types": 9,
+      "comp": [
+       {
+        "unit": "Hei Guang Cavalry",
+        "n": 222,
+        "share": 0.52
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 132,
+        "share": 0.31
+       },
+       {
+        "unit": "Scorpion",
+        "n": 29,
+        "share": 0.07
+       },
+       {
+        "unit": "Jian Swordsman",
+        "n": 15,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 10.73,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 25.84,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 21.0,
+       "to": 21.5
+      },
+      {
+       "from": 25.5,
+       "to": 26.0
+      },
+      {
+       "from": 26.5,
+       "to": 28.0
+      }
+     ],
+     "pressure_minutes": 2.5,
+     "apm": 41.9
+    }
    }
   },
   {
@@ -277,6 +1523,90 @@
     "ages": {
      "F": 11.7
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Italians",
+     "ages": {
+      "F": 9.69
+     },
+     "vil": {
+      "total": 31,
+      "by10": 21,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 172.0,
+      "quiet_total_s": 443.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 0,
+      "by10": 0,
+      "by15": null,
+      "by20": null,
+      "types": 0,
+      "comp": []
+     },
+     "first_military_building_min": 9.44,
+     "military_buildings_by15": 1,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 42.3
+    },
+    "opp": {
+     "civ": "Armenians",
+     "ages": {
+      "F": 11.7
+     },
+     "vil": {
+      "total": 32,
+      "by10": 26,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 166.0,
+      "quiet_total_s": 590.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 8,
+      "by10": 5,
+      "by15": null,
+      "by20": null,
+      "types": 2,
+      "comp": [
+       {
+        "unit": "Militia",
+        "n": 7,
+        "share": 0.88
+       },
+       {
+        "unit": "Spearman",
+        "n": 1,
+        "share": 0.12
+       }
+      ]
+     },
+     "first_military_building_min": 4.05,
+     "military_buildings_by15": 1,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 8.0,
+       "to": 9.5
+      },
+      {
+       "from": 10.5,
+       "to": 12.0
+      },
+      {
+       "from": 13.5,
+       "to": 14.0
+      }
+     ],
+     "pressure_minutes": 3.5,
+     "apm": 61.1
+    }
    }
   },
   {
@@ -300,6 +1630,111 @@
     "apm": 38.2,
     "ages": {
      "F": 0.0
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Portuguese",
+     "ages": {
+      "F": 0.0
+     },
+     "vil": {
+      "total": 21,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 68.0,
+      "quiet_total_s": 336.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 16,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 13,
+        "share": 0.81
+       },
+       {
+        "unit": "Archer",
+        "n": 2,
+        "share": 0.12
+       },
+       {
+        "unit": "Spearman",
+        "n": 1,
+        "share": 0.06
+       }
+      ]
+     },
+     "first_military_building_min": 0.36,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 57.6
+    },
+    "opp": {
+     "civ": "Byzantines",
+     "ages": {
+      "F": 0.0
+     },
+     "vil": {
+      "total": 18,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 61.0,
+      "quiet_total_s": 386.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 22,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Skirmisher",
+        "n": 12,
+        "share": 0.55
+       },
+       {
+        "unit": "Spearman",
+        "n": 6,
+        "share": 0.27
+       },
+       {
+        "unit": "Archer",
+        "n": 4,
+        "share": 0.18
+       }
+      ]
+     },
+     "first_military_building_min": 0.11,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 4.0,
+       "to": 5.5
+      },
+      {
+       "from": 6.0,
+       "to": 6.5
+      },
+      {
+       "from": 7.5,
+       "to": 8.0
+      }
+     ],
+     "pressure_minutes": 2.5,
+     "apm": 38.2
     }
    }
   },
@@ -329,6 +1764,216 @@
      "C": 28.1,
      "I": 46.6
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Bulgarians",
+     "ages": {
+      "F": 9.9,
+      "C": 24.91,
+      "I": 52.58
+     },
+     "vil": {
+      "total": 346,
+      "by10": 25,
+      "by15": 34,
+      "by20": 60,
+      "quiet_longest_s": 97.0,
+      "quiet_total_s": 695.0,
+      "quiet_count": 11
+     },
+     "army": {
+      "total": 325,
+      "by10": 4,
+      "by15": 11,
+      "by20": 18,
+      "types": 9,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 87,
+        "share": 0.27
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 77,
+        "share": 0.24
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 67,
+        "share": 0.21
+       },
+       {
+        "unit": "Scorpion",
+        "n": 34,
+        "share": 0.1
+       }
+      ]
+     },
+     "first_military_building_min": 7.46,
+     "military_buildings_by15": 3,
+     "forward": {
+      "t": 36.97,
+      "name": "Krepost"
+     },
+     "pressure": [
+      {
+       "from": 12.0,
+       "to": 13.0
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      },
+      {
+       "from": 17.0,
+       "to": 17.5
+      },
+      {
+       "from": 18.5,
+       "to": 19.0
+      },
+      {
+       "from": 27.0,
+       "to": 28.0
+      },
+      {
+       "from": 38.0,
+       "to": 38.5
+      },
+      {
+       "from": 45.0,
+       "to": 45.5
+      },
+      {
+       "from": 55.5,
+       "to": 56.0
+      },
+      {
+       "from": 56.5,
+       "to": 57.5
+      },
+      {
+       "from": 58.0,
+       "to": 58.5
+      },
+      {
+       "from": 60.0,
+       "to": 61.0
+      },
+      {
+       "from": 67.0,
+       "to": 67.5
+      }
+     ],
+     "pressure_minutes": 11.5,
+     "apm": 46.8
+    },
+    "opp": {
+     "civ": "Japanese",
+     "ages": {
+      "F": 9.37,
+      "C": 28.06,
+      "I": 46.57
+     },
+     "vil": {
+      "total": 214,
+      "by10": 32,
+      "by15": 42,
+      "by20": 53,
+      "quiet_longest_s": 174.0,
+      "quiet_total_s": 476.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 218,
+      "by10": 5,
+      "by15": 8,
+      "by20": 22,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Militia",
+        "n": 102,
+        "share": 0.47
+       },
+       {
+        "unit": "Spearman",
+        "n": 53,
+        "share": 0.24
+       },
+       {
+        "unit": "Samurai",
+        "n": 39,
+        "share": 0.18
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 12,
+        "share": 0.06
+       }
+      ]
+     },
+     "first_military_building_min": 7.05,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 34.26,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 11.0,
+       "to": 12.0
+      },
+      {
+       "from": 12.5,
+       "to": 13.5
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 21.0,
+       "to": 21.5
+      },
+      {
+       "from": 22.5,
+       "to": 24.5
+      },
+      {
+       "from": 30.5,
+       "to": 34.0
+      },
+      {
+       "from": 35.5,
+       "to": 36.5
+      },
+      {
+       "from": 40.0,
+       "to": 41.5
+      },
+      {
+       "from": 42.0,
+       "to": 42.5
+      },
+      {
+       "from": 43.0,
+       "to": 44.0
+      },
+      {
+       "from": 65.0,
+       "to": 65.5
+      }
+     ],
+     "pressure_minutes": 13.5,
+     "apm": 46.3
+    }
    }
   },
   {
@@ -356,6 +2001,131 @@
      "F": 11.7,
      "C": 15.5,
      "I": 32.1
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Bengalis",
+     "ages": {
+      "F": 11.61,
+      "C": 15.8,
+      "I": 33.17
+     },
+     "vil": {
+      "total": 176,
+      "by10": 23,
+      "by15": 30,
+      "by20": 55,
+      "quiet_longest_s": 130.0,
+      "quiet_total_s": 503.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 40,
+      "by10": 0,
+      "by15": 1,
+      "by20": 2,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Elephant Archer",
+        "n": 23,
+        "share": 0.57
+       },
+       {
+        "unit": "Petard",
+        "n": 6,
+        "share": 0.15
+       },
+       {
+        "unit": "Mangonel",
+        "n": 5,
+        "share": 0.12
+       },
+       {
+        "unit": "Battle Elephant",
+        "n": 4,
+        "share": 0.1
+       }
+      ]
+     },
+     "first_military_building_min": 13.44,
+     "military_buildings_by15": 1,
+     "forward": {
+      "t": 18.85,
+      "name": "Outpost"
+     },
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 41.8
+    },
+    "opp": {
+     "civ": "Bohemians",
+     "ages": {
+      "F": 11.72,
+      "C": 15.5,
+      "I": 32.07
+     },
+     "vil": {
+      "total": 99,
+      "by10": 30,
+      "by15": 35,
+      "by20": 48,
+      "quiet_longest_s": 174.0,
+      "quiet_total_s": 528.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 103,
+      "by10": 0,
+      "by15": 0,
+      "by20": 7,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Hand Cannoneer",
+        "n": 76,
+        "share": 0.74
+       },
+       {
+        "unit": "Mangonel",
+        "n": 11,
+        "share": 0.11
+       },
+       {
+        "unit": "Bombard Cannon",
+        "n": 11,
+        "share": 0.11
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 4,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 13.35,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 31.11,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 26.5,
+       "to": 27.0
+      },
+      {
+       "from": 29.0,
+       "to": 30.0
+      },
+      {
+       "from": 35.5,
+       "to": 36.5
+      }
+     ],
+     "pressure_minutes": 2.5,
+     "apm": 36.8
     }
    }
   },
@@ -385,6 +2155,180 @@
      "C": 15.1,
      "I": 32.5
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Gurjaras",
+     "ages": {
+      "F": 9.89,
+      "C": 19.69,
+      "I": 35.28
+     },
+     "vil": {
+      "total": 461,
+      "by10": 19,
+      "by15": 35,
+      "by20": 49,
+      "quiet_longest_s": 137.0,
+      "quiet_total_s": 520.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 541,
+      "by10": 0,
+      "by15": 5,
+      "by20": 5,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 288,
+        "share": 0.53
+       },
+       {
+        "unit": "Shrivamsha Rider",
+        "n": 186,
+        "share": 0.34
+       },
+       {
+        "unit": "Armored Elephant",
+        "n": 32,
+        "share": 0.06
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 20,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 9.26,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 18.27,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 14.5,
+       "to": 15.5
+      },
+      {
+       "from": 38.5,
+       "to": 39.0
+      },
+      {
+       "from": 46.5,
+       "to": 47.0
+      },
+      {
+       "from": 48.0,
+       "to": 48.5
+      },
+      {
+       "from": 49.0,
+       "to": 49.5
+      },
+      {
+       "from": 52.5,
+       "to": 53.0
+      },
+      {
+       "from": 54.5,
+       "to": 55.0
+      },
+      {
+       "from": 56.0,
+       "to": 56.5
+      },
+      {
+       "from": 62.5,
+       "to": 63.0
+      }
+     ],
+     "pressure_minutes": 5.0,
+     "apm": 50.3
+    },
+    "opp": {
+     "civ": "Britons",
+     "ages": {
+      "F": 11.33,
+      "C": 15.13,
+      "I": 32.53
+     },
+     "vil": {
+      "total": 227,
+      "by10": 25,
+      "by15": 29,
+      "by20": 42,
+      "quiet_longest_s": 161.0,
+      "quiet_total_s": 488.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 341,
+      "by10": 0,
+      "by15": 0,
+      "by20": 2,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 156,
+        "share": 0.46
+       },
+       {
+        "unit": "Archer",
+        "n": 85,
+        "share": 0.25
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 76,
+        "share": 0.22
+       },
+       {
+        "unit": "Longbowman",
+        "n": 13,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 8.04,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 34.3,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 33.0,
+       "to": 33.5
+      },
+      {
+       "from": 35.5,
+       "to": 36.0
+      },
+      {
+       "from": 36.5,
+       "to": 37.0
+      },
+      {
+       "from": 42.5,
+       "to": 43.0
+      },
+      {
+       "from": 50.0,
+       "to": 50.5
+      },
+      {
+       "from": 52.5,
+       "to": 53.0
+      }
+     ],
+     "pressure_minutes": 3.0,
+     "apm": 34.6
+    }
    }
   },
   {
@@ -411,6 +2355,143 @@
      "F": 7.9,
      "C": 19.4
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Vietnamese",
+     "ages": {
+      "F": 9.28,
+      "C": 22.49
+     },
+     "vil": {
+      "total": 80,
+      "by10": 18,
+      "by15": 27,
+      "by20": 38,
+      "quiet_longest_s": 239.0,
+      "quiet_total_s": 582.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 46,
+      "by10": 1,
+      "by15": 7,
+      "by20": 12,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 32,
+        "share": 0.7
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 7,
+        "share": 0.15
+       },
+       {
+        "unit": "Spearman",
+        "n": 3,
+        "share": 0.07
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 2,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 8.5,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 22.0,
+       "to": 22.5
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 49.5
+    },
+    "opp": {
+     "civ": "Khmer",
+     "ages": {
+      "F": 7.95,
+      "C": 19.39
+     },
+     "vil": {
+      "total": 80,
+      "by10": 25,
+      "by15": 46,
+      "by20": 52,
+      "quiet_longest_s": 132.0,
+      "quiet_total_s": 438.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 66,
+      "by10": 4,
+      "by15": 5,
+      "by20": 16,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 25,
+        "share": 0.38
+       },
+       {
+        "unit": "Scorpion",
+        "n": 19,
+        "share": 0.29
+       },
+       {
+        "unit": "Spearman",
+        "n": 10,
+        "share": 0.15
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 7,
+        "share": 0.11
+       }
+      ]
+     },
+     "first_military_building_min": 8.0,
+     "military_buildings_by15": 1,
+     "forward": {
+      "t": 20.96,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 10.5,
+       "to": 11.0
+      },
+      {
+       "from": 11.5,
+       "to": 12.5
+      },
+      {
+       "from": 13.0,
+       "to": 13.5
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 26.5,
+       "to": 30.5
+      },
+      {
+       "from": 31.0,
+       "to": 31.5
+      }
+     ],
+     "pressure_minutes": 7.0,
+     "apm": 49.0
+    }
    }
   },
   {
@@ -436,6 +2517,131 @@
     "ages": {
      "F": 9.7,
      "C": 23.6
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Huns",
+     "ages": {
+      "F": 9.69,
+      "C": 21.64
+     },
+     "vil": {
+      "total": 84,
+      "by10": 26,
+      "by15": 36,
+      "by20": 56,
+      "quiet_longest_s": 133.0,
+      "quiet_total_s": 518.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 23,
+      "by10": 0,
+      "by15": 8,
+      "by20": 12,
+      "types": 4,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 6,
+        "share": 0.26
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 6,
+        "share": 0.26
+       },
+       {
+        "unit": "Cavalry Archer",
+        "n": 6,
+        "share": 0.26
+       },
+       {
+        "unit": "Knight",
+        "n": 5,
+        "share": 0.22
+       }
+      ]
+     },
+     "first_military_building_min": 8.4,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 14.0,
+       "to": 14.5
+      },
+      {
+       "from": 24.0,
+       "to": 24.5
+      }
+     ],
+     "pressure_minutes": 1.0,
+     "apm": 47.6
+    },
+    "opp": {
+     "civ": "Khmer",
+     "ages": {
+      "F": 9.7,
+      "C": 23.56
+     },
+     "vil": {
+      "total": 62,
+      "by10": 23,
+      "by15": 35,
+      "by20": 44,
+      "quiet_longest_s": 150.0,
+      "quiet_total_s": 466.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 38,
+      "by10": 0,
+      "by15": 10,
+      "by20": 20,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 27,
+        "share": 0.71
+       },
+       {
+        "unit": "Battle Elephant",
+        "n": 10,
+        "share": 0.26
+       },
+       {
+        "unit": "Knight",
+        "n": 1,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 9.77,
+     "military_buildings_by15": 1,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 16.0,
+       "to": 16.5
+      },
+      {
+       "from": 17.0,
+       "to": 17.5
+      },
+      {
+       "from": 22.0,
+       "to": 22.5
+      },
+      {
+       "from": 25.5,
+       "to": 27.0
+      }
+     ],
+     "pressure_minutes": 3.0,
+     "apm": 36.6
     }
    }
   },
@@ -465,6 +2671,176 @@
      "C": 27.4,
      "I": 49.3
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Saracens",
+     "ages": {
+      "F": 9.72,
+      "C": 25.89,
+      "I": 49.71
+     },
+     "vil": {
+      "total": 373,
+      "by10": 22,
+      "by15": 35,
+      "by20": 46,
+      "quiet_longest_s": 192.0,
+      "quiet_total_s": 342.0,
+      "quiet_count": 4
+     },
+     "army": {
+      "total": 236,
+      "by10": 0,
+      "by15": 7,
+      "by20": 12,
+      "types": 10,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 88,
+        "share": 0.37
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 85,
+        "share": 0.36
+       },
+       {
+        "unit": "Camel Scout",
+        "n": 21,
+        "share": 0.09
+       },
+       {
+        "unit": "Knight",
+        "n": 10,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 8.71,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 19.92,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 28.0,
+       "to": 28.5
+      },
+      {
+       "from": 63.0,
+       "to": 63.5
+      }
+     ],
+     "pressure_minutes": 1.0,
+     "apm": 44.6
+    },
+    "opp": {
+     "civ": "Byzantines",
+     "ages": {
+      "F": 12.46,
+      "C": 27.36,
+      "I": 49.31
+     },
+     "vil": {
+      "total": 175,
+      "by10": 25,
+      "by15": 32,
+      "by20": 42,
+      "quiet_longest_s": 272.0,
+      "quiet_total_s": 657.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 178,
+      "by10": 4,
+      "by15": 4,
+      "by20": 13,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 62,
+        "share": 0.35
+       },
+       {
+        "unit": "Camel Scout",
+        "n": 54,
+        "share": 0.3
+       },
+       {
+        "unit": "Spearman",
+        "n": 43,
+        "share": 0.24
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 9,
+        "share": 0.05
+       }
+      ]
+     },
+     "first_military_building_min": 5.41,
+     "military_buildings_by15": 5,
+     "forward": {
+      "t": 12.52,
+      "name": "Watch Tower"
+     },
+     "pressure": [
+      {
+       "from": 9.0,
+       "to": 11.0
+      },
+      {
+       "from": 12.0,
+       "to": 13.0
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 16.5,
+       "to": 18.0
+      },
+      {
+       "from": 19.0,
+       "to": 20.0
+      },
+      {
+       "from": 20.5,
+       "to": 21.0
+      },
+      {
+       "from": 21.5,
+       "to": 22.0
+      },
+      {
+       "from": 23.5,
+       "to": 24.5
+      },
+      {
+       "from": 25.0,
+       "to": 25.5
+      },
+      {
+       "from": 26.0,
+       "to": 26.5
+      },
+      {
+       "from": 27.0,
+       "to": 28.0
+      },
+      {
+       "from": 28.5,
+       "to": 29.0
+      }
+     ],
+     "pressure_minutes": 24.5,
+     "apm": 49.0
+    }
    }
   },
   {
@@ -492,6 +2868,158 @@
      "F": 8.9,
      "C": 20.9,
      "I": 34.9
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Lithuanians",
+     "ages": {
+      "F": 9.69,
+      "C": 23.66,
+      "I": 39.38
+     },
+     "vil": {
+      "total": 145,
+      "by10": 20,
+      "by15": 33,
+      "by20": 48,
+      "quiet_longest_s": 249.0,
+      "quiet_total_s": 510.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 38,
+      "by10": 1,
+      "by15": 8,
+      "by20": 14,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 24,
+        "share": 0.63
+       },
+       {
+        "unit": "Archer",
+        "n": 7,
+        "share": 0.18
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 4,
+        "share": 0.11
+       },
+       {
+        "unit": "Militia",
+        "n": 1,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 8.54,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 5.5,
+       "to": 6.0
+      },
+      {
+       "from": 22.0,
+       "to": 22.5
+      },
+      {
+       "from": 27.5,
+       "to": 28.0
+      },
+      {
+       "from": 33.5,
+       "to": 34.0
+      },
+      {
+       "from": 36.5,
+       "to": 37.0
+      }
+     ],
+     "pressure_minutes": 2.5,
+     "apm": 45.5
+    },
+    "opp": {
+     "civ": "Mongols",
+     "ages": {
+      "F": 8.92,
+      "C": 20.94,
+      "I": 34.9
+     },
+     "vil": {
+      "total": 116,
+      "by10": 19,
+      "by15": 31,
+      "by20": 37,
+      "quiet_longest_s": 183.0,
+      "quiet_total_s": 454.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 58,
+      "by10": 3,
+      "by15": 9,
+      "by20": 13,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Mangudai",
+        "n": 24,
+        "share": 0.41
+       },
+       {
+        "unit": "Steppe Lancer",
+        "n": 9,
+        "share": 0.16
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 9,
+        "share": 0.16
+       },
+       {
+        "unit": "Archer",
+        "n": 6,
+        "share": 0.1
+       }
+      ]
+     },
+     "first_military_building_min": 5.27,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 9.5,
+       "to": 10.0
+      },
+      {
+       "from": 11.0,
+       "to": 11.5
+      },
+      {
+       "from": 15.0,
+       "to": 18.0
+      },
+      {
+       "from": 24.0,
+       "to": 26.5
+      },
+      {
+       "from": 35.5,
+       "to": 36.0
+      },
+      {
+       "from": 39.0,
+       "to": 39.5
+      }
+     ],
+     "pressure_minutes": 7.5,
+     "apm": 37.4
     }
    }
   },
@@ -521,6 +3049,164 @@
      "C": 13.9,
      "I": 36.9
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Byzantines",
+     "ages": {
+      "F": 9.75,
+      "C": 20.64,
+      "I": 36.11
+     },
+     "vil": {
+      "total": 221,
+      "by10": 26,
+      "by15": 43,
+      "by20": 52,
+      "quiet_longest_s": 241.0,
+      "quiet_total_s": 434.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 250,
+      "by10": 2,
+      "by15": 10,
+      "by20": 12,
+      "types": 10,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 163,
+        "share": 0.65
+       },
+       {
+        "unit": "Cataphract",
+        "n": 20,
+        "share": 0.08
+       },
+       {
+        "unit": "Knight",
+        "n": 19,
+        "share": 0.08
+       },
+       {
+        "unit": "Camel Scout",
+        "n": 19,
+        "share": 0.08
+       }
+      ]
+     },
+     "first_military_building_min": 8.35,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 13.28,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 10.0,
+       "to": 10.5
+      },
+      {
+       "from": 12.0,
+       "to": 12.5
+      },
+      {
+       "from": 16.5,
+       "to": 17.0
+      },
+      {
+       "from": 28.0,
+       "to": 28.5
+      },
+      {
+       "from": 29.5,
+       "to": 30.0
+      },
+      {
+       "from": 32.0,
+       "to": 32.5
+      },
+      {
+       "from": 33.0,
+       "to": 33.5
+      },
+      {
+       "from": 34.5,
+       "to": 35.5
+      },
+      {
+       "from": 37.0,
+       "to": 37.5
+      },
+      {
+       "from": 39.0,
+       "to": 39.5
+      },
+      {
+       "from": 41.0,
+       "to": 44.0
+      },
+      {
+       "from": 44.5,
+       "to": 45.0
+      }
+     ],
+     "pressure_minutes": 11.0,
+     "apm": 47.8
+    },
+    "opp": {
+     "civ": "Khmer",
+     "ages": {
+      "F": 10.54,
+      "C": 13.92,
+      "I": 36.91
+     },
+     "vil": {
+      "total": 131,
+      "by10": 25,
+      "by15": 30,
+      "by20": 39,
+      "quiet_longest_s": 149.0,
+      "quiet_total_s": 574.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 108,
+      "by10": 0,
+      "by15": 0,
+      "by20": 2,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 62,
+        "share": 0.57
+       },
+       {
+        "unit": "Spearman",
+        "n": 31,
+        "share": 0.29
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 5,
+        "share": 0.05
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 5,
+        "share": 0.05
+       }
+      ]
+     },
+     "first_military_building_min": 9.65,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 31.1
+    }
    }
   },
   {
@@ -541,6 +3227,101 @@
     "army": 14,
     "apm": 55.8,
     "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Koreans",
+     "ages": {},
+     "vil": {
+      "total": 24,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 88.0,
+      "quiet_total_s": 270.0,
+      "quiet_count": 4
+     },
+     "army": {
+      "total": 5,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "types": 2,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 4,
+        "share": 0.8
+       },
+       {
+        "unit": "Spearman",
+        "n": 1,
+        "share": 0.2
+       }
+      ]
+     },
+     "first_military_building_min": 0.27,
+     "military_buildings_by15": 6,
+     "forward": {
+      "t": 4.8,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 5.0,
+       "to": 5.5
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 39.4
+    },
+    "opp": {
+     "civ": "Saracens",
+     "ages": {},
+     "vil": {
+      "total": 17,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 90.0,
+      "quiet_total_s": 304.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 14,
+      "by10": null,
+      "by15": null,
+      "by20": null,
+      "types": 2,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 9,
+        "share": 0.64
+       },
+       {
+        "unit": "Spearman",
+        "n": 5,
+        "share": 0.36
+       }
+      ]
+     },
+     "first_military_building_min": 0.84,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 6.0,
+       "to": 7.0
+      },
+      {
+       "from": 7.5,
+       "to": 8.5
+      }
+     ],
+     "pressure_minutes": 2.0,
+     "apm": 55.8
+    }
    }
   },
   {
@@ -568,6 +3349,127 @@
      "F": 10.0,
      "C": 15.0,
      "I": 28.4
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Japanese",
+     "ages": {
+      "F": 8.14,
+      "C": 12.31,
+      "I": 25.6
+     },
+     "vil": {
+      "total": 219,
+      "by10": 44,
+      "by15": 60,
+      "by20": 103,
+      "quiet_longest_s": 71.0,
+      "quiet_total_s": 379.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 108,
+      "by10": 0,
+      "by15": 6,
+      "by20": 12,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 87,
+        "share": 0.81
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 12,
+        "share": 0.11
+       },
+       {
+        "unit": "Mangonel",
+        "n": 5,
+        "share": 0.05
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 3,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 6.22,
+     "military_buildings_by15": 3,
+     "forward": {
+      "t": 16.82,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 25.5,
+       "to": 26.0
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 43.7
+    },
+    "opp": {
+     "civ": "Britons",
+     "ages": {
+      "F": 10.02,
+      "C": 14.96,
+      "I": 28.36
+     },
+     "vil": {
+      "total": 168,
+      "by10": 40,
+      "by15": 44,
+      "by20": 70,
+      "quiet_longest_s": 209.0,
+      "quiet_total_s": 465.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 85,
+      "by10": 0,
+      "by15": 10,
+      "by20": 28,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 72,
+        "share": 0.85
+       },
+       {
+        "unit": "Militia",
+        "n": 10,
+        "share": 0.12
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 3,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 9.46,
+     "military_buildings_by15": 5,
+     "forward": {
+      "t": 31.75,
+      "name": "Barracks"
+     },
+     "pressure": [
+      {
+       "from": 22.0,
+       "to": 25.5
+      },
+      {
+       "from": 26.5,
+       "to": 27.0
+      }
+     ],
+     "pressure_minutes": 4.0,
+     "apm": 53.6
     }
    }
   },
@@ -597,6 +3499,149 @@
      "C": 19.7,
      "I": 37.9
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Maya",
+     "ages": {
+      "F": 11.36,
+      "C": 18.22,
+      "I": 37.32
+     },
+     "vil": {
+      "total": 206,
+      "by10": 23,
+      "by15": 31,
+      "by20": 43,
+      "quiet_longest_s": 148.0,
+      "quiet_total_s": 529.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 140,
+      "by10": 0,
+      "by15": 4,
+      "by20": 15,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Eagle Scout",
+        "n": 116,
+        "share": 0.83
+       },
+       {
+        "unit": "Archer",
+        "n": 11,
+        "share": 0.08
+       },
+       {
+        "unit": "Plumed Archer",
+        "n": 5,
+        "share": 0.04
+       },
+       {
+        "unit": "Mangonel",
+        "n": 4,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 10.82,
+     "military_buildings_by15": 3,
+     "forward": {
+      "t": 27.07,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 20.5,
+       "to": 21.5
+      },
+      {
+       "from": 22.0,
+       "to": 22.5
+      },
+      {
+       "from": 32.0,
+       "to": 32.5
+      },
+      {
+       "from": 34.5,
+       "to": 35.0
+      },
+      {
+       "from": 41.5,
+       "to": 43.0
+      }
+     ],
+     "pressure_minutes": 4.0,
+     "apm": 37.5
+    },
+    "opp": {
+     "civ": "Armenians",
+     "ages": {
+      "F": 9.95,
+      "C": 19.75,
+      "I": 37.85
+     },
+     "vil": {
+      "total": 131,
+      "by10": 25,
+      "by15": 41,
+      "by20": 46,
+      "quiet_longest_s": 220.0,
+      "quiet_total_s": 541.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 53,
+      "by10": 3,
+      "by15": 6,
+      "by20": 10,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Composite Bowman",
+        "n": 38,
+        "share": 0.72
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 6,
+        "share": 0.11
+       },
+       {
+        "unit": "Militia",
+        "n": 4,
+        "share": 0.08
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 3,
+        "share": 0.06
+       }
+      ]
+     },
+     "first_military_building_min": 7.91,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 11.5,
+       "to": 13.5
+      },
+      {
+       "from": 14.5,
+       "to": 15.5
+      },
+      {
+       "from": 17.0,
+       "to": 17.5
+      }
+     ],
+     "pressure_minutes": 3.5,
+     "apm": 66.3
+    }
    }
   },
   {
@@ -623,6 +3668,148 @@
      "F": 9.7,
      "C": 26.2
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Khmer",
+     "ages": {
+      "F": 10.99,
+      "C": 13.68
+     },
+     "vil": {
+      "total": 119,
+      "by10": 27,
+      "by15": 32,
+      "by20": 34,
+      "quiet_longest_s": 289.0,
+      "quiet_total_s": 568.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 10,
+      "by10": 0,
+      "by15": 2,
+      "by20": 3,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Ballista Elephant",
+        "n": 5,
+        "share": 0.5
+       },
+       {
+        "unit": "Mangonel",
+        "n": 3,
+        "share": 0.3
+       },
+       {
+        "unit": "Knight",
+        "n": 2,
+        "share": 0.2
+       }
+      ]
+     },
+     "first_military_building_min": 11.15,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 35.2
+    },
+    "opp": {
+     "civ": "Huns",
+     "ages": {
+      "F": 9.68,
+      "C": 26.24
+     },
+     "vil": {
+      "total": 79,
+      "by10": 26,
+      "by15": 40,
+      "by20": 54,
+      "quiet_longest_s": 96.0,
+      "quiet_total_s": 486.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 98,
+      "by10": 2,
+      "by15": 36,
+      "by20": 61,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Militia",
+        "n": 86,
+        "share": 0.88
+       },
+       {
+        "unit": "Spearman",
+        "n": 8,
+        "share": 0.08
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 4,
+        "share": 0.04
+       }
+      ]
+     },
+     "first_military_building_min": 8.62,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 8.62,
+      "name": "Barracks"
+     },
+     "pressure": [
+      {
+       "from": 11.0,
+       "to": 11.5
+      },
+      {
+       "from": 12.5,
+       "to": 13.0
+      },
+      {
+       "from": 14.0,
+       "to": 15.0
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 18.5,
+       "to": 19.0
+      },
+      {
+       "from": 19.5,
+       "to": 20.0
+      },
+      {
+       "from": 20.5,
+       "to": 22.5
+      },
+      {
+       "from": 23.5,
+       "to": 24.0
+      },
+      {
+       "from": 29.5,
+       "to": 31.5
+      },
+      {
+       "from": 32.0,
+       "to": 33.0
+      },
+      {
+       "from": 33.5,
+       "to": 34.0
+      }
+     ],
+     "pressure_minutes": 9.5,
+     "apm": 30.1
+    }
    }
   },
   {
@@ -648,6 +3835,134 @@
     "ages": {
      "F": 11.2,
      "C": 20.2
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Saracens",
+     "ages": {
+      "F": 9.3,
+      "C": 21.49
+     },
+     "vil": {
+      "total": 105,
+      "by10": 20,
+      "by15": 35,
+      "by20": 55,
+      "quiet_longest_s": 167.0,
+      "quiet_total_s": 315.0,
+      "quiet_count": 4
+     },
+     "army": {
+      "total": 45,
+      "by10": 1,
+      "by15": 8,
+      "by20": 19,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 35,
+        "share": 0.78
+       },
+       {
+        "unit": "Spearman",
+        "n": 4,
+        "share": 0.09
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 1,
+        "share": 0.02
+       },
+       {
+        "unit": "Mangonel",
+        "n": 1,
+        "share": 0.02
+       }
+      ]
+     },
+     "first_military_building_min": 8.11,
+     "military_buildings_by15": 3,
+     "forward": {
+      "t": 30.24,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 11.0,
+       "to": 12.5
+      },
+      {
+       "from": 31.0,
+       "to": 31.5
+      }
+     ],
+     "pressure_minutes": 2.0,
+     "apm": 40.7
+    },
+    "opp": {
+     "civ": "Magyars",
+     "ages": {
+      "F": 11.18,
+      "C": 20.22
+     },
+     "vil": {
+      "total": 82,
+      "by10": 22,
+      "by15": 31,
+      "by20": 40,
+      "quiet_longest_s": 148.0,
+      "quiet_total_s": 585.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 36,
+      "by10": 0,
+      "by15": 3,
+      "by20": 11,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 16,
+        "share": 0.44
+       },
+       {
+        "unit": "Archer",
+        "n": 11,
+        "share": 0.31
+       },
+       {
+        "unit": "Mangonel",
+        "n": 4,
+        "share": 0.11
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 3,
+        "share": 0.08
+       }
+      ]
+     },
+     "first_military_building_min": 7.12,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 20.27,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 15.0,
+       "to": 16.0
+      },
+      {
+       "from": 23.5,
+       "to": 27.5
+      }
+     ],
+     "pressure_minutes": 5.0,
+     "apm": 32.0
     }
    }
   },
@@ -677,6 +3992,152 @@
      "C": 21.7,
      "I": 36.9
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Franks",
+     "ages": {
+      "F": 9.5,
+      "C": 24.51,
+      "I": 38.09
+     },
+     "vil": {
+      "total": 227,
+      "by10": 18,
+      "by15": 38,
+      "by20": 56,
+      "quiet_longest_s": 137.0,
+      "quiet_total_s": 501.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 89,
+      "by10": 1,
+      "by15": 3,
+      "by20": 8,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 58,
+        "share": 0.65
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 14,
+        "share": 0.16
+       },
+       {
+        "unit": "Spearman",
+        "n": 7,
+        "share": 0.08
+       },
+       {
+        "unit": "Throwing Axeman",
+        "n": 5,
+        "share": 0.06
+       }
+      ]
+     },
+     "first_military_building_min": 8.19,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 30.27,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 20.0,
+       "to": 21.0
+      },
+      {
+       "from": 26.5,
+       "to": 27.5
+      },
+      {
+       "from": 38.5,
+       "to": 39.0
+      },
+      {
+       "from": 40.0,
+       "to": 41.0
+      },
+      {
+       "from": 42.5,
+       "to": 43.5
+      }
+     ],
+     "pressure_minutes": 4.5,
+     "apm": 39.9
+    },
+    "opp": {
+     "civ": "Magyars",
+     "ages": {
+      "F": 9.55,
+      "C": 21.74,
+      "I": 36.93
+     },
+     "vil": {
+      "total": 138,
+      "by10": 25,
+      "by15": 38,
+      "by20": 46,
+      "quiet_longest_s": 215.0,
+      "quiet_total_s": 535.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 65,
+      "by10": 4,
+      "by15": 8,
+      "by20": 13,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 26,
+        "share": 0.4
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 14,
+        "share": 0.22
+       },
+       {
+        "unit": "Spearman",
+        "n": 7,
+        "share": 0.11
+       },
+       {
+        "unit": "Cavalry Archer",
+        "n": 7,
+        "share": 0.11
+       }
+      ]
+     },
+     "first_military_building_min": 6.97,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 37.92,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 11.0,
+       "to": 11.5
+      },
+      {
+       "from": 23.5,
+       "to": 24.0
+      },
+      {
+       "from": 24.5,
+       "to": 25.5
+      }
+     ],
+     "pressure_minutes": 2.0,
+     "apm": 28.1
+    }
    }
   },
   {
@@ -704,6 +4165,170 @@
      "F": 10.0,
      "C": 23.4
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Malians",
+     "ages": {
+      "F": 10.03,
+      "C": 25.81,
+      "I": 41.29
+     },
+     "vil": {
+      "total": 231,
+      "by10": 31,
+      "by15": 52,
+      "by20": 75,
+      "quiet_longest_s": 102.0,
+      "quiet_total_s": 337.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 147,
+      "by10": 0,
+      "by15": 9,
+      "by20": 19,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 79,
+        "share": 0.54
+       },
+       {
+        "unit": "Archer",
+        "n": 53,
+        "share": 0.36
+       },
+       {
+        "unit": "Mangonel",
+        "n": 9,
+        "share": 0.06
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 3,
+        "share": 0.02
+       }
+      ]
+     },
+     "first_military_building_min": 6.49,
+     "military_buildings_by15": 6,
+     "forward": {
+      "t": 33.91,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 20.0,
+       "to": 20.5
+      },
+      {
+       "from": 27.0,
+       "to": 28.0
+      },
+      {
+       "from": 29.0,
+       "to": 29.5
+      },
+      {
+       "from": 31.5,
+       "to": 32.0
+      },
+      {
+       "from": 34.5,
+       "to": 35.0
+      },
+      {
+       "from": 37.0,
+       "to": 38.0
+      },
+      {
+       "from": 42.5,
+       "to": 43.0
+      }
+     ],
+     "pressure_minutes": 4.5,
+     "apm": 52.7
+    },
+    "opp": {
+     "civ": "Incas",
+     "ages": {
+      "F": 9.99,
+      "C": 23.39
+     },
+     "vil": {
+      "total": 96,
+      "by10": 26,
+      "by15": 40,
+      "by20": 44,
+      "quiet_longest_s": 165.0,
+      "quiet_total_s": 492.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 132,
+      "by10": 4,
+      "by15": 9,
+      "by20": 15,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Skirmisher",
+        "n": 102,
+        "share": 0.77
+       },
+       {
+        "unit": "Champi Scout",
+        "n": 28,
+        "share": 0.21
+       },
+       {
+        "unit": "Mangonel",
+        "n": 2,
+        "share": 0.02
+       }
+      ]
+     },
+     "first_military_building_min": 4.95,
+     "military_buildings_by15": 1,
+     "forward": {
+      "t": 35.69,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 9.0,
+       "to": 9.5
+      },
+      {
+       "from": 11.0,
+       "to": 13.0
+      },
+      {
+       "from": 15.0,
+       "to": 15.5
+      },
+      {
+       "from": 24.5,
+       "to": 26.0
+      },
+      {
+       "from": 31.5,
+       "to": 33.5
+      },
+      {
+       "from": 34.0,
+       "to": 35.0
+      },
+      {
+       "from": 39.0,
+       "to": 39.5
+      }
+     ],
+     "pressure_minutes": 8.0,
+     "apm": 51.7
+    }
    }
   },
   {
@@ -728,6 +4353,156 @@
     "apm": 22.4,
     "ages": {
      "F": 9.9
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Chinese",
+     "ages": {
+      "F": 13.34,
+      "C": 24.06
+     },
+     "vil": {
+      "total": 106,
+      "by10": 27,
+      "by15": 34,
+      "by20": 63,
+      "quiet_longest_s": 120.0,
+      "quiet_total_s": 404.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 56,
+      "by10": 7,
+      "by15": 10,
+      "by20": 22,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 25,
+        "share": 0.45
+       },
+       {
+        "unit": "Knight",
+        "n": 18,
+        "share": 0.32
+       },
+       {
+        "unit": "Militia",
+        "n": 7,
+        "share": 0.12
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 3,
+        "share": 0.05
+       }
+      ]
+     },
+     "first_military_building_min": 5.72,
+     "military_buildings_by15": 5,
+     "forward": {
+      "t": 19.73,
+      "name": "Mining Camp"
+     },
+     "pressure": [
+      {
+       "from": 10.5,
+       "to": 11.0
+      },
+      {
+       "from": 16.5,
+       "to": 17.0
+      },
+      {
+       "from": 17.5,
+       "to": 18.5
+      },
+      {
+       "from": 19.5,
+       "to": 21.0
+      },
+      {
+       "from": 26.0,
+       "to": 26.5
+      },
+      {
+       "from": 28.0,
+       "to": 30.0
+      },
+      {
+       "from": 31.0,
+       "to": 31.5
+      },
+      {
+       "from": 32.5,
+       "to": 33.5
+      }
+     ],
+     "pressure_minutes": 7.5,
+     "apm": 41.2
+    },
+    "opp": {
+     "civ": "Koreans",
+     "ages": {
+      "F": 9.93
+     },
+     "vil": {
+      "total": 50,
+      "by10": 24,
+      "by15": 32,
+      "by20": 35,
+      "quiet_longest_s": 187.0,
+      "quiet_total_s": 689.0,
+      "quiet_count": 9
+     },
+     "army": {
+      "total": 20,
+      "by10": 0,
+      "by15": 2,
+      "by20": 9,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 16,
+        "share": 0.8
+       },
+       {
+        "unit": "Militia",
+        "n": 2,
+        "share": 0.1
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 2,
+        "share": 0.1
+       }
+      ]
+     },
+     "first_military_building_min": 10.06,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 10.06,
+      "name": "Barracks"
+     },
+     "pressure": [
+      {
+       "from": 10.0,
+       "to": 11.5
+      },
+      {
+       "from": 12.5,
+       "to": 13.0
+      },
+      {
+       "from": 29.5,
+       "to": 30.0
+      }
+     ],
+     "pressure_minutes": 2.5,
+     "apm": 22.4
     }
    }
   },
@@ -756,6 +4531,163 @@
      "C": 24.5,
      "I": 37.2
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Vikings",
+     "ages": {
+      "F": 9.79,
+      "C": 24.94
+     },
+     "vil": {
+      "total": 197,
+      "by10": 23,
+      "by15": 37,
+      "by20": 58,
+      "quiet_longest_s": 151.0,
+      "quiet_total_s": 469.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 108,
+      "by10": 0,
+      "by15": 6,
+      "by20": 23,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 56,
+        "share": 0.52
+       },
+       {
+        "unit": "Archer",
+        "n": 38,
+        "share": 0.35
+       },
+       {
+        "unit": "Mangonel",
+        "n": 5,
+        "share": 0.05
+       },
+       {
+        "unit": "Berserk",
+        "n": 3,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 11.07,
+     "military_buildings_by15": 5,
+     "forward": {
+      "t": 35.15,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 19.5,
+       "to": 20.0
+      },
+      {
+       "from": 42.5,
+       "to": 43.0
+      }
+     ],
+     "pressure_minutes": 1.0,
+     "apm": 44.2
+    },
+    "opp": {
+     "civ": "Japanese",
+     "ages": {
+      "F": 9.68,
+      "C": 24.52,
+      "I": 37.19
+     },
+     "vil": {
+      "total": 72,
+      "by10": 22,
+      "by15": 31,
+      "by20": 37,
+      "quiet_longest_s": 223.0,
+      "quiet_total_s": 620.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 58,
+      "by10": 7,
+      "by15": 17,
+      "by20": 28,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 38,
+        "share": 0.66
+       },
+       {
+        "unit": "Militia",
+        "n": 10,
+        "share": 0.17
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 5,
+        "share": 0.09
+       },
+       {
+        "unit": "Mangonel",
+        "n": 4,
+        "share": 0.07
+       }
+      ]
+     },
+     "first_military_building_min": 5.66,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 28.31,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 10.5,
+       "to": 12.5
+      },
+      {
+       "from": 14.0,
+       "to": 15.0
+      },
+      {
+       "from": 15.5,
+       "to": 17.0
+      },
+      {
+       "from": 32.0,
+       "to": 32.5
+      },
+      {
+       "from": 33.0,
+       "to": 34.0
+      },
+      {
+       "from": 35.5,
+       "to": 36.0
+      },
+      {
+       "from": 36.5,
+       "to": 37.5
+      },
+      {
+       "from": 39.0,
+       "to": 40.5
+      },
+      {
+       "from": 41.5,
+       "to": 42.5
+      }
+     ],
+     "pressure_minutes": 10.0,
+     "apm": 51.9
+    }
    }
   },
   {
@@ -781,6 +4713,140 @@
      "F": 9.4,
      "C": 22.0
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Huns",
+     "ages": {
+      "F": 9.5
+     },
+     "vil": {
+      "total": 111,
+      "by10": 22,
+      "by15": 33,
+      "by20": 46,
+      "quiet_longest_s": 101.0,
+      "quiet_total_s": 533.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 63,
+      "by10": 0,
+      "by15": 4,
+      "by20": 12,
+      "types": 2,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 48,
+        "share": 0.76
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 15,
+        "share": 0.24
+       }
+      ]
+     },
+     "first_military_building_min": 7.53,
+     "military_buildings_by15": 7,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 24.0,
+       "to": 24.5
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 42.4
+    },
+    "opp": {
+     "civ": "Portuguese",
+     "ages": {
+      "F": 9.44,
+      "C": 22.03
+     },
+     "vil": {
+      "total": 73,
+      "by10": 24,
+      "by15": 34,
+      "by20": 45,
+      "quiet_longest_s": 172.0,
+      "quiet_total_s": 468.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 81,
+      "by10": 0,
+      "by15": 14,
+      "by20": 26,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 66,
+        "share": 0.81
+       },
+       {
+        "unit": "Spearman",
+        "n": 7,
+        "share": 0.09
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 6,
+        "share": 0.07
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 1,
+        "share": 0.01
+       }
+      ]
+     },
+     "first_military_building_min": 8.48,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 23.5,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 11.0,
+       "to": 11.5
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      },
+      {
+       "from": 15.5,
+       "to": 16.5
+      },
+      {
+       "from": 17.5,
+       "to": 18.0
+      },
+      {
+       "from": 22.5,
+       "to": 23.5
+      },
+      {
+       "from": 26.0,
+       "to": 26.5
+      },
+      {
+       "from": 28.0,
+       "to": 28.5
+      },
+      {
+       "from": 29.5,
+       "to": 31.0
+      }
+     ],
+     "pressure_minutes": 6.0,
+     "apm": 49.5
+    }
    }
   },
   {
@@ -801,6 +4867,133 @@
     "army": 64,
     "apm": 29.7,
     "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Ethiopians",
+     "ages": {},
+     "vil": {
+      "total": 134,
+      "by10": 52,
+      "by15": 96,
+      "by20": 127,
+      "quiet_longest_s": 89.0,
+      "quiet_total_s": 266.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 82,
+      "by10": 19,
+      "by15": 55,
+      "by20": 75,
+      "types": 4,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 63,
+        "share": 0.77
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 15,
+        "share": 0.18
+       },
+       {
+        "unit": "Demolition Raft",
+        "n": 2,
+        "share": 0.02
+       },
+       {
+        "unit": "Galley",
+        "n": 2,
+        "share": 0.02
+       }
+      ]
+     },
+     "first_military_building_min": 0.83,
+     "military_buildings_by15": 7,
+     "forward": {
+      "t": 20.11,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 10.5,
+       "to": 11.0
+      },
+      {
+       "from": 20.0,
+       "to": 21.0
+      }
+     ],
+     "pressure_minutes": 1.5,
+     "apm": 53.5
+    },
+    "opp": {
+     "civ": "Armenians",
+     "ages": {},
+     "vil": {
+      "total": 24,
+      "by10": 11,
+      "by15": 11,
+      "by20": 16,
+      "quiet_longest_s": 424.0,
+      "quiet_total_s": 829.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 64,
+      "by10": 31,
+      "by15": 45,
+      "by20": 64,
+      "types": 4,
+      "comp": [
+       {
+        "unit": "Militia",
+        "n": 50,
+        "share": 0.78
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 8,
+        "share": 0.12
+       },
+       {
+        "unit": "Spearman",
+        "n": 4,
+        "share": 0.06
+       },
+       {
+        "unit": "Archer",
+        "n": 2,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 0.16,
+     "military_buildings_by15": 3,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 4.5,
+       "to": 5.0
+      },
+      {
+       "from": 5.5,
+       "to": 6.5
+      },
+      {
+       "from": 12.0,
+       "to": 13.0
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      }
+     ],
+     "pressure_minutes": 3.0,
+     "apm": 29.7
+    }
    }
   },
   {
@@ -829,6 +5022,164 @@
      "C": 19.7,
      "I": 36.3
     }
+   },
+   "cast": {
+    "me": {
+     "civ": "Spanish",
+     "ages": {
+      "F": 10.41,
+      "C": 23.18,
+      "I": 35.85
+     },
+     "vil": {
+      "total": 242,
+      "by10": 31,
+      "by15": 43,
+      "by20": 59,
+      "quiet_longest_s": 125.0,
+      "quiet_total_s": 453.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 96,
+      "by10": 0,
+      "by15": 6,
+      "by20": 10,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 32,
+        "share": 0.33
+       },
+       {
+        "unit": "Conquistador",
+        "n": 31,
+        "share": 0.32
+       },
+       {
+        "unit": "Petard",
+        "n": 16,
+        "share": 0.17
+       },
+       {
+        "unit": "Archer",
+        "n": 6,
+        "share": 0.06
+       }
+      ]
+     },
+     "first_military_building_min": 8.38,
+     "military_buildings_by15": 7,
+     "forward": {
+      "t": 30.08,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 19.5,
+       "to": 20.0
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 41.8
+    },
+    "opp": {
+     "civ": "Varangians",
+     "ages": {
+      "F": 12.6,
+      "C": 19.68,
+      "I": 36.25
+     },
+     "vil": {
+      "total": 112,
+      "by10": 21,
+      "by15": 27,
+      "by20": 31,
+      "quiet_longest_s": 191.0,
+      "quiet_total_s": 393.0,
+      "quiet_count": 4
+     },
+     "army": {
+      "total": 91,
+      "by10": 5,
+      "by15": 7,
+      "by20": 9,
+      "types": 9,
+      "comp": [
+       {
+        "unit": "Skirmisher",
+        "n": 32,
+        "share": 0.35
+       },
+       {
+        "unit": "Knight",
+        "n": 21,
+        "share": 0.23
+       },
+       {
+        "unit": "Mounted Crossbowman",
+        "n": 13,
+        "share": 0.14
+       },
+       {
+        "unit": "Jarl",
+        "n": 8,
+        "share": 0.09
+       }
+      ]
+     },
+     "first_military_building_min": 4.74,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 22.49,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 9.5,
+       "to": 10.0
+      },
+      {
+       "from": 12.0,
+       "to": 13.0
+      },
+      {
+       "from": 16.5,
+       "to": 17.0
+      },
+      {
+       "from": 17.5,
+       "to": 18.5
+      },
+      {
+       "from": 23.0,
+       "to": 24.0
+      },
+      {
+       "from": 28.5,
+       "to": 29.0
+      },
+      {
+       "from": 30.5,
+       "to": 31.0
+      },
+      {
+       "from": 38.0,
+       "to": 38.5
+      },
+      {
+       "from": 39.0,
+       "to": 39.5
+      },
+      {
+       "from": 40.0,
+       "to": 42.0
+      }
+     ],
+     "pressure_minutes": 8.0,
+     "apm": 44.1
+    }
    }
   },
   {
@@ -855,6 +5206,1194 @@
     "ages": {
      "F": 10.8,
      "C": 15.2
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Tatars",
+     "ages": {
+      "F": 10.76,
+      "C": 17.34,
+      "I": 36.62
+     },
+     "vil": {
+      "total": 154,
+      "by10": 24,
+      "by15": 38,
+      "by20": 52,
+      "quiet_longest_s": 152.0,
+      "quiet_total_s": 466.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 88,
+      "by10": 0,
+      "by15": 16,
+      "by20": 30,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Fire Galley",
+        "n": 33,
+        "share": 0.38
+       },
+       {
+        "unit": "Cavalry Archer",
+        "n": 24,
+        "share": 0.27
+       },
+       {
+        "unit": "Hulk",
+        "n": 16,
+        "share": 0.18
+       },
+       {
+        "unit": "Demolition Raft",
+        "n": 6,
+        "share": 0.07
+       }
+      ]
+     },
+     "first_military_building_min": 26.47,
+     "military_buildings_by15": 0,
+     "forward": {
+      "t": 32.0,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 35.5,
+       "to": 36.0
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 36.5
+    },
+    "opp": {
+     "civ": "Khmer",
+     "ages": {
+      "F": 10.8,
+      "C": 15.17
+     },
+     "vil": {
+      "total": 79,
+      "by10": 23,
+      "by15": 32,
+      "by20": 39,
+      "quiet_longest_s": 191.0,
+      "quiet_total_s": 689.0,
+      "quiet_count": 9
+     },
+     "army": {
+      "total": 84,
+      "by10": 0,
+      "by15": 8,
+      "by20": 25,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Hulk",
+        "n": 40,
+        "share": 0.48
+       },
+       {
+        "unit": "Galley",
+        "n": 29,
+        "share": 0.35
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 7,
+        "share": 0.08
+       },
+       {
+        "unit": "Spearman",
+        "n": 7,
+        "share": 0.08
+       }
+      ]
+     },
+     "first_military_building_min": 32.31,
+     "military_buildings_by15": 0,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 22.0,
+       "to": 22.5
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 37.1
+    }
+   }
+  },
+  {
+   "date": "2026-12-13 13:22",
+   "map": "MegaRandom",
+   "min": 43.0,
+   "result": "win",
+   "me": {
+    "civ": "Burmese",
+    "vil": 159,
+    "army": 143,
+    "apm": 43.3,
+    "ages": {
+     "F": 11.2,
+     "C": 22.1,
+     "I": 35.0
+    }
+   },
+   "opp": {
+    "civ": "Magyars",
+    "vil": 71,
+    "army": 42,
+    "apm": 37.3,
+    "ages": {
+     "F": 12.1,
+     "C": 24.6,
+     "I": 41.7
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Burmese",
+     "ages": {
+      "F": 11.2,
+      "C": 22.15,
+      "I": 35.05
+     },
+     "vil": {
+      "total": 159,
+      "by10": 20,
+      "by15": 28,
+      "by20": 36,
+      "quiet_longest_s": 129.0,
+      "quiet_total_s": 520.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 143,
+      "by10": 2,
+      "by15": 11,
+      "by20": 18,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 69,
+        "share": 0.48
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 29,
+        "share": 0.2
+       },
+       {
+        "unit": "Arambai",
+        "n": 21,
+        "share": 0.15
+       },
+       {
+        "unit": "Militia",
+        "n": 10,
+        "share": 0.07
+       }
+      ]
+     },
+     "first_military_building_min": 7.91,
+     "military_buildings_by15": 1,
+     "forward": {
+      "t": 23.21,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 31.0,
+       "to": 32.0
+      },
+      {
+       "from": 32.5,
+       "to": 33.5
+      },
+      {
+       "from": 39.5,
+       "to": 40.0
+      },
+      {
+       "from": 40.5,
+       "to": 42.0
+      },
+      {
+       "from": 42.5,
+       "to": 43.0
+      }
+     ],
+     "pressure_minutes": 5.0,
+     "apm": 43.3
+    },
+    "opp": {
+     "civ": "Magyars",
+     "ages": {
+      "F": 12.09,
+      "C": 24.65,
+      "I": 41.67
+     },
+     "vil": {
+      "total": 71,
+      "by10": 23,
+      "by15": 27,
+      "by20": 37,
+      "quiet_longest_s": 263.0,
+      "quiet_total_s": 669.0,
+      "quiet_count": 9
+     },
+     "army": {
+      "total": 42,
+      "by10": 0,
+      "by15": 4,
+      "by20": 8,
+      "types": 3,
+      "comp": [
+       {
+        "unit": "Magyar Huszar",
+        "n": 19,
+        "share": 0.45
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 15,
+        "share": 0.36
+       },
+       {
+        "unit": "Knight",
+        "n": 8,
+        "share": 0.19
+       }
+      ]
+     },
+     "first_military_building_min": 10.32,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 20.0,
+       "to": 20.5
+      },
+      {
+       "from": 36.0,
+       "to": 36.5
+      }
+     ],
+     "pressure_minutes": 1.0,
+     "apm": 37.3
+    }
+   }
+  },
+  {
+   "date": "2026-12-13 23:47",
+   "map": "Arabian Desert",
+   "min": 37.4,
+   "result": "loss",
+   "me": {
+    "civ": "Gurjaras",
+    "vil": 172,
+    "army": 68,
+    "apm": 53.0,
+    "ages": {
+     "F": 9.8,
+     "C": 23.4
+    }
+   },
+   "opp": {
+    "civ": "Celts",
+    "vil": 69,
+    "army": 72,
+    "apm": 28.5,
+    "ages": {
+     "F": 9.8,
+     "C": 24.0
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Gurjaras",
+     "ages": {
+      "F": 9.76,
+      "C": 23.36
+     },
+     "vil": {
+      "total": 172,
+      "by10": 23,
+      "by15": 42,
+      "by20": 64,
+      "quiet_longest_s": 145.0,
+      "quiet_total_s": 348.0,
+      "quiet_count": 4
+     },
+     "army": {
+      "total": 68,
+      "by10": 1,
+      "by15": 5,
+      "by20": 17,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Camel Scout",
+        "n": 26,
+        "share": 0.38
+       },
+       {
+        "unit": "Archer",
+        "n": 21,
+        "share": 0.31
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 8,
+        "share": 0.12
+       },
+       {
+        "unit": "Shrivamsha Rider",
+        "n": 8,
+        "share": 0.12
+       }
+      ]
+     },
+     "first_military_building_min": 8.12,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 33.63,
+      "name": "Outpost"
+     },
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 53.0
+    },
+    "opp": {
+     "civ": "Celts",
+     "ages": {
+      "F": 9.79,
+      "C": 24.02
+     },
+     "vil": {
+      "total": 69,
+      "by10": 19,
+      "by15": 27,
+      "by20": 33,
+      "quiet_longest_s": 225.0,
+      "quiet_total_s": 629.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 72,
+      "by10": 4,
+      "by15": 7,
+      "by20": 15,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Militia",
+        "n": 58,
+        "share": 0.81
+       },
+       {
+        "unit": "Knight",
+        "n": 7,
+        "share": 0.1
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 4,
+        "share": 0.06
+       },
+       {
+        "unit": "Mangonel",
+        "n": 2,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 6.98,
+     "military_buildings_by15": 1,
+     "forward": {
+      "t": 25.29,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 11.5,
+       "to": 12.5
+      },
+      {
+       "from": 14.0,
+       "to": 14.5
+      },
+      {
+       "from": 15.5,
+       "to": 16.0
+      },
+      {
+       "from": 17.0,
+       "to": 19.0
+      },
+      {
+       "from": 19.5,
+       "to": 20.0
+      },
+      {
+       "from": 22.0,
+       "to": 22.5
+      },
+      {
+       "from": 24.0,
+       "to": 24.5
+      },
+      {
+       "from": 25.0,
+       "to": 25.5
+      },
+      {
+       "from": 27.0,
+       "to": 27.5
+      },
+      {
+       "from": 28.0,
+       "to": 28.5
+      },
+      {
+       "from": 34.0,
+       "to": 36.0
+      },
+      {
+       "from": 36.5,
+       "to": 37.5
+      }
+     ],
+     "pressure_minutes": 10.0,
+     "apm": 28.5
+    }
+   }
+  },
+  {
+   "date": "2026-12-14 01:29",
+   "map": "Acclivity",
+   "min": 18.0,
+   "result": "win",
+   "me": {
+    "civ": "Bulgarians",
+    "vil": 63,
+    "army": 36,
+    "apm": 47.5,
+    "ages": {}
+   },
+   "opp": {
+    "civ": "Franks",
+    "vil": 27,
+    "army": 39,
+    "apm": 45.3,
+    "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Bulgarians",
+     "ages": {},
+     "vil": {
+      "total": 63,
+      "by10": 23,
+      "by15": 52,
+      "by20": null,
+      "quiet_longest_s": 143.0,
+      "quiet_total_s": 435.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 36,
+      "by10": 14,
+      "by15": 27,
+      "by20": null,
+      "types": 4,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 22,
+        "share": 0.61
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 7,
+        "share": 0.19
+       },
+       {
+        "unit": "Spearman",
+        "n": 5,
+        "share": 0.14
+       },
+       {
+        "unit": "Militia",
+        "n": 2,
+        "share": 0.06
+       }
+      ]
+     },
+     "first_military_building_min": 0.37,
+     "military_buildings_by15": 5,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 7.0,
+       "to": 7.5
+      },
+      {
+       "from": 8.5,
+       "to": 9.0
+      },
+      {
+       "from": 10.0,
+       "to": 10.5
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      },
+      {
+       "from": 16.0,
+       "to": 16.5
+      }
+     ],
+     "pressure_minutes": 2.5,
+     "apm": 47.5
+    },
+    "opp": {
+     "civ": "Franks",
+     "ages": {},
+     "vil": {
+      "total": 27,
+      "by10": 11,
+      "by15": 23,
+      "by20": null,
+      "quiet_longest_s": 250.0,
+      "quiet_total_s": 760.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 39,
+      "by10": 18,
+      "by15": 27,
+      "by20": null,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 18,
+        "share": 0.46
+       },
+       {
+        "unit": "Archer",
+        "n": 10,
+        "share": 0.26
+       },
+       {
+        "unit": "Knight",
+        "n": 5,
+        "share": 0.13
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 3,
+        "share": 0.08
+       }
+      ]
+     },
+     "first_military_building_min": 0.2,
+     "military_buildings_by15": 5,
+     "forward": {
+      "t": 12.67,
+      "name": "Siege Workshop"
+     },
+     "pressure": [
+      {
+       "from": 7.0,
+       "to": 7.5
+      },
+      {
+       "from": 15.0,
+       "to": 15.5
+      }
+     ],
+     "pressure_minutes": 1.0,
+     "apm": 45.3
+    }
+   }
+  },
+  {
+   "date": "2026-12-14 02:10",
+   "map": "Arabia",
+   "min": 65.6,
+   "result": "win",
+   "me": {
+    "civ": "Britons",
+    "vil": 315,
+    "army": 589,
+    "apm": 54.5,
+    "ages": {
+     "F": 9.2,
+     "C": 24.8,
+     "I": 41.6
+    }
+   },
+   "opp": {
+    "civ": "Teutons",
+    "vil": 187,
+    "army": 217,
+    "apm": 56.3,
+    "ages": {
+     "F": 8.9,
+     "C": 21.1,
+     "I": 41.4
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Britons",
+     "ages": {
+      "F": 9.19,
+      "C": 24.77,
+      "I": 41.59
+     },
+     "vil": {
+      "total": 315,
+      "by10": 21,
+      "by15": 34,
+      "by20": 52,
+      "quiet_longest_s": 117.0,
+      "quiet_total_s": 555.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 589,
+      "by10": 3,
+      "by15": 10,
+      "by20": 27,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 222,
+        "share": 0.38
+       },
+       {
+        "unit": "Spearman",
+        "n": 178,
+        "share": 0.3
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 167,
+        "share": 0.28
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 13,
+        "share": 0.02
+       }
+      ]
+     },
+     "first_military_building_min": 5.2,
+     "military_buildings_by15": 3,
+     "forward": {
+      "t": 48.38,
+      "name": "Mining Camp"
+     },
+     "pressure": [
+      {
+       "from": 33.5,
+       "to": 34.0
+      },
+      {
+       "from": 50.0,
+       "to": 51.0
+      },
+      {
+       "from": 52.0,
+       "to": 52.5
+      },
+      {
+       "from": 54.0,
+       "to": 55.0
+      },
+      {
+       "from": 55.5,
+       "to": 57.5
+      },
+      {
+       "from": 60.0,
+       "to": 60.5
+      },
+      {
+       "from": 62.0,
+       "to": 63.0
+      },
+      {
+       "from": 63.5,
+       "to": 64.0
+      },
+      {
+       "from": 64.5,
+       "to": 65.0
+      }
+     ],
+     "pressure_minutes": 7.5,
+     "apm": 54.5
+    },
+    "opp": {
+     "civ": "Teutons",
+     "ages": {
+      "F": 8.92,
+      "C": 21.05,
+      "I": 41.41
+     },
+     "vil": {
+      "total": 187,
+      "by10": 28,
+      "by15": 44,
+      "by20": 48,
+      "quiet_longest_s": 163.0,
+      "quiet_total_s": 418.0,
+      "quiet_count": 6
+     },
+     "army": {
+      "total": 217,
+      "by10": 0,
+      "by15": 7,
+      "by20": 9,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 144,
+        "share": 0.66
+       },
+       {
+        "unit": "Hand Cannoneer",
+        "n": 41,
+        "share": 0.19
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 14,
+        "share": 0.06
+       },
+       {
+        "unit": "Bombard Cannon",
+        "n": 6,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 7.84,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 42.57,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 5.0,
+       "to": 5.5
+      },
+      {
+       "from": 12.0,
+       "to": 12.5
+      },
+      {
+       "from": 13.0,
+       "to": 13.5
+      },
+      {
+       "from": 14.0,
+       "to": 15.0
+      },
+      {
+       "from": 19.0,
+       "to": 19.5
+      },
+      {
+       "from": 22.0,
+       "to": 22.5
+      },
+      {
+       "from": 25.5,
+       "to": 27.0
+      },
+      {
+       "from": 36.5,
+       "to": 37.5
+      },
+      {
+       "from": 61.0,
+       "to": 61.5
+      }
+     ],
+     "pressure_minutes": 6.5,
+     "apm": 56.3
+    }
+   }
+  },
+  {
+   "date": "2026-12-14 14:47",
+   "map": "Arabia",
+   "min": 58.2,
+   "result": "win",
+   "me": {
+    "civ": "Burmese",
+    "vil": 257,
+    "army": 245,
+    "apm": 44.5,
+    "ages": {
+     "F": 9.9,
+     "C": 20.2,
+     "I": 35.7
+    }
+   },
+   "opp": {
+    "civ": "Magyars",
+    "vil": 239,
+    "army": 218,
+    "apm": 55.1,
+    "ages": {
+     "F": 9.7,
+     "C": 21.6,
+     "I": 37.6
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Burmese",
+     "ages": {
+      "F": 9.87,
+      "C": 20.18,
+      "I": 35.74
+     },
+     "vil": {
+      "total": 257,
+      "by10": 20,
+      "by15": 33,
+      "by20": 40,
+      "quiet_longest_s": 118.0,
+      "quiet_total_s": 482.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 245,
+      "by10": 3,
+      "by15": 5,
+      "by20": 9,
+      "types": 8,
+      "comp": [
+       {
+        "unit": "Scout Cavalry",
+        "n": 98,
+        "share": 0.4
+       },
+       {
+        "unit": "Knight",
+        "n": 85,
+        "share": 0.35
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 44,
+        "share": 0.18
+       },
+       {
+        "unit": "Arambai",
+        "n": 6,
+        "share": 0.02
+       }
+      ]
+     },
+     "first_military_building_min": 5.8,
+     "military_buildings_by15": 1,
+     "forward": {
+      "t": 29.58,
+      "name": "Outpost"
+     },
+     "pressure": [
+      {
+       "from": 5.0,
+       "to": 5.5
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      },
+      {
+       "from": 22.0,
+       "to": 22.5
+      },
+      {
+       "from": 32.0,
+       "to": 32.5
+      },
+      {
+       "from": 37.0,
+       "to": 38.5
+      },
+      {
+       "from": 40.5,
+       "to": 41.0
+      },
+      {
+       "from": 41.5,
+       "to": 44.5
+      },
+      {
+       "from": 45.0,
+       "to": 46.5
+      },
+      {
+       "from": 49.5,
+       "to": 50.5
+      },
+      {
+       "from": 51.0,
+       "to": 51.5
+      },
+      {
+       "from": 54.0,
+       "to": 56.0
+      },
+      {
+       "from": 57.0,
+       "to": 57.5
+      }
+     ],
+     "pressure_minutes": 12.5,
+     "apm": 44.5
+    },
+    "opp": {
+     "civ": "Magyars",
+     "ages": {
+      "F": 9.68,
+      "C": 21.56,
+      "I": 37.58
+     },
+     "vil": {
+      "total": 239,
+      "by10": 21,
+      "by15": 36,
+      "by20": 45,
+      "quiet_longest_s": 208.0,
+      "quiet_total_s": 441.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 218,
+      "by10": 0,
+      "by15": 4,
+      "by20": 6,
+      "types": 5,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 158,
+        "share": 0.72
+       },
+       {
+        "unit": "Cavalry Archer",
+        "n": 44,
+        "share": 0.2
+       },
+       {
+        "unit": "Archer",
+        "n": 8,
+        "share": 0.04
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 6,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 8.01,
+     "military_buildings_by15": 2,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 17.5,
+       "to": 18.0
+      },
+      {
+       "from": 20.0,
+       "to": 21.0
+      },
+      {
+       "from": 39.5,
+       "to": 40.0
+      }
+     ],
+     "pressure_minutes": 2.0,
+     "apm": 55.1
+    }
+   }
+  },
+  {
+   "date": "2026-12-14 15:54",
+   "map": "Karsts",
+   "min": 30.6,
+   "result": "win",
+   "me": {
+    "civ": "Vikings",
+    "vil": 141,
+    "army": 105,
+    "apm": 49.1,
+    "ages": {}
+   },
+   "opp": {
+    "civ": "Wu",
+    "vil": 61,
+    "army": 119,
+    "apm": 48.9,
+    "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Vikings",
+     "ages": {},
+     "vil": {
+      "total": 141,
+      "by10": 23,
+      "by15": 51,
+      "by20": 82,
+      "quiet_longest_s": 107.0,
+      "quiet_total_s": 315.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 105,
+      "by10": 15,
+      "by15": 23,
+      "by20": 28,
+      "types": 6,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 60,
+        "share": 0.57
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 29,
+        "share": 0.28
+       },
+       {
+        "unit": "Knight",
+        "n": 9,
+        "share": 0.09
+       },
+       {
+        "unit": "Trebuchet",
+        "n": 3,
+        "share": 0.03
+       }
+      ]
+     },
+     "first_military_building_min": 0.22,
+     "military_buildings_by15": 6,
+     "forward": {
+      "t": 23.55,
+      "name": "Watch Tower"
+     },
+     "pressure": [
+      {
+       "from": 14.0,
+       "to": 14.5
+      },
+      {
+       "from": 19.5,
+       "to": 20.0
+      },
+      {
+       "from": 28.5,
+       "to": 29.5
+      }
+     ],
+     "pressure_minutes": 2.0,
+     "apm": 49.1
+    },
+    "opp": {
+     "civ": "Wu",
+     "ages": {},
+     "vil": {
+      "total": 61,
+      "by10": 22,
+      "by15": 26,
+      "by20": 49,
+      "quiet_longest_s": 111.0,
+      "quiet_total_s": 631.0,
+      "quiet_count": 8
+     },
+     "army": {
+      "total": 119,
+      "by10": 17,
+      "by15": 31,
+      "by20": 50,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Skirmisher",
+        "n": 48,
+        "share": 0.4
+       },
+       {
+        "unit": "Jian Swordsman",
+        "n": 35,
+        "share": 0.29
+       },
+       {
+        "unit": "Spearman",
+        "n": 17,
+        "share": 0.14
+       },
+       {
+        "unit": "Archer",
+        "n": 8,
+        "share": 0.07
+       }
+      ]
+     },
+     "first_military_building_min": 0.19,
+     "military_buildings_by15": 4,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 5.5,
+       "to": 6.0
+      },
+      {
+       "from": 6.5,
+       "to": 7.5
+      },
+      {
+       "from": 10.0,
+       "to": 10.5
+      },
+      {
+       "from": 14.5,
+       "to": 15.0
+      },
+      {
+       "from": 19.5,
+       "to": 21.5
+      }
+     ],
+     "pressure_minutes": 4.5,
+     "apm": 48.9
     }
    }
   }

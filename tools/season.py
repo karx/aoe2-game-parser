@@ -22,6 +22,7 @@ except Exception:
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import library as L
+import cast
 
 ROOT = L.ROOT
 PLAYERS = os.path.join(ROOT, 'players')
@@ -72,7 +73,8 @@ def collect(a):
         seen.add(key)
         games.append({'date': e['date'], 'map': m['map']['name'], 'min': round(m['duration'] / 60000, 1),
                       'result': 'loss' if m['resign'][0]['p'] == me['n'] else 'win',
-                      'me': side(m, me), 'opp': side(m, opp)})
+                      'me': side(m, me), 'opp': side(m, opp),
+                      'cast': {'me': cast.measure(m, me['n']), 'opp': cast.measure(m, opp['n'])}})
     if not games:
         die(f'no 1v1 games with a result for "{a.player}" under {root}. Run tools/analyze.py --all first.')
     games.sort(key=lambda g: g['date'])

@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import library as L
 import seo
+import season
 
 ROOT = L.ROOT
 PAGES = ('index.html', 'about.html', 'match.html', 'map.html', 'flows.html', 'robots.txt', '.nojekyll')
@@ -73,8 +74,9 @@ def assemble(out):
     open(os.path.join(out, MARKER), 'w').close()
     for f in PAGES:
         shutil.copy2(os.path.join(ROOT, f), out)
-    for d in ('assets', 'docs'):
-        shutil.copytree(os.path.join(ROOT, d), os.path.join(out, d))
+    for d in ('assets', 'docs', 'players'):
+        if os.path.isdir(os.path.join(ROOT, d)):
+            shutil.copytree(os.path.join(ROOT, d), os.path.join(out, d), ignore=shutil.ignore_patterns('season.json', 'voices.json'))
     es = L.write_index(out, include_local=False)
     for e in es:
         src, dst = os.path.join(ROOT, e['path']), os.path.join(out, e['path'])
@@ -89,6 +91,7 @@ def sitemap(out, es):
     """The library, About, and one address per published game."""
     site = seo.SITE
     urls = [(site, max((e['date'][:10] for e in es), default='')), (site + 'about.html', '')]
+    urls += [(f'{site}players/{h}/', y) for h, _, _, y in season.listing()]
     urls += [(f"{site}match.html?m={urllib.parse.quote(e['slug'])}", e['date'][:10]) for e in es]
     body = ''.join(f'  <url><loc>{escape(u)}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>\n' for u, d in urls)
     with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as fh:

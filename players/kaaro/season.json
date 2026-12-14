@@ -1,0 +1,862 @@
+{
+ "handle": "kaaro",
+ "player": "kaaro",
+ "games": [
+  {
+   "date": "2025-12-23 19:11",
+   "map": "MegaRandom",
+   "min": 25.2,
+   "result": "loss",
+   "me": {
+    "civ": "Italians",
+    "vil": 50,
+    "army": 23,
+    "apm": 36.7,
+    "ages": {
+     "F": 10.4,
+     "C": 19.0
+    }
+   },
+   "opp": {
+    "civ": "Franks",
+    "vil": 48,
+    "army": 27,
+    "apm": 38.9,
+    "ages": {
+     "F": 7.8,
+     "C": 18.6
+    }
+   }
+  },
+  {
+   "date": "2025-12-23 19:20",
+   "map": "Haboob",
+   "min": 12.8,
+   "result": "loss",
+   "me": {
+    "civ": "Turks",
+    "vil": 30,
+    "army": 2,
+    "apm": 42.8,
+    "ages": {
+     "F": 10.2
+    }
+   },
+   "opp": {
+    "civ": "Bulgarians",
+    "vil": 35,
+    "army": 5,
+    "apm": 58.9,
+    "ages": {
+     "F": 10.5
+    }
+   }
+  },
+  {
+   "date": "2025-12-23 23:10",
+   "map": "MegaRandom",
+   "min": 68.2,
+   "result": "win",
+   "me": {
+    "civ": "Sicilians",
+    "vil": 396,
+    "army": 297,
+    "apm": 43.1,
+    "ages": {
+     "F": 0.0,
+     "C": 27.9,
+     "I": 43.2
+    }
+   },
+   "opp": {
+    "civ": "Gurjaras",
+    "vil": 216,
+    "army": 202,
+    "apm": 37.3,
+    "ages": {
+     "F": 0.0,
+     "C": 23.2,
+     "I": 44.8
+    }
+   }
+  },
+  {
+   "date": "2026-02-04 22:34",
+   "map": "Arabia",
+   "min": 35.7,
+   "result": "loss",
+   "me": {
+    "civ": "Magyars",
+    "vil": 132,
+    "army": 31,
+    "apm": 44.4,
+    "ages": {
+     "F": 9.8,
+     "C": 23.1
+    }
+   },
+   "opp": {
+    "civ": "Wu",
+    "vil": 75,
+    "army": 60,
+    "apm": 35.4,
+    "ages": {
+     "F": 10.0,
+     "C": 24.8
+    }
+   }
+  },
+  {
+   "date": "2026-02-04 22:42",
+   "map": "Karsts",
+   "min": 11.0,
+   "result": "loss",
+   "me": {
+    "civ": "Ethiopians",
+    "vil": 34,
+    "army": 26,
+    "apm": 40.9,
+    "ages": {}
+   },
+   "opp": {
+    "civ": "Britons",
+    "vil": 30,
+    "army": 23,
+    "apm": 53.4,
+    "ages": {}
+   }
+  },
+  {
+   "date": "2026-07-18 02:18",
+   "map": "Nomad",
+   "min": 26.2,
+   "result": "loss",
+   "me": {
+    "civ": "Saracens",
+    "vil": 52,
+    "army": 7,
+    "apm": 32.3,
+    "ages": {
+     "F": 13.2,
+     "C": 17.1
+    }
+   },
+   "opp": {
+    "civ": "Berbers",
+    "vil": 61,
+    "army": 10,
+    "apm": 37.1,
+    "ages": {
+     "F": 13.2,
+     "C": 16.9
+    }
+   }
+  },
+  {
+   "date": "2026-09-09 18:16",
+   "map": "MegaRandom",
+   "min": 28.0,
+   "result": "loss",
+   "me": {
+    "civ": "Byzantines",
+    "vil": 82,
+    "army": 13,
+    "apm": 37.2,
+    "ages": {
+     "F": 12.3,
+     "C": 16.5
+    }
+   },
+   "opp": {
+    "civ": "Berbers",
+    "vil": 68,
+    "army": 37,
+    "apm": 43.5,
+    "ages": {
+     "F": 12.8,
+     "C": 21.1
+    }
+   }
+  },
+  {
+   "date": "2026-09-09 18:36",
+   "map": "Arabia",
+   "min": 29.4,
+   "result": "loss",
+   "me": {
+    "civ": "Celts",
+    "vil": 89,
+    "army": 27,
+    "apm": 46.0,
+    "ages": {
+     "F": 9.9,
+     "C": 21.6
+    }
+   },
+   "opp": {
+    "civ": "Jurchens",
+    "vil": 86,
+    "army": 47,
+    "apm": 58.2,
+    "ages": {
+     "F": 8.8,
+     "C": 20.7
+    }
+   }
+  },
+  {
+   "date": "2026-11-13 22:23",
+   "map": "Arabian Desert",
+   "min": 5.2,
+   "result": "win",
+   "me": {
+    "civ": "Poles",
+    "vil": 21,
+    "army": 0,
+    "apm": 40.7,
+    "ages": {
+     "F": 0.0,
+     "C": 0.0
+    }
+   },
+   "opp": {
+    "civ": "Mongols",
+    "vil": 16,
+    "army": 0,
+    "apm": 32.9,
+    "ages": {}
+   }
+  },
+  {
+   "date": "2026-11-13 23:04",
+   "map": "Hideout",
+   "min": 59.5,
+   "result": "win",
+   "me": {
+    "civ": "Tatars",
+    "vil": 261,
+    "army": 319,
+    "apm": 38.6,
+    "ages": {
+     "F": 10.8,
+     "C": 15.2,
+     "I": 32.7
+    }
+   },
+   "opp": {
+    "civ": "Wu",
+    "vil": 226,
+    "army": 429,
+    "apm": 41.9,
+    "ages": {
+     "F": 11.1,
+     "C": 15.6,
+     "I": 36.2
+    }
+   }
+  },
+  {
+   "date": "2026-11-20 00:27",
+   "map": "Atacama",
+   "min": 14.0,
+   "result": "loss",
+   "me": {
+    "civ": "Italians",
+    "vil": 31,
+    "army": 0,
+    "apm": 42.3,
+    "ages": {
+     "F": 9.7
+    }
+   },
+   "opp": {
+    "civ": "Armenians",
+    "vil": 32,
+    "army": 8,
+    "apm": 61.1,
+    "ages": {
+     "F": 11.7
+    }
+   }
+  },
+  {
+   "date": "2026-11-20 00:56",
+   "map": "Crownwood",
+   "min": 8.3,
+   "result": "loss",
+   "me": {
+    "civ": "Portuguese",
+    "vil": 21,
+    "army": 16,
+    "apm": 57.6,
+    "ages": {
+     "F": 0.0
+    }
+   },
+   "opp": {
+    "civ": "Byzantines",
+    "vil": 18,
+    "army": 22,
+    "apm": 38.2,
+    "ages": {
+     "F": 0.0
+    }
+   }
+  },
+  {
+   "date": "2026-11-20 01:42",
+   "map": "Arabia",
+   "min": 73.0,
+   "result": "win",
+   "me": {
+    "civ": "Bulgarians",
+    "vil": 346,
+    "army": 325,
+    "apm": 46.8,
+    "ages": {
+     "F": 9.9,
+     "C": 24.9,
+     "I": 52.6
+    }
+   },
+   "opp": {
+    "civ": "Japanese",
+    "vil": 214,
+    "army": 218,
+    "apm": 46.3,
+    "ages": {
+     "F": 9.4,
+     "C": 28.1,
+     "I": 46.6
+    }
+   }
+  },
+  {
+   "date": "2026-11-30 22:57",
+   "map": "Mediterranean",
+   "min": 37.0,
+   "result": "loss",
+   "me": {
+    "civ": "Bengalis",
+    "vil": 176,
+    "army": 40,
+    "apm": 41.8,
+    "ages": {
+     "F": 11.6,
+     "C": 15.8,
+     "I": 33.2
+    }
+   },
+   "opp": {
+    "civ": "Bohemians",
+    "vil": 99,
+    "army": 103,
+    "apm": 36.8,
+    "ages": {
+     "F": 11.7,
+     "C": 15.5,
+     "I": 32.1
+    }
+   }
+  },
+  {
+   "date": "2026-11-30 23:39",
+   "map": "MegaRandom",
+   "min": 63.5,
+   "result": "win",
+   "me": {
+    "civ": "Gurjaras",
+    "vil": 461,
+    "army": 541,
+    "apm": 50.3,
+    "ages": {
+     "F": 9.9,
+     "C": 19.7,
+     "I": 35.3
+    }
+   },
+   "opp": {
+    "civ": "Britons",
+    "vil": 227,
+    "army": 341,
+    "apm": 34.6,
+    "ages": {
+     "F": 11.3,
+     "C": 15.1,
+     "I": 32.5
+    }
+   }
+  },
+  {
+   "date": "2026-12-10 19:30",
+   "map": "Arabia",
+   "min": 31.3,
+   "result": "loss",
+   "me": {
+    "civ": "Vietnamese",
+    "vil": 80,
+    "army": 46,
+    "apm": 49.5,
+    "ages": {
+     "F": 9.3,
+     "C": 22.5
+    }
+   },
+   "opp": {
+    "civ": "Khmer",
+    "vil": 80,
+    "army": 66,
+    "apm": 49.0,
+    "ages": {
+     "F": 7.9,
+     "C": 19.4
+    }
+   }
+  },
+  {
+   "date": "2026-12-11 00:41",
+   "map": "Arabian Desert",
+   "min": 28.1,
+   "result": "loss",
+   "me": {
+    "civ": "Huns",
+    "vil": 84,
+    "army": 23,
+    "apm": 47.6,
+    "ages": {
+     "F": 9.7,
+     "C": 21.6
+    }
+   },
+   "opp": {
+    "civ": "Khmer",
+    "vil": 62,
+    "army": 38,
+    "apm": 36.6,
+    "ages": {
+     "F": 9.7,
+     "C": 23.6
+    }
+   }
+  },
+  {
+   "date": "2026-12-11 18:28",
+   "map": "Arabia",
+   "min": 66.6,
+   "result": "loss",
+   "me": {
+    "civ": "Saracens",
+    "vil": 373,
+    "army": 236,
+    "apm": 44.6,
+    "ages": {
+     "F": 9.7,
+     "C": 25.9,
+     "I": 49.7
+    }
+   },
+   "opp": {
+    "civ": "Byzantines",
+    "vil": 175,
+    "army": 178,
+    "apm": 49.0,
+    "ages": {
+     "F": 12.5,
+     "C": 27.4,
+     "I": 49.3
+    }
+   }
+  },
+  {
+   "date": "2026-12-11 23:48",
+   "map": "Arabian Desert",
+   "min": 39.6,
+   "result": "loss",
+   "me": {
+    "civ": "Lithuanians",
+    "vil": 145,
+    "army": 38,
+    "apm": 45.5,
+    "ages": {
+     "F": 9.7,
+     "C": 23.7,
+     "I": 39.4
+    }
+   },
+   "opp": {
+    "civ": "Mongols",
+    "vil": 116,
+    "army": 58,
+    "apm": 37.4,
+    "ages": {
+     "F": 8.9,
+     "C": 20.9,
+     "I": 34.9
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 00:19",
+   "map": "Arabia",
+   "min": 49.4,
+   "result": "win",
+   "me": {
+    "civ": "Byzantines",
+    "vil": 221,
+    "army": 250,
+    "apm": 47.8,
+    "ages": {
+     "F": 9.7,
+     "C": 20.6,
+     "I": 36.1
+    }
+   },
+   "opp": {
+    "civ": "Khmer",
+    "vil": 131,
+    "army": 108,
+    "apm": 31.1,
+    "ages": {
+     "F": 10.5,
+     "C": 13.9,
+     "I": 36.9
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 14:40",
+   "map": "Thames",
+   "min": 8.2,
+   "result": "loss",
+   "me": {
+    "civ": "Koreans",
+    "vil": 24,
+    "army": 5,
+    "apm": 39.4,
+    "ages": {}
+   },
+   "opp": {
+    "civ": "Saracens",
+    "vil": 17,
+    "army": 14,
+    "apm": 55.8,
+    "ages": {}
+   }
+  },
+  {
+   "date": "2026-12-12 15:04",
+   "map": "MegaRandom",
+   "min": 37.5,
+   "result": "loss",
+   "me": {
+    "civ": "Japanese",
+    "vil": 219,
+    "army": 108,
+    "apm": 43.7,
+    "ages": {
+     "F": 8.1,
+     "C": 12.3,
+     "I": 25.6
+    }
+   },
+   "opp": {
+    "civ": "Britons",
+    "vil": 168,
+    "army": 85,
+    "apm": 53.6,
+    "ages": {
+     "F": 10.0,
+     "C": 15.0,
+     "I": 28.4
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 15:47",
+   "map": "MegaRandom",
+   "min": 43.7,
+   "result": "win",
+   "me": {
+    "civ": "Maya",
+    "vil": 206,
+    "army": 140,
+    "apm": 37.5,
+    "ages": {
+     "F": 11.4,
+     "C": 18.2,
+     "I": 37.3
+    }
+   },
+   "opp": {
+    "civ": "Armenians",
+    "vil": 131,
+    "army": 53,
+    "apm": 66.3,
+    "ages": {
+     "F": 10.0,
+     "C": 19.7,
+     "I": 37.9
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 16:15",
+   "map": "MegaRandom",
+   "min": 34.5,
+   "result": "loss",
+   "me": {
+    "civ": "Khmer",
+    "vil": 119,
+    "army": 10,
+    "apm": 35.2,
+    "ages": {
+     "F": 11.0,
+     "C": 13.7
+    }
+   },
+   "opp": {
+    "civ": "Huns",
+    "vil": 79,
+    "army": 98,
+    "apm": 30.1,
+    "ages": {
+     "F": 9.7,
+     "C": 26.2
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 16:36",
+   "map": "Arabia",
+   "min": 32.4,
+   "result": "win",
+   "me": {
+    "civ": "Saracens",
+    "vil": 105,
+    "army": 45,
+    "apm": 40.7,
+    "ages": {
+     "F": 9.3,
+     "C": 21.5
+    }
+   },
+   "opp": {
+    "civ": "Magyars",
+    "vil": 82,
+    "army": 36,
+    "apm": 32.0,
+    "ages": {
+     "F": 11.2,
+     "C": 20.2
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 19:15",
+   "map": "Arabian Desert",
+   "min": 43.8,
+   "result": "win",
+   "me": {
+    "civ": "Franks",
+    "vil": 227,
+    "army": 89,
+    "apm": 39.9,
+    "ages": {
+     "F": 9.5,
+     "C": 24.5,
+     "I": 38.1
+    }
+   },
+   "opp": {
+    "civ": "Magyars",
+    "vil": 138,
+    "army": 65,
+    "apm": 28.1,
+    "ages": {
+     "F": 9.5,
+     "C": 21.7,
+     "I": 36.9
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 21:49",
+   "map": "Arabia",
+   "min": 43.4,
+   "result": "win",
+   "me": {
+    "civ": "Malians",
+    "vil": 231,
+    "army": 147,
+    "apm": 52.7,
+    "ages": {
+     "F": 10.0,
+     "C": 25.8,
+     "I": 41.3
+    }
+   },
+   "opp": {
+    "civ": "Incas",
+    "vil": 96,
+    "army": 132,
+    "apm": 51.7,
+    "ages": {
+     "F": 10.0,
+     "C": 23.4
+    }
+   }
+  },
+  {
+   "date": "2026-12-12 23:59",
+   "map": "MegaRandom",
+   "min": 33.3,
+   "result": "win",
+   "me": {
+    "civ": "Chinese",
+    "vil": 106,
+    "army": 56,
+    "apm": 41.2,
+    "ages": {
+     "F": 13.3,
+     "C": 24.1
+    }
+   },
+   "opp": {
+    "civ": "Koreans",
+    "vil": 50,
+    "army": 20,
+    "apm": 22.4,
+    "ages": {
+     "F": 9.9
+    }
+   }
+  },
+  {
+   "date": "2026-12-13 01:03",
+   "map": "Arabia",
+   "min": 43.7,
+   "result": "loss",
+   "me": {
+    "civ": "Vikings",
+    "vil": 197,
+    "army": 108,
+    "apm": 44.2,
+    "ages": {
+     "F": 9.8,
+     "C": 24.9
+    }
+   },
+   "opp": {
+    "civ": "Japanese",
+    "vil": 72,
+    "army": 58,
+    "apm": 51.9,
+    "ages": {
+     "F": 9.7,
+     "C": 24.5,
+     "I": 37.2
+    }
+   }
+  },
+  {
+   "date": "2026-12-13 01:24",
+   "map": "Arabia",
+   "min": 30.8,
+   "result": "loss",
+   "me": {
+    "civ": "Huns",
+    "vil": 111,
+    "army": 63,
+    "apm": 42.4,
+    "ages": {
+     "F": 9.5
+    }
+   },
+   "opp": {
+    "civ": "Portuguese",
+    "vil": 73,
+    "army": 81,
+    "apm": 49.5,
+    "ages": {
+     "F": 9.4,
+     "C": 22.0
+    }
+   }
+  },
+  {
+   "date": "2026-12-13 01:39",
+   "map": "Glacis",
+   "min": 21.9,
+   "result": "win",
+   "me": {
+    "civ": "Ethiopians",
+    "vil": 134,
+    "army": 82,
+    "apm": 53.5,
+    "ages": {}
+   },
+   "opp": {
+    "civ": "Armenians",
+    "vil": 24,
+    "army": 64,
+    "apm": 29.7,
+    "ages": {}
+   }
+  },
+  {
+   "date": "2026-12-13 02:11",
+   "map": "Arabia",
+   "min": 41.8,
+   "result": "loss",
+   "me": {
+    "civ": "Spanish",
+    "vil": 242,
+    "army": 96,
+    "apm": 41.8,
+    "ages": {
+     "F": 10.4,
+     "C": 23.2,
+     "I": 35.9
+    }
+   },
+   "opp": {
+    "civ": "Varangians",
+    "vil": 112,
+    "army": 91,
+    "apm": 44.1,
+    "ages": {
+     "F": 12.6,
+     "C": 19.7,
+     "I": 36.3
+    }
+   }
+  },
+  {
+   "date": "2026-12-13 02:38",
+   "map": "Islands",
+   "min": 37.7,
+   "result": "win",
+   "me": {
+    "civ": "Tatars",
+    "vil": 154,
+    "army": 88,
+    "apm": 36.5,
+    "ages": {
+     "F": 10.8,
+     "C": 17.3,
+     "I": 36.6
+    }
+   },
+   "opp": {
+    "civ": "Khmer",
+    "vil": 79,
+    "army": 84,
+    "apm": 37.1,
+    "ages": {
+     "F": 10.8,
+     "C": 15.2
+    }
+   }
+  }
+ ]
+}

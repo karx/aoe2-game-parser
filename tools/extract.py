@@ -266,6 +266,11 @@ def unresolved(ev):
     return {k: dict(v) for k, v in out.items()}
 
 
+GAME_MODES = {0: 'Random Map', 1: 'Regicide', 2: 'Death Match', 3: 'Scenario', 4: 'Campaign', 5: 'King of the Hill',
+              6: 'Wonder Race', 7: 'Defend the Wonder', 8: 'Turbo Random Map', 10: 'Capture the Relic',
+              11: 'Sudden Death', 12: 'Battle Royale', 13: 'Empire Wars', 15: 'Co-op Campaign'}
+
+
 def extract(path):
     f = open(path, 'rb')
     eof = os.fstat(f.fileno()).st_size
@@ -392,6 +397,7 @@ def extract(path):
         v=2,
         file=os.path.basename(path), game_name=dec(de.get('lobby')) or '', save_version=h['save_version'], dim=dim,
         map=dict(id=de['rms_map_id'], name=map_name(de)),
+        mode=GAME_MODES.get(h['lobby']['game_type_id'], ''),      # lobby game type: Empire Wars starts with a built base
         speed=de['speed'], pop=de['population_limit'], recorder=owner,
         duration=t, players=players, ages=ages,
         resign=[dict(t=e['t'], p=e['p']) for e in resign],

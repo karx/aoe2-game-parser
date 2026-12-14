@@ -50,7 +50,7 @@ def side(m, p):
 def collect(a):
     root = os.path.abspath(a.root)
     want = a.player.lower()
-    games, seen, skipped = [], set(), {'team': 0, 'no result': 0, 'old': 0}
+    games, aside, seen, skipped = [], [], set(), {'team': 0, 'no result': 0, 'old': 0}
     cutoff = time.strftime('%Y-%m-%d', time.localtime(time.time() - a.days * 86400)) if a.days else ''
     for e in L.entries(root=root):
         mine = [p for p in e['players'] if (p['name'] or '').lower() == want or (a.profile and p.get('profile_id') == a.profile)]
@@ -72,6 +72,11 @@ def collect(a):
         if key in seen:
             continue
         seen.add(key)
+        if m.get('mode') == 'Empire Wars':       # a built base at the start: build, age and tech timings are not comparable
+            aside.append({'date': e['date'], 'map': m['map']['name'], 'min': round(m['duration'] / 60000, 1),
+                          'mode': m['mode'], 'result': 'loss' if m['resign'][0]['p'] == me['n'] else 'win',
+                          'me': side(m, me)['civ'], 'opp': side(m, opp)['civ']})
+            continue
         games.append({'date': e['date'], 'map': m['map']['name'], 'min': round(m['duration'] / 60000, 1),
                       'result': 'loss' if m['resign'][0]['p'] == me['n'] else 'win',
                       'me': side(m, me), 'opp': side(m, opp),
@@ -85,13 +90,13 @@ def collect(a):
     folder = os.path.join(PLAYERS, handle)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'season.json'), 'w', encoding='utf-8') as fh:
-        json.dump({'handle': handle, 'player': a.player, 'games': games}, fh, ensure_ascii=False, indent=1)
+        json.dump({'handle': handle, 'player': a.player, 'games': games, 'set_aside': aside}, fh, ensure_ascii=False, indent=1)
         fh.write('\n')
     with open(os.path.join(folder, 'deep.json'), 'w', encoding='utf-8') as fh:
         json.dump(review.deep(games), fh, ensure_ascii=False, indent=1)
         fh.write('\n')
     w = sum(g['result'] == 'win' for g in games)
-    print(f'{len(games)} games ({w}W/{len(games) - w}L), {games[0]["date"][:10]} to {games[-1]["date"][:10]}  skipped: {skipped}')
+    print(f'{len(games)} games ({w}W/{len(games) - w}L), {games[0]["date"][:10]} to {games[-1]["date"][:10]}  skipped: {skipped}  set aside (Empire Wars): {len(aside)}')
     print(f'wrote players/{handle}/season.json. Next: write players/{handle}/voices.json, then build --handle {handle}')
 
 
@@ -110,7 +115,7 @@ def build(a):
         for k in ('persona', 'headline', 'dek', 'sections', 'caveats'):
             if k not in v:
                 die(f'voices.json[{i}] lacks "{k}"')
-    blob = json.dumps({'player': data['player'], 'games': data['games'], 'deep': deep, 'voices': voices}, ensure_ascii=False).replace('</', '<\\/')
+    blob = json.dumps({'player': data['player'], 'games': data['games'], 'aside': data.get('set_aside', []), 'deep': deep, 'voices': voices}, ensure_ascii=False).replace('</', '<\\/')
     with open(a.template or TEMPLATE, encoding='utf-8') as fh:
         page = fh.read()
     page = page.replace('__HANDLE__', html.escape(data['handle'])).replace('__DATA__', blob)

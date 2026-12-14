@@ -74,13 +74,19 @@
     <div class="dim" style="font-size:10px">x = game length (min) · y = army queued minus opponent's · each dot is a game</div></div>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div id="voice"></div>
-  <div class="note" id="note">Result means who resigned, the only outcome a replay records. “Queued” is production orders, not units alive. Replays hold commands, not state: no resources, kills or positions. <span id="n"></span> games, so read patterns as hypotheses. Opponents are not named here.</div>
+  <div class="note" id="note">Result means who resigned, the only outcome a replay records. “Queued” is production orders, not units alive. Replays hold commands, not state: no resources, kills or positions. <span id="n"></span> games, so read patterns as hypotheses. Opponents are not named here. <span id="aside"></span></div>
   </div>
 </div>
 <script>
 const D = __DATA__;
 const $ = id => document.getElementById(id);
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const AS = D.aside || [];
+if (AS.length) {
+  const aw = AS.filter(g => g.result === 'win').length;
+  $('aside').textContent = 'Set aside: ' + AS.length + ' Empire Wars game' + (AS.length > 1 ? 's' : '') + ' (' + aw + 'W/' + (AS.length - aw) +
+    'L, ' + AS.map(g => g.date.slice(0, 10)).join(', ') + '). They start with a built base, so build, age and tech timings are not comparable with the rest and are not in any number above.';
+}
 const G = D.games, W = G.filter(g => g.result === 'win').length;
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 $('h1').textContent = D.player + ': ' + G.length + ' games of 1v1, read several ways';

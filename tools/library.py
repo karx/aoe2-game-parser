@@ -82,7 +82,16 @@ def meta(m, slug, chat=None):
                 duration=m['duration'], save=m['save_version'], result=result, game_name=m.get('game_name', ''),
                 event=m.get('event'),                    # {name, stage, url}: set by hand on tournament games
                 chat=len(m.get('chat') or []) if chat is None else chat,   # lines of chat the game has (kept or not)
-                players=[dict(name=p['name'], civ=p['civ'], profile_id=p.get('profile_id')) for p in players])
+                rated=m.get('rated'),                    # the lobby's rated flag (DE header); None when not read
+                players=[player_meta(p) for p in players])
+
+
+def player_meta(p):
+    """A player's library line. rating: {ladder id: rating} from the replay's postgame block, only when it has one."""
+    out = dict(name=p['name'], civ=p['civ'], profile_id=p.get('profile_id'))
+    if p.get('ladder'):
+        out['rating'] = {str(x['id']): x['rating'] for x in p['ladder']}
+    return out
 
 
 _META = {}                                               # (path, mtime, size) -> summary, for repeated indexing

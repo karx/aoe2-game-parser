@@ -266,6 +266,20 @@ def unresolved(ev):
     return {k: dict(v) for k, v in out.items()}
 
 
+def attach_ladders(players, postgame):
+    """Ladder ratings as the replay stores them: DE writes a postgame block at the end of the file with, per ladder
+    (leaderboard id, e.g. 3), each player's rating and rank. Its player numbers are 0-based (player n is number n-1),
+    as in aoc-mgz's own model. Found in every DE sample from save 26.16 on; older saves and files without the block
+    leave 'ladder' out: a gap, never a guess. rank -1 = not ranked on that ladder."""
+    if not postgame:
+        return
+    for lb in postgame.get('leaderboards') or []:
+        for e in lb.get('players') or []:
+            p = next((q for q in players if q['n'] == e.get('number', -9) + 1), None)
+            if p is not None and isinstance(e.get('rating'), int) and e['rating'] > 0:
+                p.setdefault('ladder', []).append(dict(id=lb['id'], rating=e['rating'], rank=e.get('rank')))
+
+
 def extract(path):
     f = open(path, 'rb')
     eof = os.fstat(f.fileno()).st_size
@@ -317,6 +331,7 @@ def extract(path):
     owner = h['metadata'].get('owner_id')
     fast.meta(f)
     ev, view, chats = [], [], []
+    postgame = None                                      # DE end-of-file block: per-player ladder rating and rank (save 26.16+)
     t = 0
     last_view, last_view_t = None, -10**9
     while f.tell() < eof:
@@ -332,6 +347,9 @@ def extract(path):
                 chats.append(chat_line(t, c))
             except Exception:
                 pass
+        elif op == Operation.POSTGAME:
+            if isinstance(pl, dict) and pl.get('leaderboards'):
+                postgame = pl
         elif op == Operation.ACTION:
             a, d = pl
             p = d.get('player_id')
@@ -385,6 +403,7 @@ def extract(path):
             cur[c['p']] = ORDER.index(age)
             ages.append(dict(t=c['t'], p=c['p'], age=age))
     resign = [e for e in ev if e['k'] == 'RESIGN']
+    attach_ladders(players, postgame)
     vision = vision_model(dim, players, start_units, ev, moves, role)
     tiles_b64, palette = pack_tiles(tiles, dim)
 
@@ -392,7 +411,7 @@ def extract(path):
         v=2,
         file=os.path.basename(path), game_name=dec(de.get('lobby')) or '', save_version=h['save_version'], dim=dim,
         map=dict(id=de['rms_map_id'], name=map_name(de)),
-        speed=de['speed'], pop=de['population_limit'], recorder=owner,
+        speed=de['speed'], pop=de['population_limit'], recorder=owner, rated=de.get('rated'),
         duration=t, players=players, ages=ages,
         resign=[dict(t=e['t'], p=e['p']) for e in resign],
         terrain=tc, elev=elev, events=ev, view=view, vision=vision,

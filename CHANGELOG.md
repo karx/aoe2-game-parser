@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Stats rails on the library: a ladder-rating sparkline on the left (90 days by default; 1, 2, 5 years and all time) and an at-a-glance strip on the right (games, most played civ and map, most faced civ, last played; behind the spoiler wall: win rate, current win and losing streaks, longest win streak, best civ with 3+ games). Beside the column from 1680px wide, above the library below that. A player picker defaults to whoever recorded most of your own games.
+- The rating comes only from the replay: the parser keeps DE's postgame leaderboard block (per player: ladder id, rating, rank) as `players[].ladder` in the match file and `players[].rating` (`{ladder id: rating}`) in the library index, plus the lobby's `rated` flag. Replays without the block (saves before 26.16 in the sample set) show as gaps or a "rating not in replay data" state. The local app re-parses older games once (`rev` in `cache.json`).
+- `test/stats.test.mjs` covers the aggregations.
+
 ## 0.4.0 — 2026-12-14
 
 - Map ground draws with WebGL2 when the browser has it. The footprint is the same isometric grid. A higher tile grows a solid step on its two screen-front edges, from the stored elevation. Marks stay on the canvas. `[ gl ]` / `[ 2d ]` chooses the ground.

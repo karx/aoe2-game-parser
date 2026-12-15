@@ -86,6 +86,8 @@ A replay holds commands, not state: no resources, kills, unit positions or oppon
 Time is the replay's sync clock. "Pressure" is orders landing within 28 tiles of the enemy start: a proxy, not proof of a fight.
 When the file has `role`, order heat draws military in the player color, workers in amber, and unclassified orders dim underneath. A file with no `role` keeps the single grid. Queued counts are production orders, not units alive.
 
+Ladder rating: DE writes each player's ladder rating and rank into a postgame block at the end of the replay. Hawkeye reads it from the file itself (nothing is fetched); in the parser's sample replays it is there from save 26.16 on and missing before. A game without it is shown as a gap, never estimated. Games parsed by an older version are parsed again once to pick it up.
+
 Parsed games include both players' in-game names and profile ids. They stay on your computer unless you share them.
 
 ## Credits

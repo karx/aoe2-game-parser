@@ -6,6 +6,7 @@ import extract as X
 import library as L
 
 INDEX_EVERY = 10                                          # refresh data/index.js after this many new games
+REV = 2                                                    # extraction revision: 2 adds ladder ratings; older parses are redone once
 
 
 def why(e):
@@ -39,7 +40,7 @@ def scan(files, root=L.ROOT, min_minutes=3, force=False, report=None):
         key = f'{os.path.basename(f)}|{os.path.getsize(f)}'
         hit = cache.get(key)
         if hit and not force:
-            if hit['status'] == 'ok' and os.path.exists(L.match_path('local', hit['slug'], root)):
+            if hit['status'] == 'ok' and hit.get('rev', 1) >= REV and os.path.exists(L.match_path('local', hit['slug'], root)):
                 tally['cached'] += 1; continue
             if hit['status'] == 'team' or (hit['status'] == 'short' and hit['minutes'] < min_minutes):
                 tally[hit['status']] += 1; continue
@@ -56,7 +57,7 @@ def scan(files, root=L.ROOT, min_minutes=3, force=False, report=None):
                 else:
                     slug = L.slugify(m, os.path.getmtime(f))
                     L.write(L.match_path('local', slug, root), m)
-                    cache[key] = dict(status='ok', slug=slug); tally['parsed'] += 1; note = slug
+                    cache[key] = dict(status='ok', slug=slug, rev=REV); tally['parsed'] += 1; note = slug
         except Exception as e:                            # retried on the next run (a parser update may fix it)
             cache[key] = dict(status='error', error=why(e)); tally['error'] += 1; note = f'unreadable: {why(e)}'
         L.save(cache_path, json.dumps(cache, indent=1))   # saved every file, so an interrupted run resumes

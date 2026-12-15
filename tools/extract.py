@@ -221,6 +221,28 @@ def command_role(ids, role):
     return 'mix'
 
 
+DEQUEUE_ORDER = 4          # SPECIAL order for cancelling a queued unit (calibration games, 2026-12-14); slot 0 on the building
+
+
+def claim_dequeue(queued, row, ids):
+    """Mark a SPECIAL order-4 row as a dequeue and take one unit off the queue entry it most likely cancelled.
+
+    queued: building id -> DE_QUEUE rows, oldest first. The replay does not say which entry was cancelled or how
+    many units (slot is 0 in the calibration game, with one entry), so one unit comes off the most recent entry:
+    an estimate. n is then queued net of cancels; n0 keeps the original. A building we never saw a queue for
+    still counts as a dequeue.
+    """
+    row['dq'] = 1
+    rows = queued.get(ids[0]) if ids else None
+    if rows:
+        q = rows[-1]
+        q['n0'] = q.get('n0', q.get('n', 1))
+        q['n'] = q.get('n', 1) - 1
+        row['dq_unit'], row['dq_c'], row['dq_n'] = q.get('name'), q.get('c'), 1
+        if q['n'] <= 0:
+            rows.pop()
+
+
 PAYLOAD = {
     'BUY': (('res', 'resource_id'), ('amt', 'amount')),
     'SELL': (('res', 'resource_id'), ('amt', 'amount')),
@@ -308,6 +330,7 @@ def extract(path):
             if p['number'] > 0:
                 start_units[o['instance_id']] = (p['number'], name_of(OBJ, o['object_id']), o['position']['x'], o['position']['y'])
     deletes = []                                         # (row, object id), classified after the pass
+    queued = collections.defaultdict(list)               # building id -> DE_QUEUE rows, for dequeues
     # Relics: exact start positions from the header (gaia objects); orders that target them, from commands.
     relics = {o['instance_id']: dict(x=o['position']['x'], y=o['position']['y'], orders=[])
               for p in h['players'] for o in p['objects'] if o['object_id'] == 285}
@@ -359,6 +382,10 @@ def extract(path):
             elif a.name in ('DE_QUEUE', 'RESEARCH', 'GATHER_POINT'): role['bld'].update(ids)
             elif a.name in ('PATROL', 'DE_ATTACK_MOVE', 'STANCE', 'FORMATION', 'ATTACK_GROUND'): role['mil'].update(ids)
             elif a.name == 'DELETE' and ids: deletes.append((row, ids[0]))
+            if a.name == 'DE_QUEUE':
+                for i in ids: queued[i].append(row)
+            elif a.name == 'SPECIAL' and row.get('order') == DEQUEUE_ORDER:
+                claim_dequeue(queued, row, ids)
             tid = d.get('target_id')
             if tid in relics:
                 relics[tid]['orders'].append(dict(t=t, p=p, k=a.name, n=len(ids)))
@@ -367,6 +394,7 @@ def extract(path):
                 moves.append((t, p, ids, row['x'], row['y']))
             ev.append(row)
 
+    ev = [e for e in ev if not (e['k'] == 'DE_QUEUE' and e.get('n', 1) <= 0)]     # queue entries fully cancelled
     # DELETE class: vil / bld / mil / unk. 'vil' is a lower bound (a villager that never built stays 'unk').
     for row, oid in deletes:
         row['c'] = next((k for k in ('vil', 'bld', 'mil') if oid in role[k]), 'unk')

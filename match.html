@@ -225,7 +225,7 @@
   <header id="top" class="game"></header>
   <main id="wrap"><div id="col">
     <section class="card" id="summary" aria-labelledby="title" data-h1></section>
-    <nav id="toc" aria-label="On this page"><a href="#summary">Summary</a><a href="#notes">Notes</a><a href="#story">Story</a><a href="#versus">Head to head</a><a href="#economy">Economy</a><a href="#military">Military</a><a href="#build">Build order</a><a href="#views">Map &amp; Flows</a><a href="#share">Share</a><a href="#details">Details</a></nav>
+    <nav id="toc" aria-label="On this page"><a href="#summary">Summary</a><a href="#notes">Notes</a><a href="#story">Story</a><a href="#versus">Head to head</a><a href="#economy">Economy</a><a href="#military">Military</a><a href="#build">Build order</a><a href="#views">Views</a><a href="#share">Share</a><a href="#details">Details</a></nav>
 
     <!-- 2 · the story: when each side aged up, and the moments that shaped the game -->
     <section class="card" id="notes" aria-labelledby="hNotes"><h2 id="hNotes">Notes</h2><div id="noteMount"></div></section>
@@ -256,6 +256,7 @@
     <nav class="views" id="views" aria-label="Other views of this game">
       <section class="card"><h2>Map</h2><p>Scrub the game on the map: buildings placed, order dots and heat, the recorder's camera, gather points, relics.</p><a class="btn primary" id="goMap" href="map.html">Open the map ▸</a></section>
       <section class="card"><h2>Flows</h2><p>Charts over time: age lanes, production per minute, queues, build rate, APM and <a class="inline" href="about.html#g-pressure">order pressure</a>, with candidate fight moments.</p><a class="btn" id="goFlows" href="flows.html">Open the flows ▸</a></section>
+      <section class="card"><h2>Habits</h2><p>How the commands were given: the mix, the rhythm per minute, group sizes, villager queue gaps, and how much you clicked on ground your camera was not on.</p><a class="btn" id="goHabits" href="habits.html">Open the habits ▸</a></section>
     </nav>
     <section class="card" id="share" aria-labelledby="hShare">
       <div id="shareBar"><h2 id="hShare">Share card</h2><button class="btn" id="bShare" aria-expanded="false" aria-controls="shareBody">Show the card ▸</button><span class="dim">a picture of this game to pass around · key <kbd>s</kbd></span></div>
@@ -297,6 +298,7 @@ HK.page(() => {
   if (location.hash === '#notes') notes.focusNew();                  // the library's "note" link lands in the box
   $('goMap').href = K.url('map.html');
   $('goFlows').href = K.url('flows.html');
+  $('goHabits').href = K.url('habits.html');
 
   /* ---- summary ---- */
   // the result sits behind the spoiler wall (assets/spoilers.js): nothing of it is in the page until it is shown

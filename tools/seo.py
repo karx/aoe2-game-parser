@@ -31,6 +31,8 @@ PAGES = {
                  'Scrub through an Age of Empires II DE replay on an isometric map: buildings placed, unit orders, camera path, relics and the ground each side explored.'),
     'about.html': ('About Hawkeye — AoE2 Replay Reviewer, Privacy, Self-host',
                    'How Hawkeye rebuilds an Age of Empires II DE game from replay commands, what stays in your browser, a glossary, and how to run it on your own PC.'),
+    'habits.html': ('Hawkeye — AoE2 Replay Habits: Command Breakdown',
+                    'How an Age of Empires II DE game was played with the hands: command mix, rhythm per minute, group sizes, villager queue gaps, repeated clicks and the flow between commands.'),
     'flows.html': ('Hawkeye — AoE2 Replay Flows: Charts Over Time',
                    'Age of Empires II DE time charts from a replay: production, upgrades, building spread, orders toward the enemy start, and actions per minute for both.'),
 }

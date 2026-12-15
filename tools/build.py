@@ -21,7 +21,7 @@ import seo
 import season
 
 ROOT = L.ROOT
-PAGES = ('index.html', 'about.html', 'match.html', 'map.html', 'flows.html', 'robots.txt', '.nojekyll')
+PAGES = ('index.html', 'about.html', 'match.html', 'map.html', 'flows.html', 'habits.html', 'robots.txt', '.nojekyll')
 MARKER = '.hawkeye-site'
 DATASET = 'data/datasets/100.json'
 

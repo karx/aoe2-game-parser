@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Resources on the map: gaia marks that sit together are drawn as patches, with a ring (dashed until someone has put work into it, then solid in that player's colour), a label with the kind, the count and, for gold and stone, the standard amount (about, a map can change it), and a hover line with distances from each start and who worked it first. Forests are joined from the terrain grid and the nearest ones to each start are labelled with their size in tiles (the replay lists no trees). Work means an order or rally point aimed at the patch, or a Mining Camp, Mill or Dock placed beside it: a lower bound. Habits gets a Ground used card with the same reading per player.
+- Habits is about the hands, not the camera: Rhythm splits each minute into new work and repeats; Clicks that counted sorts every command into new work, repeat (the same thing again within 2 s), replaced and taken back; Flow shows what you reach for next and the three-step patterns you repeat; Pace shows bursts, the gaps between commands and stretches with no command. All are readings of the clicks, not of what the units did.
+- Reactions: enemy orders near your buildings are merged into contacts and set against your own camera (already watching, reacted within 15 s, late, missed). Drawn on the map (the Habits tab no longer carries camera readings); where your camera sat against where contact happened, and drawn on the map as a `Contacts` layer (`#l=contacts`). A proxy: an enemy order near a building, with the recorder's camera centre and an assumed screen reach, not a confirmed fight. Only shown for 1v1 games recorded by a player.
+- Habits: a new tab beside Overview, Map and Flows (`habits.html`). Command mix by kind for both players, commands per minute (behind the spoiler wall in Strict, since its width is the game length), group sizes, villager queue gaps with the longest ones linked to the map, and how many of your own commands landed on ground your camera was not on (an adjustable assumed screen reach). Autoscout, game notices and the resign click are left out. The maths lives in `assets/analysis.js`, with tests.
+- Dequeues: a cancelled unit (`SPECIAL` order 4 on a production building) now comes off the queue entry it most likely cancelled, so "queued" counts are net of cancels (an estimate: the replay does not say which entry or how many units). The command's row carries `dq`, `dq_unit`, `dq_c`, `dq_n`; a changed entry keeps its original in `n0`. Games already on disk keep the old counts until they are re-extracted (`analyze.py --all`).
+- Parser patch: `SPECIAL` object ids were read one byte off (a Town Center showed as `805 << 8`); fixed in `vendor-patches/aoc-mgz-pr147.diff`.
+- Market: a `SELL`/`BUY` `amt` is the number of 100-unit lots (plain click 1, shift-click 5), confirmed on two calibration games.
+
 ## 0.4.0 — 2026-12-14
 
 - Map ground draws with WebGL2 when the browser has it. The footprint is the same isometric grid. A higher tile grows a solid step on its two screen-front edges, from the stored elevation. Marks stay on the canvas. `[ gl ]` / `[ 2d ]` chooses the ground.

@@ -191,6 +191,9 @@ await page.waitForSelector('#top nav.tabs a[aria-current="page"]', { timeout: 20
 await page.waitForTimeout(1200);
 check(await tab() === 'Flows' && await page.$eval('#cv', c => c.width > 0 && c.height > 0), 'flows.html: canvas drawn, Flows tab current');
 check(/pinned/.test(await page.textContent('#pin')) && await page.textContent('#rdT') === '1:00', 'flows #t=60: opens pinned at 1:00');
+await page.goto(BASE + 'habits.html' + q);
+await page.waitForSelector('#mixRows .lab', { timeout: 20000 });
+check(await tab() === 'Habits' && await page.locator('#mixRows .lab').count() > 3 && await page.locator('#gapCols h3').count() === 2, 'habits.html: command mix and queue gaps drawn, Habits tab current');
 
 console.log('phone');
 const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

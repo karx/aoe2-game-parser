@@ -139,6 +139,7 @@
 
 <script src="assets/spoilers.js"></script>
 <script src="assets/chat.js"></script>
+<script src="assets/analysis.js"></script>
 <script src="assets/load.js"></script>
 <script src="assets/map-gl.js"></script>
 <script src="assets/icons.js"></script>
@@ -150,8 +151,17 @@ HK.page(() => {
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const SPEEDS = [1, 8, 30, 60, 120, 300];
   const HAS_ROLE = (M.events || []).some(e => e.role);
+  // enemy orders near your buildings, and whether the recorder's camera got there (analysis.js; the camera is the recorder's alone)
+  const CONTACTS = !M.spectated && M.view && M.view.length > 1 && M.players.length === 2
+    ? HKAnalysis.reactions(HKAnalysis.contacts(M.events, 1, 2), M.view, M.duration) : [];
+  // resource patches (gaia marks that sit together) with who ordered into each, and forests from the terrain grid (analysis.js)
+  const STARTS = M.players.map(p => ({ n: p.n, x: p.start[0], y: p.start[1] }));
+  const PATCHES = HKAnalysis.patchUse(HKAnalysis.gaiaPatches(M.gaia || [], STARTS), M.events);
+  const PATCH_OF = new Map(); PATCHES.forEach(p => p.ids.forEach(id => PATCH_OF.set(id, p)));
+  const FORESTS = M.terrain ? HKAnalysis.forestPatches(M.terrain, M.dim, STARTS, 20) : [];
   const LAYERS = [{ g: 'Static', id: 'start', name: 'Start objects', on: true }];
-  if (M.gaia && M.gaia.length) LAYERS.push({ g: 'Static', id: 'gaia', name: 'Gaia starts', on: true });
+  if (M.gaia && M.gaia.length) LAYERS.push({ g: 'Static', id: 'gaia', name: 'Resource patches', on: true });
+  if (FORESTS.length) LAYERS.push({ g: 'Static', id: 'wood', name: 'Wood lines (nearest to each start)', on: true });
   LAYERS.push(
     { g: 'Static', id: 'relics', name: 'Relics', on: true },
     { g: 'Build', id: 'build', name: 'Buildings placed', on: true },
@@ -161,6 +171,7 @@ HK.page(() => {
     { g: 'Orders', id: 'paths', name: 'Command chain (one id)', on: false },
     { g: 'Camera', id: 'ctrail', name: `Camera trail (${CAM})`, on: true },
     { g: 'Camera', id: 'cheat', name: `Camera heat (${CAM})`, on: false },
+    ...(CONTACTS.length ? [{ g: 'Camera', id: 'contacts', name: 'Contacts · did your camera get there', on: false }] : []),
     { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
   );
   const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, icons: true, show: { 1: true, 2: true }, hover: null, chainId: null };
@@ -522,7 +533,32 @@ HK.page(() => {
     });
     ctx.globalAlpha = 1;
   }
+  const GCOL = c => (c === 'gold' ? COL.yellow : c === 'stone' ? COL.dim : c === 'hostile' ? COL.text : COL.amber);
+  // a ring round each patch: dashed while nobody has ordered into it, solid in the colour of whoever did first; labelled with its
+  // class and size (gold and stone also with the standard amount, which a map can change)
+  function patchRing(p) {
+    const r = p.r + 1.6, used = p.use.first !== null && p.use.first <= S.t;
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, [x, y] = P(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.setLineDash(used ? [] : [3, 3]); ctx.lineWidth = used ? 1.5 : 1;
+    ctx.strokeStyle = used ? PCOL[p.use.by] || COL.text : GCOL(p.c); ctx.globalAlpha = used ? 0.9 : 0.55; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    if (p.c === 'hostile' || (p.n < 2 && p.c !== 'gold' && p.c !== 'stone')) return;
+    const [x, y] = P(p.x, p.y), std = HKAnalysis.STD_AMOUNT[p.c];
+    ctx.font = '9px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = used ? PCOL[p.use.by] || COL.text : GCOL(p.c);
+    ctx.fillText(`${p.c} ×${p.n}${std ? ' ≈' + p.n * std : ''}`, x, y - (r * A.s) * 0.5 - 4);
+  }
+  function woodLabels() {
+    STARTS.forEach(s => {
+      if (!S.show[s.n]) return;
+      FORESTS.filter(f => f.d[s.n] <= 36 && f.d[s.n] === Math.min(...STARTS.map(o => f.d[o.n]))).sort((a, b) => a.d[s.n] - b.d[s.n]).slice(0, 3).forEach(f => {
+        const [x, y] = P(f.x, f.y);
+        ctx.font = '9px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = PCOL[s.n]; ctx.globalAlpha = 0.85;
+        ctx.fillText(`wood ${f.n}`, x, y + 3); ctx.globalAlpha = 1;
+      });
+    });
+  }
   function gaiaLayer() {
+    PATCHES.forEach(patchRing);
     (M.gaia || []).forEach(g => {
       const [x, y] = P(g.x, g.y);
       const ordered = gaiaOrdered.has(g.id) && gaiaOrdered.get(g.id) <= S.t;
@@ -533,6 +569,20 @@ HK.page(() => {
         if (ordered) ctx.fillRect(x - 1, y - 1, 2, 2);
       } else if (ordered) ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
       else ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    });
+    ctx.globalAlpha = 1;
+  }
+  // a ring per contact that has begun: a solid amber ring where the camera never got there in time, an open ring where it did.
+  // Fades once it is more than a minute old. Proxy: an enemy order near your building, not a confirmed fight.
+  const GLYPH = { watching: '·', reacted: '✓', late: '~', missed: '✕' };
+  function contactsLayer() {
+    CONTACTS.forEach(c => {
+      if (c.t0 > S.t) return;
+      const [x, y] = P(c.x, c.y), fresh = S.t - c.t1 < 60000, bad = c.status === 'missed';
+      ctx.globalAlpha = fresh ? 1 : 0.4; ctx.lineWidth = bad ? 2 : 1.25; ctx.strokeStyle = bad ? COL.amber : COL.text;
+      ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = bad ? COL.amber : COL.text; ctx.font = '700 10px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center';
+      ctx.fillText(GLYPH[c.status], x, y + 3.5);
     });
     ctx.globalAlpha = 1;
   }
@@ -597,11 +647,13 @@ HK.page(() => {
     if (L.gather) gatherPts();
     if (L.build) buildings();
     if (L.gaia) gaiaLayer();
+    if (L.wood) woodLabels();
     if (L.build && S.icons) buildingIcons();
     if (L.start && S.icons) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => badge('Town Center', c.x, c.y, PCOL[pl.n])); });
     if (L.start) starts();          // after the icons: the player's name stays readable
     if (L.relics) relics();
     if (L.dots) orderDots();
+    if (L.contacts) contactsLayer();
     if (L.ctrail) cameraTrail();
     const r = resignOf(2) || M.resign[0];
     if (r && S.t >= r.t && HKSpoil.shown('result')) {
@@ -713,7 +765,10 @@ HK.page(() => {
     if (ga) {
       const ot = gaiaOrdered.get(ga.id);
       const when = ot != null && ot <= S.t ? `ordered ${fmt(ot)} · ` : '';
-      gaia = `<div>${esc(ga.c)} · ${when}still drawn</div>`;
+      const pa = PATCH_OF.get(ga.id), std = pa && HKAnalysis.STD_AMOUNT[pa.c];
+      const dstr = pa ? M.players.map(pl => `${Math.round(pa.d[pl.n])} from ${esc(K.pname(pl.n))}`).join(' · ') : '';
+      const who = pa && pa.use.first !== null && pa.use.first <= S.t ? `first ordered ${fmt(pa.use.first)} by ${tag(pa.use.by)} · ${pa.use.used} of ${pa.n} worked` : 'nobody has ordered into it';
+      gaia = `<div>${esc(ga.c)} · ${when}still drawn</div>` + (pa ? `<div class="dim">patch of ${pa.n}${std ? ` · about ${pa.n * std} ${esc(pa.c)} at the standard size` : ''} · ${dstr} tiles · ${who}</div>` : '');
     }
     el.innerHTML = `<div><span class="lbl">tile</span> <span class="val">${Math.floor(x)},${Math.floor(y)}</span> <span class="dim">· ${cls}${name ? ' · ' + esc(name) : ''} · elev ${M.elev[i]}</span></div>` +
       `<div><span class="lbl">first seen</span> ${sv}</div>` +
@@ -734,8 +789,10 @@ HK.page(() => {
     document.getElementById('legend').innerHTML =
       `<div>${tag(1)} ■ eco ░ · ■ military █ · ▢ tech/TC</div><div>${tag(2)} same marks · yellow ring = placed &lt; 4s ago</div>` +
       `<div>◇ relic · ◆ filled = a player ordered it${L.fog ? ' · dark = unexplored by shown players (LOS model)' : ''}</div>` +
-      (L.gaia ? '<div>gaia · amber food/hunt · yellow gold · dim stone · cross hostile · filled = ordered · still drawn</div>' : '') +
+      (L.gaia ? '<div>patches · amber food/hunt · yellow gold · dim stone · dashed = no order yet · solid = first ordered, in that player\'s colour · ≈ standard mine size</div>' : '') +
+      (L.wood ? '<div>wood N · forest tiles joined together, nearest to each start · tiles, not trees</div>' : '') +
       (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
+      (L.contacts ? '<div>◯ contact · enemy order near your building · ✓ camera got there · ~ late · ✕ missed (amber) · · already watching · not a confirmed fight</div>' : '') +
       '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
       `<div>${GL && !GL.lost ? 'ground · webgl2' : 'ground · canvas'}${GL && !GL.lost && S.iso ? ' · elevation step · footprint stays' : ''}</div>` +
       `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>` +

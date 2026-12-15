@@ -89,7 +89,7 @@
 
   /* One header for every page: brand, where you are, the views of this game, and the site's three places.
      Written with textContent: player names and map names come from the replay. */
-  const VIEWS = [['match.html', 'Overview'], ['map.html', 'Map'], ['flows.html', 'Flows']];
+  const VIEWS = [['match.html', 'Overview'], ['map.html', 'Map'], ['flows.html', 'Flows'], ['habits.html', 'Habits']];
   const SITE = [['index.html', 'Library', 'library'], ['index.html#upload', 'Open a replay', 'upload'], ['about.html', 'About', 'about']];
   function nav(o) {
     const top = document.getElementById('top'); if (!top) return;

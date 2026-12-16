@@ -1,638 +1,885 @@
 [
  {
   "persona": "The Caster",
-  "headline": "Eleven months of silence, then a December that turned a 1-and-12 start into 18 wins",
-  "dek": "39 recorded games from 23 December 2025 to 14 December 2026: 1 win in the first 8, 17 in the last 31, and a finish on four straight wins.",
+  "headline": "A season that turned on one December weekend: 13 wins in the last 21 after 6 in the first 20",
+  "dek": "41 games, 19 wins, from 23 Dec 2025 to 14 Dec 2026. The orders say the wins came when kaaro got forces to the opponent's side of the map first, and the losses came when the opponent did.",
   "sections": [
    {
-    "title": "Chapter one: the first night and the long quiet (Dec 2025 to Sep 2026)",
-    "body": "The tape starts on 23 December 2025 at 19:11, an Italians game on MegaRandom that ran 25.2 minutes and ended in a loss. At 19:20 a Turks game lasted 12.8 minutes and was a second loss. Then the first and only win of the opening stretch: at 23:10 a Sicilians game on MegaRandom went 68.2 minutes, where the orders show 11.0 minutes of pressure on the opponent against 1.0 on you, and it is by far the longest of the three games that day. After that the recorder goes dark. The next game is 4 February 2026 at 22:34, 42 days later: a 35.7-minute Arabia loss, followed by an 11.0-minute loss at 22:42 on Karsts. Then 163 days of nothing until 18 July at 02:18 (a 26.2-minute Saracens loss), another 53 days to 9 September at 18:16, where two losses of 28.0 and 29.4 minutes made a session of two. Add it up: from 23 December to 9 September the tape holds 8 games, 1 win and 7 losses, and the longest losing streak of the year, 5 games, runs from 4 February 22:34 through the 9 September evening. Only 5 of those 8 games came after the opening night, and none of those 5 were won.",
-    "stat": "8 games, 1 win before 13 Nov 2026",
+    "title": "The arc of the season",
+    "body": "For eleven months this was a trickle: the first 12 games, up to 20 Nov 2026, went 4 wins and 8 losses. Then December 2026 brought 27 of the 41 games, 14 of them won. Split the record in half and it reads 6 of 20, then 13 of 21. The last ten games went 7-3 and the ten before them 6-4, so this looks like a stable climb, not a lucky run. The busiest day was 12 Dec, 9 games and 6 wins, with a 4-win streak starting at 16:36.",
+    "stat": "6/20 then 13/21",
+    "table": {
+     "cols": [
+      "Stretch",
+      "Games",
+      "Wins"
+     ],
+     "rows": [
+      [
+       "First 20",
+       "20",
+       "6"
+      ],
+      [
+       "Last 21",
+       "21",
+       "13"
+      ],
+      [
+       "Previous 10",
+       "10",
+       "6"
+      ],
+      [
+       "Last 10",
+       "10",
+       "7"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Where the game is decided: who pressed first",
+    "body": "The cleanest story in the data is pressure, a proxy for 30 second windows with 3 or more orders landing within 28 tiles of the enemy start. When kaaro's pressure minutes were at least the opponent's, the record was 13 wins from 14 games. When they were not, 6 from 27. In wins the median was 4.5 minutes of pressure on the opponent against 0.5 in losses. Pressure on kaaro runs the other way: 2.5 minutes in wins, 5.75 in losses. The first pressure window by 20 minutes appears in 19 games, 13 won, against 4 wins in the 15 where it came late or never (median first window 15.5 min). Pressure is orders, not fights: it says who sent things forward, not who won the clash.",
+    "stat": "13 of 14",
+    "table": {
+     "cols": [
+      "Pressure vs opponent",
+      "Games",
+      "Wins"
+     ],
+     "rows": [
+      [
+       "Kaaro at least equal",
+       "14",
+       "13"
+      ],
+      [
+       "Kaaro behind",
+       "27",
+       "6"
+      ],
+      [
+       "Early pressure (by 20 min)",
+       "19",
+       "13"
+      ],
+      [
+       "Late or none",
+       "15",
+       "4"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Game of the year: 20 Nov, 01:42, the 73 minute Arabia win",
+    "body": "The longest game was a slugfest on paper. Both sides clicked Feudal near 10 minutes (9.9 against 9.4) kaaro reached Castle first (24.9 against 28.1) but the opponent reached Imperial first (46.6 against 52.6 min). Pressure was heavy both ways, 11.5 minutes by kaaro and 13.5 by the opponent, the first windows starting at 12.0 and 11.0 min. The opponent had queued 22 army units by 20 minutes to 18, and 42 villagers by 15 to 34. The orders suggest kaaro was behind on villagers and army and late to Imperial, and still won; the replay holds no fight results, so how it turned has to be checked in game.",
+    "stat": "73.0 min",
     "table": null
    },
    {
-    "title": "Chapter two: November wakes up (13 Nov to 1 Dec)",
-    "body": "On 13 November at 22:23 the recorder comes back and the form flips. A 5.2-minute game opens the night as a win (a game that short is usually someone leaving, and the result here is simply who resigned), and at 23:04 a 59.5-minute Tatars game on Hideout makes it two wins from two, ending just after midnight. Seven days later, 20 November at 00:27, the first real stumble: a 14.0-minute loss on Atacama, then an 8.3-minute loss at 00:56 on Crownwood. Two losses within 40 minutes, both under a quarter of an hour, and the orders show no pressure from you in either. The recorder keeps rolling, and at 01:42 a Bulgarians game on Arabia starts, then runs 73.0 minutes, the longest game of the year (pick index 12). It was a win, and the session, LLW, held 95 minutes of play. On 30 November at 22:57 a 37.0-minute loss is followed by a 63.5-minute Gurjaras win at 23:39, ending about 00:42 on 1 December. November in total: 7 games, 4 wins, the first month with a winning record.",
-    "stat": "November: 7 games, 4 wins",
+    "title": "The exception: 12 Dec, 21:49, a win while being pressed",
+    "body": "A 43 minute Arabia win with 4.5 minutes of pressure on the opponent against 8.0 on kaaro, the opposite of the usual pattern. The opponent's first windows came at 9.0 min, kaaro's at 20.0. Kaaro had 52 villagers queued by 15 minutes to 40, 19 army units by 20 to 15, and reached Imperial at 41.3 while the opponent had not clicked it. Knights were 54 percent of the queue and archers 36. The orders suggest a boom that absorbed the early pressure and then out-built the opponent, but this is one game.",
+    "stat": "52 v 40 villagers by 15",
     "table": null
    },
    {
-    "title": "Chapter three: the cold open to December and the first four-loss run (10 to 12 Dec)",
-    "body": "December opens with the worst four games of the second half. On 10 December at 19:30 a 31.3-minute Arabia game against Khmer is lost; at 00:41 on the 11th, a 28.1-minute Huns game against Khmer is lost; at 18:28 on the 11th a 66.6-minute Saracens game on Arabia is lost (pick index 17, the longest loss of the year); at 23:48 a 39.6-minute game is lost. Four losses inside 28 hours, three of them in sessions of their own. The longest loss is the most telling picture. The orders suggest a game that was close on the clock and lopsided in pressure: Castle clicks at 25.89 minutes for you and 27.36 for them, Imperial at 49.71 against 49.31, but the opponent's orders landed in 3-plus-order pressure windows from minute 9.0 and totalled 24.5 pressure minutes against your 1.0. The data cannot say how that was weathered, only that you were the one defending for most of an hour. Then, at 00:19 on 12 December, a 49.4-minute win with 11.0 pressure minutes of your own and none against you ends the skid.",
-    "stat": "4 straight losses, then a 49.4-min win",
+    "title": "Best control: 14 Dec, 02:10 and 14:47",
+    "body": "Two late wins show the two ways to win. At 02:10 (65.6 min, Arabia) kaaro queued 27 army units by 20 minutes to 9, the biggest 20 minute lead of the year, with 7.5 minutes of pressure to 6.5 and the highest APM of the year, 54.5 commands per minute. At 14:47 (58.2 min, Arabia) kaaro put 12.5 minutes of pressure on the opponent, the season high, against 2.0 the other way, starting at 5.0 min, and hit Imperial at 35.7 to 37.6. Initiative in the second, sheer army weight in the first.",
+    "stat": "27 v 9 army by 20",
     "table": null
    },
    {
-    "title": "Chapter four: the December burst (12 to 13 Dec)",
-    "body": "12 December is the busiest day of the year: 9 games and 6 wins. The first session began at 14:40 and ran to about 17:08 with five games and a record of L L W L W. It opened with the quickest loss of the year (pick 20), 8.2 minutes on Thames at 14:40; the orders show an outpost placed at 4.8 minutes and pressure windows from the opponent starting at 6.0, so the orders suggest an early skirmish that went the wrong way. The next loss at 15:04 was 37.5 minutes, then a 43.7-minute win at 15:47 and a 34.5-minute loss at 16:15 (opponent army orders far ahead by 20 minutes, 61 queued to your 3), before a 32.4-minute Saracens win at 16:36 that began the four-game win streak. A third session started at 21:49 and ran until about 03:15 on the 13th: 7 games, W W L L W L W, 253 minutes of play, the longest session of the year. Its opener, at 21:49, was a 43.4-minute Malians win on Arabia (pick 26) where the opponent's orders carried 8.0 pressure minutes to your 4.5, the one big win that bucked the pattern. The four straight wins that came out of that 16:36 game (16:36, 19:15, 21:49, 23:59) are the longest win streak until the finish line. Then the early hours of the 13th gave back two losses at 01:03 and 01:24 before a win at 01:39. Taking 12 and 13 December together, that is 16 games and 9 wins, 14 of the 24 December games falling on a single weekend.",
-    "stat": "12 Dec: 9 games, 6 wins",
+    "title": "The low points: 11 Dec, 18:28 and 12 Dec, 14:40",
+    "body": "The 66.6 minute loss on 11 Dec was level on the clock at Imperial (49.7 against 49.3) and kaaro queued 35 villagers by 15 to 32. But the opponent logged 24.5 minutes of pressure to kaaro's 1.0, the largest gap of the season, with a first window at 9.0 min against kaaro's 28.0. The orders suggest a game under siege from the early middle onward. The quickest loss, 8.2 minutes on 12 Dec at 14:40, ended before any age data exists. Both are single games.",
+    "stat": "24.5 v 1.0 minutes",
     "table": null
    },
    {
-    "title": "Chapter five: the shape of a session",
-    "body": "The tape has 18 sessions (a break over 90 minutes starts a new one). Seven of them are single games; two run five or more games (12 December 14:40, five games, and 12 December 21:49, seven). How they began and ended: the 18 July 02:18 session was one loss and out, the 4 February 22:34 and 9 September 18:16 sessions both stopped after two losses, and the 12 December 21:49 session stopped on a win after seven games. Sessions that began with a loss and ended on a win are the comeback shape, and there are five: 20 November 00:27 (LLW), 30 November 22:57 (LW), 11 December 23:48 (LW), 12 December 14:40 (LLWLW) and 13 December 23:47 (LWW). Two multi-game sessions were swept: 13 November 22:23 (WW) and 14 December 14:47 (WW). 13 of 39 games fell between midnight and 06:00 (6 wins). By position in a session, the first game of the session was won 6 of 18 times, the second 6 of 11, the third 3 of 4, and the fourth or later 3 of 6: the first game of the night is the weakest. After a win the next game was won 4 of 7 times, after a loss 8 of 14, so there is no sign that results carry from one game to the next. The 18:00 to midnight band holds the most games, 18, with 7 wins; the afternoon band 12:00 to 18:00 holds 8 games with 5 wins.",
-    "stat": "Game 1 of a session: 6 of 18 won",
-    "table": null
-   },
-   {
-    "title": "Chapter six: the final four, 14 December",
-    "body": "The finish is the second four-game win streak and the one still running. At 01:29 on 14 December, an 18.0-minute Bulgarians game on Acclivity, a win. At 02:10 a 65.6-minute Britons game on Arabia (pick 36): the opponent clicked Castle 3.7 minutes earlier, at 21.05 to your 24.77, yet by the 20-minute mark the orders show 27 army units queued to the opponent's 9, the biggest army lead at 20 minutes in any win. It ended around 03:15. At 14:47 a Burmese game against Magyars on Arabia ran 58.2 minutes (pick 37): 12.5 pressure minutes on the opponent against 2.0 on you, the most pressure you applied in any win; your first pressure windows start at 5.0 minutes and 14.5 minutes, and the first forward building is an outpost at 29.58. And at 15:54 a 30.6-minute Vikings game on Karsts closed it out at about 16:25. The four games add up to 172 minutes, with pressure minutes of 2.5, 7.5, 12.5, 2.0. The last ten games were 7 wins, the previous ten 6. The second half of the season is 13 wins from 20 games, the first half 5 from 19.",
-    "stat": "Last 4: 4 wins, 172 min",
+    "title": "How the style shifted",
+    "body": "Scout cavalry was the unit of the year at 1106 queued, 23 percent of army orders, in 20 games with 12 won. Knights (815) and archers (887) follow. Between the first and second half of the season the queue shifted from 50 percent cavalry and 21 percent ranged to 45 and 32, with siege up from 4 to 10 percent. Games led by ranged queueing went 6 from 10, cavalry-led 10 from 23, though both subgroups are small.",
+    "stat": "1106 scouts",
     "table": null
    }
   ],
   "caveats": [
-   "Thirty-nine games is a small year. Eight games came before 13 November, 24 are in December alone, and 16 of those 24 were played on 12 and 13 December, so the burst is one weekend of play and not a trend.",
-   "Results are who resigned, so a short game that someone left (such as the 5.2-minute win on 13 November) is counted the same as a 70-minute grind.",
-   "Pressure, army and forward buildings are order-count proxies. They say where orders landed and how many were queued, not who won a fight, how many units survived or whether the game was close on the board.",
-   "The clock times are the dates stored with each game. Nine times a game is stamped less than the previous game's length after the previous one, so the stamps are not clean start times, and the end times I quote (start plus length) are approximate.",
-   "The sessions and the positions inside them are a convenience split at a 90-minute gap; the results in one session are not independent of each other, so the winning and losing runs may reflect mood, hour of play, or opponent matchmaking rather than skill.",
-   "Several of the games in the tape have no age data at all (the short ones, the 5.2-minute win, the 8.2-minute loss), so the chapter-level claims about who aged up first skip those games."
+   "Pressure, villagers and army are orders queued, not units alive, kills or fights; the replay holds commands, not state.",
+   "Pressure and results are linked partly because games end when someone resigns; a side that is losing may stop sending forces.",
+   "Subgroups under 10 games (single games, civs, maps, ranged-led styles) are anecdotes; 17 signals were tried so a lone p value should be discounted.",
+   "Months before December hold only 14 games, so the arc leans on one busy month, and games on one day are not independent.",
+   "One Empire Wars game on 4 Feb 2026 is set aside from the season."
   ]
  },
  {
   "persona": "The Macro Analyst",
-  "headline": "The macro basics are level with the opponent and do not decide the games; the late tech is the habit to fix",
-  "dek": "Across 39 games (18 wins), Feudal timing, villager counts and houses look the same in wins and losses. Wheelbarrow, the first smith upgrade and the Castle click run late.",
+  "headline": "A steady Feudal click and a growing economy, but the Castle click is the loose bolt of the build",
+  "dek": "Across 41 games the Feudal click lands at a median 9.9 min, level with the opponent's 9.95. The player's villager lead over the opponent opens after 15 minutes. Age-up timing and building counts do not separate wins from losses; army orders by minute 20 do, as a proxy.",
   "sections": [
    {
-    "title": "Age-up pace against the opponent",
-    "body": "Feudal is a coin flip. The median click is 9.84 min for you and 9.95 for the opponent (33 games with both sides), and you were faster in 17 and slower in 14, with 2 ties. The median gap is -0.01 min in wins and -0.01 in losses, so Feudal speed says nothing about the result (AUC 0.52, p 0.84). Castle is where you drift: median 21.62 min against 21.05 for the opponent. Across 28 games with both clicks you were slower in 16 and faster in 12, and the median gap is +0.36 min (you are later). In wins the Castle gap is +2.17 min and in losses +0.27 min, so you win games in which you click Castle later than the opponent. That is the wrong way round for the usual reading and it is not significant (AUC 0.68, p 0.12), so treat it as noise. Imperial: 36.62 min against 37.06, 15 games with both, 8 faster and 7 slower, median gap -0.40 min. Only 17 games for you reached Imperial (12 wins, 5 losses), which is selection, not skill: a game that ends early never shows the later ages. Against your own history, Feudal is stable (first half of games 9.85 min, second half 9.83) and Castle drifted slightly later (21.59 to 22.15, 15 games each).",
-    "stat": "Feudal median 9.84 min vs 9.95 for the opponent",
+    "title": "Age-up pace: even in Feudal, wide in Castle",
+    "body": "Feudal is the most repeatable part of the build. The median Feudal click is 9.9 min over 35 games (middle half 9.5 to 10.8), against 9.95 min for the opponent. In the 34 games where both clicks are recorded, the player was faster in 15, the opponent in 17, and 2 were tied. Castle is a different story: median 21.64 min over 31 games, with the middle half running from 17.3 to 24.1. Against the opponent it is 16 faster, 13 slower, with a median gap of 0.3 min. Imperial is reached in 18 games, median 36.97 min against the opponent's 37.06, so the pace matches in all three ages. The player is not out-aging opponents, and not being out-aged. Feudal is also the same in wins (9.89) and losses (9.79).",
+    "stat": "9.9 min median Feudal click",
     "table": {
+     "cols": [
+      "Click",
+      "Player median (n)",
+      "Opponent median (n)",
+      "Player faster / opp faster / tie"
+     ],
      "rows": [
       [
        "Feudal",
-       "9.84",
-       "9.95",
-       "33",
-       "17 / 14",
-       "-0.02",
-       "-0.01"
+       "9.9 (35)",
+       "9.95 (34)",
+       "15 / 17 / 2"
       ],
       [
        "Castle",
-       "21.62",
-       "21.05",
-       "28",
-       "12 / 16",
-       "+2.17",
-       "+0.27"
+       "21.64 (31)",
+       "21.09 (30)",
+       "16 / 13 / 0"
       ],
       [
        "Imperial",
-       "36.62",
-       "37.06",
-       "15",
-       "8 / 7",
-       "-0.66",
-       "+0.40"
+       "36.97 (18)",
+       "37.06 (16)",
+       "not compared"
       ]
-     ],
-     "cols": [
-      "Age click",
-      "Your median (min)",
-      "Opponent median (min)",
-      "Games with both",
-      "You faster / slower",
-      "Median gap, wins",
-      "Median gap, losses"
      ]
     }
    },
    {
-    "title": "Villagers queued at 10, 15 and 20 min",
-    "body": "The villager line is a strength. At 10 min you have 23 queued against 24 (36 games, 18 ahead and 18 behind, median gap 0). By 15 min it is 35 against 32 (33 games, ahead in 20, behind in 12, median gap +2). By 20 min it is 52 against 44 (32 games, ahead in 24, behind in 8, median gap +8). Within your own history the second half of the season is higher: 15 min median 32.5 in the first 19 games and 38 in the last 20; 20 min median 49 against 55.5. Wins and losses barely differ on this measure. The 15 min gap against the opponent is +4 in wins and +1.5 in losses (AUC 0.59, p 0.39); at 10 min it is -1 in wins and +1 in losses (AUC 0.49, p 0.88). Queued is not trained, and the cumulative count includes whatever you queued ahead, so these are proxies. A few games carry totals that look inflated (for example 396 villagers over a 68 min game, and 127 by 20 min in a 22 min game). The medians are robust to that, the means would not be.",
-    "stat": "Villagers queued by 20 min: 52 vs 44, ahead in 24 of 32 games",
-    "table": null
-   },
-   {
-    "title": "Army queued at 10, 15 and 20 min, and houses by 15",
-    "body": "Army queued by 10 min is 0 for you and 2 for the opponent (36 games each): you rarely queue military before 10 min. By 15 min it is 7 against 7 (33 games, 16 ahead, 14 behind, median gap 0). By 20 min it is 12 against 12.5 (32 games, 18 ahead, 14 behind, median gap +1). Here wins and losses do split: army queued by 20 min is 18 in wins and 12 in losses, and the gap to the opponent is +4.5 in wins and -3.0 in losses (AUC 0.79, p 0.006). At 15 min the gap is +3 in wins and -1.5 in losses (AUC 0.74, p 0.015). With 17 measures tried, a p near 0.015 is borderline after correction, and a p of 0.006 is the stronger one. Military buildings by 15 min are 3.5 in wins and 3 in losses (AUC 0.54, p 0.69), so the buildings themselves do not separate games; what you queue out of them does. Houses by 15 min: median 8 for you and 8 for the opponent (39 games each); 8 in wins and 7 in losses (AUC 0.59, p 0.36), and 33 of 39 games had fewer than 10 houses by 15 min. In 15 games you had more houses than the opponent and in 19 fewer. Houses are not what decides games here.",
-    "stat": "Army gap at 20 min: +4.5 in wins, -3.0 in losses (AUC 0.79, p 0.006)",
-    "table": null
-   },
-   {
-    "title": "Tech timing: Loom, Wheelbarrow, smith and eco upgrades",
-    "body": "This is where the habits look late. Loom is ordered at a median 6.79 min (32 games with a Loom order) against 6.71 for the opponent; 25 of those 32 were after 5 min. By general knowledge, not from this data, strong players order Loom in the first few minutes, so 6.8 min looks late. Loom is 6.46 min in wins and 6.93 in losses (AUC 0.35, p 0.17), a lean towards earlier Loom in wins that is not proven. Wheelbarrow is the clearest gap: you ordered it in only 19 of 39 games, at a median 29.14 min, while the opponent ordered it in 28 games at 24.95. Among your 26 games lasting 30 min or more, 16 have a Wheelbarrow order. It was ordered in 12 of 18 wins (median 24.14 min) and 7 of 21 losses (median 29.61). Common advice (general knowledge) puts Wheelbarrow around the Feudal click, so 24 to 29 min is very late. The first smith upgrade is at 17.51 min against 15.73 for the opponent (33 games with one, versus 37 for them), about 8.3 min after your Feudal click (26 games). It is 16.38 in wins and 19.23 in losses. Eco upgrades ordered by 15 min: 4 for you, 2 for the opponent (39 games each), 4 in both wins and losses (AUC 0.48, p 0.80). So you are ahead on early eco upgrades yet behind on Wheelbarrow and the smith. Tech times are when research was ordered, not when it finished.",
-    "stat": "Wheelbarrow ordered in 19 of 39 games, median 29.1 min",
+    "title": "Villagers queued: even at 10 minutes, ahead after 15",
+    "body": "At 10 minutes the player has a median 22.5 villagers queued (38 games), the opponent 24.0. The opponent was ahead in 20 games and the player in 18, with a median gap of -1. At 15 minutes the median is 34 against 33 (35 games); the player led in 20, the opponent in 14, one tie. At 20 minutes the median is 51.5 against 44.5 (34 games), with the player ahead in 24 and the opponent in 10, a median gap of +7.5. So the opening is a touch slower than the opponent's, and the economy then keeps queuing longer. These are villager orders, not villagers alive, and a lead at 20 minutes can also mean the game was still going and the opponent had stopped queuing. The game-to-game spread is large (standard deviation 18.4 at 20 min) because games end at different times; the by-20 figure only exists for games that lasted that long.",
+    "stat": "+7.5 villagers queued by 20 min vs opponent (median gap)",
     "table": {
+     "cols": [
+      "Mark",
+      "Player median",
+      "Opponent median",
+      "Games player ahead / opp ahead",
+      "Median gap"
+     ],
      "rows": [
       [
-       "Loom (min)",
-       "6.79",
-       "6.71",
-       "6.46",
-       "6.93",
-       "32"
+       "10 min",
+       "22.5 (n=38)",
+       "24.0",
+       "18 / 20",
+       "-1.0"
       ],
       [
-       "Wheelbarrow (min)",
-       "29.14",
-       "24.95",
-       "24.14",
-       "29.61",
-       "19"
+       "15 min",
+       "34 (n=35)",
+       "33",
+       "20 / 14",
+       "+2"
       ],
       [
-       "First smith upgrade (min)",
-       "17.51",
-       "15.73",
-       "16.38",
-       "19.23",
-       "33"
-      ],
-      [
-       "Eco upgrades by 15 min",
-       "4",
-       "2",
-       "4",
-       "4",
-       "39"
+       "20 min",
+       "51.5 (n=34)",
+       "44.5",
+       "24 / 10",
+       "+7.5"
       ]
-     ],
-     "cols": [
-      "Tech",
-      "Your median",
-      "Opponent median",
-      "Your wins",
-      "Your losses",
-      "Orders found (of 39)"
      ]
     }
    },
    {
-    "title": "Which fundamentals separate wins from losses",
-    "body": "Of the 17 measures in deep.signals, those on the macro list split into three groups. Separate wins from losses: army queued by 20 min minus the opponent (AUC 0.79, p 0.006) and by 15 min (AUC 0.74, p 0.015). Do not: Feudal click gap (AUC 0.52, p 0.84), villagers queued by 10 min (0.49, p 0.88), by 15 min (0.59, p 0.39), houses by 15 min (0.59, p 0.36), military buildings by 15 min (0.54, p 0.69), eco upgrades by 15 min (0.48, p 0.80), longest stretch with no villager order (0.39, p 0.24; median 124.5 s in wins and 145 s in losses). Leaning but not proven: Loom time (0.35, p 0.17) and the Castle gap (0.68, p 0.12). Outside the macro list the strongest signal is pressure on the opponent (AUC 0.89, p 0.0002), so what separates your games is what you do with the economy, not how fast it grows. Because 17 measures were tried, expect about one p under 0.06 by chance alone; the army and pressure results are too strong to be that. Games on the same day are not independent, and the busiest day alone holds 9 games, so even these p values are generous.",
-    "stat": "Villagers queued by 10 min: AUC 0.49, p 0.88",
+    "title": "Army and military buildings: the player builds more, but queues about the same",
+    "body": "The player has a median 3 military buildings by 15 min against the opponent's 2 (41 games): more in 22 games, fewer in 7, equal in 12. Yet army queued is level. At 15 min the median is 7 against 7 (17 games ahead, 15 behind, 3 tied) and at 20 min 12.5 against 13.0 (19 ahead, 15 behind, median gap +1). At 10 min the player's median is 0, the opponent's 2.5; the player queued fewer in 18 games, more in 9 and 11 were tied. The player opens with economy and queues its army late. The first military building goes down at a median 8.37 min (40 games), against 7.08 for the opponent. More buildings with no matching lead in orders reads as capacity that is not always used, though a replay cannot show idle buildings.",
+    "stat": "3 vs 2 military buildings by 15 min (median)",
+    "table": {
+     "cols": [
+      "Mark",
+      "Player median",
+      "Opponent median",
+      "Ahead / behind / tie"
+     ],
+     "rows": [
+      [
+       "Military buildings by 15",
+       "3",
+       "2",
+       "22 / 7 / 12"
+      ],
+      [
+       "First military building (min)",
+       "8.37",
+       "7.08",
+       "n/a"
+      ],
+      [
+       "Army queued by 10",
+       "0",
+       "2.5",
+       "9 / 18 / 11"
+      ],
+      [
+       "Army queued by 15",
+       "7",
+       "7",
+       "17 / 15 / 3"
+      ],
+      [
+       "Army queued by 20",
+       "12.5",
+       "13.0",
+       "19 / 15 / 0"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "What the macro marks say about wins and losses",
+    "body": "Most fundamentals do not separate wins from losses here. Feudal and Castle clicks are the same in wins and losses (Castle 21.82 in wins, 21.64 in losses), and the deep.json tests agree: Feudal AUC 0.54 (p 0.67), Castle AUC 0.66 (p 0.16), military buildings by 15 AUC 0.51 (p 0.97), eco upgrades by 15 AUC 0.51 (p 0.97). Villagers queued at 15 minus the opponent is weak (+3 in wins, +1 in losses, p 0.33). What does separate is army queued by 20 min minus the opponent: median +4 in wins against -2 in losses (AUC 0.76, p 0.0095, n 17 and 17). Army orders by 20 min were a median 18 in wins against 12 in losses. With 17 measures tried, that p is roughly the edge of what holds up, so call it a lead, not a rule. The army signal is also tangled with game length: a game that is lost early has few orders by 20 minutes.",
+    "stat": "+4 vs -2 army queued by 20 min, minus opponent (wins vs losses)",
+    "table": {
+     "cols": [
+      "Measure",
+      "Median in wins",
+      "Median in losses",
+      "AUC",
+      "p"
+     ],
+     "rows": [
+      [
+       "Feudal click minus opponent (min)",
+       "0.0",
+       "-0.01",
+       "0.544",
+       "0.67"
+      ],
+      [
+       "Castle click minus opponent (min)",
+       "1.72",
+       "0.27",
+       "0.657",
+       "0.16"
+      ],
+      [
+       "Villagers by 15 minus opponent",
+       "3.0",
+       "1",
+       "0.596",
+       "0.33"
+      ],
+      [
+       "Military buildings by 15",
+       "4",
+       "3",
+       "0.505",
+       "0.97"
+      ],
+      [
+       "Army by 20 minus opponent",
+       "4",
+       "-2",
+       "0.756",
+       "0.0095"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Is the build stable? First half of the year against the second",
+    "body": "Splitting the 41 games in date order (20 and 21), the Feudal click is unchanged (9.8 then 9.95 min). Castle drifts later, 21.12 to 23.18 min, while villagers queued by 20 rise from 49 to 55 and army queued by 20 from 12 to 18. Military buildings by 15 move from 3 to 4. The longest stretch with no villager order shrinks from 143.5 s to 125 s, which is weak evidence because batch orders hide idle Town Centres. The second half also holds 13 wins in 21 games against 6 in 20. Most of the second half is 27 games in December 2026; the first half spans a year with long gaps, so these are two different kinds of sample, not a clean before and after. The build changed in the army and later-economy columns, not in Feudal timing.",
+    "stat": "12 to 18 army queued by 20 min, first to second half",
+    "table": {
+     "cols": [
+      "Measure (median)",
+      "First 20 games",
+      "Last 21 games"
+     ],
+     "rows": [
+      [
+       "Feudal click (min)",
+       "9.8",
+       "9.95"
+      ],
+      [
+       "Castle click (min)",
+       "21.12",
+       "23.18"
+      ],
+      [
+       "Villagers by 20",
+       "49",
+       "55"
+      ],
+      [
+       "Army by 20",
+       "12",
+       "18"
+      ],
+      [
+       "Military buildings by 15",
+       "3",
+       "4"
+      ],
+      [
+       "Longest no-villager-order stretch (s)",
+       "143.5",
+       "125.0"
+      ],
+      [
+       "Wins",
+       "6 of 20",
+       "13 of 21"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Villager orders against army orders",
+    "body": "The year's orders tally 6646 villager orders against 4768 army orders, about 58 villager orders for every 42 army orders (a share of 58.2% over the 11414 total). This is a count of orders, so mass-queuing and shift-clicking can move it, and it says nothing about units alive. It does fit the picture above: an economy-heavy player who queues army later.",
+    "stat": "6646 villager vs 4768 army orders",
     "table": null
    },
    {
-    "title": "Where the habits look late, and what is fine",
-    "body": "Late by common standards (general knowledge, not from this data): Loom near 6.8 min, Wheelbarrow at a median 29 min and missing in 20 of 39 games, first smith upgrade about 8 min after Feudal, Castle at 21.6 min, and almost no army queued before 10 min (median 0). Fine or ahead: Feudal at 9.84 min is level with the opponent, villagers queued by 20 min lead the opponent by a median 8, early eco upgrades lead by 2, and the Feudal time is steady across the season. The honest read is that the economy basics are not what is losing games. The late tech may cost economy efficiency, but this data cannot show that: the late-tech measures do not clearly separate wins from losses, and the smith upgrade (16.38 min in wins against 19.23 in losses) was not tested as a signal. Loom and Wheelbarrow are cheap habits to fix and cannot be shown to matter here, so call them hygiene, not the cause.",
-    "stat": null,
+    "title": "Where the signal is too weak to judge",
+    "body": "The longest stretch with no villager order has a median of 136 s over all 41 games (120 s in wins, 142.5 s in losses; AUC 0.37, p 0.17), against 174 s for the opponents. The player's gaps are shorter, but villager orders arrive in batches, so a long gap can be a big queue and a short one can be many single clicks. This is not enough to say either side had idle Town Centres. Loom timing is the same: 6.81 min median for the player, 6.69 for the opponent, 6.56 in wins and 6.93 in losses (p 0.29).",
+    "stat": "136 s median longest villager-order gap",
     "table": null
    }
   ],
   "caveats": [
-   "Everything is queued or ordered, not trained or researched. Villager and army counts are orders, tech times are when research was ordered, and the replay holds no resources, floating or idle Town Centres.",
-   "Sample sizes shrink with each measure: 39 games in total, but only 32 to 36 for by-minute counts (games that ended early have no value), 28 for Castle gaps and 15 for Imperial gaps. Reaching Imperial is itself selected by how the game went (12 of 18 wins, 5 of 21 losses).",
-   "17 measures were tested, so about one p under 0.06 is expected by chance. Only the army and pressure results survive that comfortably; the Castle and Loom leans do not.",
-   "Games are not independent: 24 of 39 were played in December 2026, 9 on a single day, and the player may have changed habits during the season. The first-versus-second-half comparison (19 and 20 games) is descriptive only.",
-   "Some values look like data quirks: Feudal at 0.0 min in 3 games (likely a starting-age setting), and villager totals of 134 to 396 in a few games that look like team or multi-player aggregates. Medians are used to limit their effect, but they cannot be removed.",
-   "The late-by-common-standards judgements come from general game knowledge, not from reference data in this dataset, and civilisation, map and opponent strength vary from game to game."
+   "Replays hold commands, not state: all counts are queued orders, not units alive, and say nothing about resources or floating.",
+   "Subsets are small: Feudal n 35, Castle n 31, Imperial n 18, and by-15/by-20 marks exist only for games that lasted that long (6 games have no by-15 value).",
+   "The 17 signal tests in deep.json include several that look at the same thing; p values are not corrected for that.",
+   "Games on one day are not independent; 27 of 41 games are from December 2026.",
+   "The first-half/second-half comparison mixes a year of sparse play with one dense month.",
+   "Result means who resigned; short games (6 under 15 min) have no 15 or 20 minute marks at all and are missing from those columns."
   ]
  },
  {
   "persona": "The Pressure Analyst",
-  "headline": "Wins come with initiative: 4.75 pressure minutes in wins against 0.5 in losses",
-  "dek": "Across 39 games the opponent usually presses first, and the player's wins are the games where it pressed back, mostly in long games; whether pressure causes the win cannot be settled from orders alone.",
+  "headline": "Wins come from forcing the pace: 13 of 14 games with at least as much pressure as the opponent were won, 6 of 27 otherwise",
+  "dek": "41 games, 19 wins (result = who resigned). Pressure is a proxy: 30-second windows with 3+ orders landing within 28 tiles of the enemy start. It shows where orders went, not fights.",
   "sections": [
    {
-    "title": "Pressure minutes, both ways",
-    "body": "Across 39 games (18 wins), the median pressure the player put on the opponent is 4.75 minutes in wins and 0.5 in losses (means 5.4 and 0.8). The pressure the opponent put on the player runs the other way: 2.5 minutes in wins, 5.5 in losses. Ten games had zero pressure from the player and only one of them was a win (a 5-minute game). In the 14 games where the player's pressure matched or beat the opponent's, 13 were wins; in the other 25, 5 were wins. Pressure is a proxy (30 second windows with 3+ orders within 28 tiles of the enemy start), not a fight result.",
-    "stat": "AUC 0.89 for pressure minutes on the opponent (permutation p 0.0002; 17 measures were tried, so still clear after correction)",
-    "table": null
-   },
-   {
-    "title": "When the first window lands",
-    "body": "The player's first pressure window has a median start of 14.5 minutes (wins 14.0). The opponent's median first window is 11.0 minutes, and the opponent applied pressure in 37 of 39 games, so the opponent usually forces the pace first: opponent first or only in 25 games (9 wins), player first in 12 (7 wins). Splitting at minute 20: 18 games had a first window before 20, with 12 wins; 21 had it later or never, with 6 wins (Fisher p 0.026). Using the inclusive cut and games of 20+ minutes only (deep.tempo), it is 13 of 18 against 3 of 14. Earlier than 15 minutes is 11 wins in 15, the 15 to 20 band is 1 in 3 (too small to read), 20 or later is 5 in 11. A first window before 20 did not guarantee a win: 6 of the 18 were lost, including a 0.5 minute window in a 26-minute loss.",
-    "stat": "First window before minute 20: 12 of 18 won; later or none: 6 of 21",
+    "title": "Who forces the pace",
+    "body": "The strongest split in the season is pressure. In wins the median is 4.5 pressure minutes on the opponent against 0.5 in losses (AUC 0.90, p 0.0002, one of 17 measures tried, so it survives correction). The gap against the opponent's own pressure is even clearer: median +1.0 in wins, -5.5 in losses. In 9 of 22 losses there was no pressure at all from kaaro; the opponent pressed in 21 of those 22 losses more than kaaro did. That pattern is consistent with games decided by who takes the initiative, though the data cannot show why.",
+    "stat": "13 of 14",
     "table": {
-     "caption": "Table 1. Pressure and army at minute 20, player's army queued minus opponent's (32 games with both values; 7 ended earlier)",
      "cols": [
-      "Group",
+      "Pressure, you vs opponent",
       "Games",
-      "Wins"
+      "Won"
      ],
      "rows": [
       [
-       "Ahead or level in army, pressure 3+ min",
-       "9",
-       "9"
+       "You at least equal (12 more, 2 level)",
+       "14",
+       "13"
       ],
       [
-       "Ahead or level in army, pressure under 3 min",
-       "9",
-       "3"
+       "Opponent more",
+       "27",
+       "6"
       ],
       [
-       "Behind in army, pressure 3+ min",
-       "4",
-       "3"
-      ],
-      [
-       "Behind in army, pressure under 3 min",
+       "Zero pressure from you",
        "10",
        "1"
       ],
       [
-       "Games of 30+ min, pressure 3+ min",
+       "You 4+ minutes",
        "12",
-       "12"
-      ],
-      [
-       "Games of 30+ min, pressure under 3 min",
-       "14",
-       "3"
+       "11"
       ]
      ]
     }
    },
    {
-    "title": "Defence buildings",
-    "body": "The player placed a median 9 defence buildings in wins and 3 in losses; the opponent placed 2 in wins and 0 in losses. Win counts by the player's total: 0 buildings, 1 of 5; 1 to 4, 2 of 11; 5 to 9, 7 of 11; 10 or more, 8 of 12. This is mostly a length effect: defence buildings correlate 0.82 with game length and 0.55 with pressure minutes, and among games of 30+ minutes the AUC falls to 0.67. Games with 5+ buildings and 3+ pressure minutes were 11 of 11 wins; 5+ buildings with under 3 pressure minutes were 4 of 12. So buildings alone do not mark the wins; buildings plus initiative does, which fits a player who holds ground and then pushes.",
-    "stat": "Defence buildings AUC 0.74 overall, 0.67 in games of 30+ minutes",
-    "table": null
+    "title": "Initiative or survival",
+    "body": "Of 19 wins, 11 had more pressure from kaaro than from the opponent, 2 were level and 6 had less. Those 6 are survival-type wins by this proxy: 5 of them ran 30 minutes or longer (one went 73 min), and in each the opponent's pressure was only 1.5 to 3.5 minutes above kaaro's. Heavy pressure against kaaro was rarely survived: with 5+ pressure minutes on kaaro the record is 5 wins in 18 games. So wins are mostly initiative, and survival is possible only against modest pressure.",
+    "stat": "11 of 19 wins",
+    "table": {
+     "cols": [
+      "Pressure on you",
+      "Games",
+      "Won"
+     ],
+     "rows": [
+      [
+       "0 minutes",
+       "2",
+       "2"
+      ],
+      [
+       "Some, under 5",
+       "21",
+       "12"
+      ],
+      [
+       "5 or more",
+       "18",
+       "5"
+      ]
+     ]
+    }
    },
    {
-    "title": "Army style: player against opponent",
-    "body": "The player's dominant queued style is cavalry in 22 games (9 wins), ranged in 10 (6 wins), infantry 2, navy 2, siege 1, none 2. The opponent is cavalry-dominant in 13 (8 wins), infantry in 10 (5), ranged in 13 (3 wins). The sharpest pairing is player cavalry against opponent ranged: 9 games, 2 wins (Fisher p 0.20 against the 7 of 13 in the player's other cavalry games, so suggestive only). The two wins had 4.0 and 4.5 pressure minutes; the seven losses had a median of 0.5, and the 2 shortest were 8-minute games. In 4 ranged-against-ranged games the player won 1. A player's cavalry share on its own does not separate wins from losses (AUC 0.48, 37 games with a recorded style); ranged share is a little higher (0.59).",
-    "stat": "Cavalry against ranged-dominant opponent: 2 wins in 9",
+    "title": "Timing of the first push",
+    "body": "Median first pressure window sits at minute 15.5 across the season. Starting it by minute 20 went 14 wins in 21 games; starting later or never went 5 in 20 (the season file's own tempo split, on games long enough to judge, is 13 of 19 against 4 of 15). In wins kaaro's median first pressure window is minute 14.0 (18 games with one); in losses 19.5 (13 games with one, 9 with none). The opponent's median first pressure is about minute 11 in both. Among 30 games where both sides pressed, kaaro was first in 12 (6 won) and the opponent first in 17 (10 won), so being first is not what separates results; pressing at all is.",
+    "stat": "min 14.0 vs 19.5",
     "table": {
-     "caption": "Table 2. Dominant queued style, player against opponent (pairs with 4+ games)",
      "cols": [
-      "Player style",
-      "Opponent style",
+      "First pressure window (median min)",
+      "Wins",
+      "Losses"
+     ],
+     "rows": [
+      [
+       "Kaaro",
+       "14.0 (18 games)",
+       "19.5 (13 games)"
+      ],
+      [
+       "Opponent",
+       "11.5 (17 games)",
+       "10.75 (22 games)"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Forward buildings",
+    "body": "Kaaro placed a forward building (nearer the enemy start than home) in 28 of 41 games, 14 of them outposts, at a median minute 22.4. The opponent did in 24 games, median 23.0, mostly siege workshops (8) and castles (7). With a forward building kaaro won 16 of 28; without one 3 of 13. In wins the median forward time is 25.3 minutes, in losses 20.6, so an early forward building by itself does not signal a win; it seems to follow games that were already going the player's way or that went long. Of 16 games where both placed one, kaaro was earlier in 7 and won 4 of those (anecdote).",
+    "stat": "16 of 28",
+    "table": {
+     "cols": [
+      "Forward building",
       "Games",
-      "Wins"
+      "Won"
+     ],
+     "rows": [
+      [
+       "Kaaro placed one",
+       "28",
+       "16"
+      ],
+      [
+       "Kaaro none",
+       "13",
+       "3"
+      ],
+      [
+       "Opponent placed one",
+       "24",
+       "10"
+      ],
+      [
+       "Opponent none",
+       "17",
+       "9"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Composition and the opponent's style",
+    "body": "Kaaro's dominant queued style was cavalry in 23 games (10 won) and ranged in 10 (6 won); the cavalry share is near 0.5 in both wins (0.51) and losses (0.53), so it does not separate them. What does is breadth: median 7 kinds of unit queued in wins against 5 in losses (AUC 0.75, p 0.008), and army queued by 20 minutes minus the opponent's is +4 in wins against -2 in losses (AUC 0.76). Against opponents whose dominant queue is ranged, kaaro won 4 of 13, and in 10 of those chose cavalry (3 won). Against cavalry-dominant opponents 8 of 15 were won, against infantry-dominant 5 of 10. These subgroups are small, so treat the ranged result as a lead to check in replays, not a finding. Second-half queuing moved toward ranged (0.21 to 0.32 share) and siege.",
+    "stat": "7 vs 5 kinds",
+    "table": {
+     "cols": [
+      "Opponent dominant queue",
+      "Games",
+      "Won"
      ],
      "rows": [
       [
        "Cavalry",
-       "Ranged",
-       "9",
-       "2"
+       "15",
+       "8"
       ],
       [
-       "Cavalry",
-       "Cavalry",
-       "7",
-       "3"
-      ],
-      [
-       "Cavalry",
        "Infantry",
-       "6",
-       "4"
+       "10",
+       "5"
       ],
       [
        "Ranged",
-       "Cavalry",
+       "13",
+       "4"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Trend",
+    "body": "By date, the first 20 games went 6 wins with a median of 1.0 pressure minutes on the opponent and zero pressure in 7 of them. The last 21 went 13 wins with median 2.0 and zero pressure in 3. The change in pressure is real but modest; the change in results is larger. The last 10 games are 7 wins. 28 of 41 games ran 30 minutes or longer (16 won), so long games dominate these medians.",
+    "stat": "6 to 13 wins",
+    "table": null
+   }
+  ],
+  "caveats": [
+   "Pressure counts orders near the enemy start, not fights, losses or map control; it cannot say whether a push worked.",
+   "Result is who resigned; games where both sides quit are not distinguished, and the 1 Empire Wars game set aside is excluded.",
+   "Pressure minutes grow with game length (6 games under 15 min are too short to judge), so long games mechanically show more pressure.",
+   "Subgroups below 10 games (survival wins, both-forward games, composition against ranged) are anecdotes; 17 measures were tried in the signals table.",
+   "No causal claim: pressing may be a result of already being ahead.",
+   "Forward buildings of the opponent come from commands only and may include economic buildings such as mills."
+  ]
+ },
+ {
+  "persona": "The Auditor",
+  "headline": "19 wins in 41 games: one result is solid, the rest is mostly anecdote",
+  "dek": "The win rate is 46% with an interval from 32% to 61%. Only the two pressure measures survive a correction for 17 tries, and even they are partly the result looking back at itself.",
+  "sections": [
+   {
+    "title": "The headline number",
+    "body": "19 wins from 41 games is 46.3%. The 95% Wilson interval runs from 32.1% to 61.3%, and an exact two-sided test against 50% gives p = 0.76. The season cannot be told apart from a coin flip. One further game was set aside (an Empire Wars game, a different mode) and is not in the 41. Results are who resigned.",
+    "stat": "19/41 = 46%, 95% CI 32% to 61%",
+    "table": null
+   },
+   {
+    "title": "Games are not independent",
+    "body": "The 41 games fall on 12 calendar days and in 18 sessions. Three days (Dec 12, 13, 14) hold 23 games, 56% of the season. Those 23 went 14 and 9 (61%, CI 41% to 78%); the other 18 games went 5 and 13 (28%, CI 12% to 51%); Fisher p = 0.058. The 'second half beats the first half' story (6 of 20 against 13 of 21) has Fisher p = 0.062 and is the same fact seen twice: a recent hot run. Of 12 days, 3 were above 50%, 8 below. Of 18 sessions, 7 were above 50%, 9 below, 2 level. So 'improvement' and 'one good weekend' cannot be separated with these data.",
+    "stat": "Dec 12-14: 14/23 won; everything before: 5/18",
+    "table": {
+     "cols": [
+      "Split",
+      "Games",
+      "Won",
+      "Win rate",
+      "95% CI"
+     ],
+     "rows": [
+      [
+       "Dec 12-14",
+       "23",
+       "14",
+       "61%",
+       "41%-78%"
+      ],
+      [
+       "Before Dec 12",
+       "18",
        "5",
-       "4"
+       "28%",
+       "12%-51%"
       ],
       [
-       "Ranged",
-       "Ranged",
-       "4",
+       "First 20 games",
+       "20",
+       "6",
+       "30%",
+       "15%-52%"
+      ],
+      [
+       "Last 21 games",
+       "21",
+       "13",
+       "62%",
+       "41%-79%"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Which signals separate wins from losses",
+    "body": "17 measures were tried; at p < 0.05 about 0.85 would pass by luck, and 7 did. The Bonferroni threshold is 0.0029 (Holm gives the same two). Only two pass: minutes of pressure on the opponent (AUC 0.896, p = 0.0002) and pressure minutes you minus them (AUC 0.892, p = 0.0002). I recomputed the first AUC from the game list and got 0.896. The next best, army queued by 20 minutes minus the opponent (raw p 0.0095), becomes 0.16 after correction; kinds of unit queued becomes 0.14; pressure on you becomes 0.18; defence buildings 0.37; APM difference 0.67. The two passing measures are not independent, since one is built from the other, so this is one finding, not two. Economy measures (villagers by 10 and 15, houses, loom, eco upgrades, Feudal click) sit at AUC 0.39 to 0.60 with p from 0.17 to 0.97: no evidence either way, with 15 to 22 games per side.",
+    "stat": "2 of 17 signals survive correction",
+    "table": {
+     "cols": [
+      "Signal",
+      "AUC",
+      "raw p",
+      "p x17"
+     ],
+     "rows": [
+      [
+       "Pressure minutes on opponent",
+       "0.896",
+       "0.0002",
+       "0.0034"
+      ],
+      [
+       "Pressure minutes, you minus them",
+       "0.892",
+       "0.0002",
+       "0.0034"
+      ],
+      [
+       "Army queued by 20 min, minus opp",
+       "0.756",
+       "0.0095",
+       "0.16"
+      ],
+      [
+       "Kinds of unit queued",
+       "0.745",
+       "0.0082",
+       "0.14"
+      ],
+      [
+       "Pressure minutes on you",
+       "0.273",
+       "0.0105",
+       "0.18"
+      ],
+      [
+       "Defence buildings placed",
+       "0.707",
+       "0.0215",
+       "0.37"
+      ],
+      [
+       "APM, you minus opp",
+       "0.688",
+       "0.0397",
+       "0.67"
+      ],
+      [
+       "Villagers by 15 min, minus opp",
+       "0.596",
+       "0.33",
        "1"
       ]
      ]
     }
    },
    {
-    "title": "Composition against the opponent's civ",
-    "body": "Most-queued units overall are Scout Cavalry (1044), Archer (840) and Knight (772). In the nine cavalry-against-ranged games the opponent's side was mostly Archers, Skirmishers or Composite Bowmen, and the player answered mostly with Knights or Scout Cavalry (Knights led in 5 of the 9, Scouts or Eagle Scouts in 4), with Archers a minor share except in two games (35 to 36 percent). By civ, the opponent being Magyars was 4 of 4 wins (median pressure 4.75 minutes), Khmer 2 of 4 (median 0.75), Britons 1 of 3 (median 0.5, two of three ranged-dominant); every other civ has 3 or fewer games, so these are anecdotes. Kinds of unit queued separates wins (median 7) from losses (median 5), AUC 0.77, but that also tracks length, because a long game queues more kinds.",
-    "stat": "Kinds of unit queued: median 7 in wins, 5 in losses",
+    "title": "Why the pressure result is not safe as advice",
+    "body": "Pressure is counted as 30 second windows of 3+ orders near the enemy start. It is partly a consequence of winning: a player who is ahead has orders to place over there, and a game that ends by resignation stops the count for the loser. It also grows with time. Winning games last longer (median 43.4 min against 31.1 for losses; AUC of length 0.73). Cutting the measure to pressure in the first 15 minutes drops the AUC to 0.69, at 20 minutes 0.71, at 25 minutes 0.77, against 0.90 for the whole game. Within the 28 games of 30 minutes or longer it still separates (AUC 0.95, permutation p < 0.0001), and it does so in both Dec 12-14 (0.97) and earlier games (0.82, only 5 wins against 13 losses). So the pattern is real in these games but the direction is unknown: the data cannot say whether pressure produced wins or wins produced pressure. No causal claim is safe.",
+    "stat": "Pressure AUC: 0.90 whole game, 0.71 first 20 min",
     "table": null
    },
    {
-    "title": "Cause or what a winning side does",
-    "body": "The evidence for a cause is thin and the evidence for a consequence is real. For consequence: pressure minutes accumulate with time (correlation 0.66 with game length), and every one of the 12 games of 30+ minutes with 3+ pressure minutes was a win, while games under 30 minutes had only 1 game with 3+ minutes. Normalising by length still gives AUC 0.88, so length is not the whole story. For something earlier than the result: the first window median of 14 minutes in wins comes well before games end at a median 36 minutes. Army lead by minute 15 mixes in: with the player ahead or level at 15 minutes, early pressure was 10 of 10 wins against 3 of 9 without it; behind at 15, early pressure was 2 of 7 and none was 2 of 7. Pressing while behind at minute 20 was 3 wins in 4 (against 1 in 10 not pressing), including a 30-minute win from 22 units behind, but 4 games is an anecdote. Pressure from the opponent of 5+ minutes: 4 wins in 15; with the player at 3+ pressure minutes as well, 3 of 3. The data fit initiative as both a result of being ahead and as a possible driver; they cannot separate them.",
-    "stat": "Pressing while behind in army at minute 20: 3 wins in 4 games (anecdote)",
-    "table": null
-   }
-  ],
-  "caveats": [
-   "Pressure windows are counted from orders landing near the enemy start; they show intent and tempo, not that a fight was won or an attack held.",
-   "Pressure minutes grow with game length (correlation 0.66), and games end when someone resigns, so long games that the player wins are over-represented in the high-pressure group.",
-   "Games are not independent: 24 of 39 were played in December 2026 and sessions share form, so p values here are optimistic.",
-   "Subgroups under ten games (the style pairings, civ rows, behind-and-pressed games) are anecdotes; the cavalry-against-ranged result has p 0.20 against the player's other cavalry games.",
-   "The minute-20 army comparison needs both sides to reach 20 minutes (32 of 39 games), and 7 early games are left out, mostly short losses.",
-   "There is no information on resources, kills or scouting, so a caused-by claim is out of reach; a first window before 20 minutes may be what a better position produces."
-  ]
- },
- {
-  "persona": "The Auditor",
-  "headline": "Even odds, one solid pattern: pressure travels with wins; everything else is a lead, not a result",
-  "dek": "18 wins in 39 games (46%, 95% CI 32 to 61). Of 17 signals, two (the pressure measures) survive Bonferroni and Holm. The improvement across halves (p = 0.025) and the ranged-opponent weakness (p = 0.051) are post hoc.",
-  "sections": [
-   {
-    "title": "The headline: 18 wins in 39 games is a coin flip with wide error",
-    "body": "The year is 18 wins and 21 losses, 46.2%. The Wilson 95% interval is 31.6% to 61.4%, so anything from a clear underdog to a clear favourite fits. An exact test against 50% gives p = 0.75. The interval is wide because 39 games is small. A second check, resampling whole play sessions with replacement, gives 30.8% to 60.5%, and resampling calendar days gives 24% to 63%. Those are wider again because results within a session or day can move together. The honest line is 'around even, cannot tell more'. Also, a game here is one that ended in a resignation, so the 39 are not every game played.",
-    "stat": "46.2% (Wilson 31.6 to 61.4)",
-    "table": null
-   },
-   {
-    "title": "Seventeen signals tried: two survive correction, six if you accept a looser rule",
-    "body": "deep.json tests 17 measures of wins against losses, each with an AUC and a seeded permutation p. I recomputed the AUC and a 20,000-shuffle p for 12 of them from season.json and got the same values within noise (pressure on opponent 0.894, pressure difference 0.890, army-20 difference 0.789, kinds of unit 0.766, defence buildings 0.742). Seventeen tests means a 5% family threshold of 0.05/17 = 0.00294 under Bonferroni. Only the two pressure measures (p = 0.0002 each) pass. Holm's step-down gives the same answer: the third smallest p, 0.004, misses its threshold of 0.05/15 = 0.0033, so it stops there. Benjamini-Hochberg at 5% false discovery keeps six (up to the army-15 difference at p = 0.0152), but BH controls a different error and I would not lean on it. The four army and defence signals are best called 'promising, uncorrected'. Note that the 17 are not independent: army by 15 and by 20 minutes overlap, and the two pressure measures nearly duplicate each other, so Bonferroni is conservative and the real count of independent tests is lower. The null side matters too: villagers queued, houses, loom time, eco upgrades, Feudal timing and military buildings all sit near AUC 0.5 and none comes close. With 16 to 21 per group, an AUC of 0.6 could hide in them.",
-    "stat": "2 of 17 survive Bonferroni and Holm",
+    "title": "Likely headline claims, checked",
+    "body": "Safe enough to say: wins came with more pressure than the opponent (13 of 14 games where I pressured at least as much as them were won, against 6 of 27 otherwise; Fisher p = 0.00003; CI for the first 69% to 99%). That count includes 2 ties at equal minutes, both wins; with strictly more pressure it is 11 of 12. Also safe: of 10 games with no pressure minutes at all, 1 was won. Fragile: 'early pressure by 20 minutes wins' (13 of 19 against 4 of 15, p = 0.037, one of several cuts, uncorrected). Fragile: 'long games are my strength' (30 minutes or more: 16 of 28, 57%, CI 39% to 73%; under 30: 3 of 13, 23%, CI 8% to 50%; Fisher p = 0.052). Not safe, too few games: any civ record (the most played civ has 3 games), any opposing civ (the best-known, 4 games with 4 wins), any map besides Arabia (13 games, 6 won) and MegaRandom (10 games, 6 won), and the one time of day cut (n 11 to 17 each, 6/13, 6/11, 7/17, no pattern). Game 1 of a session won 6 of 18 against 13 of 23 afterwards (p = 0.21): no evidence of a warm-up effect. After a loss 9 of 15, after a win 4 of 8: no evidence of tilt.",
+    "stat": "13/14 with pressure >= opponent won; 6/27 otherwise",
     "table": {
-     "rows": [
-      [
-       "Minutes of pressure on the opponent",
-       "0.894",
-       "0.0002",
-       "survives",
-       "survives",
-       "survives"
-      ],
-      [
-       "Pressure minutes, you minus them",
-       "0.890",
-       "0.0002",
-       "survives",
-       "survives",
-       "survives"
-      ],
-      [
-       "Kinds of unit queued",
-       "0.766",
-       "0.004",
-       "no",
-       "no",
-       "survives"
-      ],
-      [
-       "Army queued by 20 min, minus opp",
-       "0.789",
-       "0.0057",
-       "no",
-       "no",
-       "survives"
-      ],
-      [
-       "Defence buildings placed",
-       "0.742",
-       "0.0087",
-       "no",
-       "no",
-       "survives"
-      ],
-      [
-       "Army queued by 15 min, minus opp",
-       "0.744",
-       "0.0152",
-       "no",
-       "no",
-       "survives"
-      ],
-      [
-       "Minutes of pressure on you",
-       "0.292",
-       "0.0245",
-       "no",
-       "no",
-       "no"
-      ],
-      [
-       "APM, you minus opp",
-       "0.681",
-       "0.0542",
-       "no",
-       "no",
-       "no"
-      ],
-      [
-       "Other 9 signals",
-       "0.35 to 0.68",
-       "0.12 to 0.88",
-       "no",
-       "no",
-       "no"
-      ]
-     ],
      "cols": [
-      "Signal",
-      "AUC",
-      "perm p",
-      "Bonferroni (p<0.00294)",
-      "Holm",
-      "BH 5%"
-     ]
-    }
-   },
-   {
-    "title": "What the pressure result does and does not mean",
-    "body": "Pressure is the one robust signal, but it is measured from orders landing near the enemy start. Two things limit it. First, 'pressure on the opponent' tracks game length (Spearman 0.64 with minutes), because long games have more windows; the difference measure (you minus them) is nearly independent of length (0.15), and it separates equally well (AUC 0.89), so the result does not come from length alone. Second, a win here means the opponent resigned. Pressing a player who is already losing, and pressing a player you are beating, both produce pressure minutes, so the arrow can run either way. The tempo split in deep.json agrees: pressure at least equal to the opponent's appears in 14 games and 13 are wins, while the other 25 games are 5 wins (Fisher p = 0.00002). Starting pressure by minute 20: 13/18 wins against 3/14 for late or none (p = 0.011). Both are strong, but both are observed in the same game and cannot say pressing causes winning. I would bet that pressure and winning go together in this sample; I would not bet that more pressure alone wins more games.",
-    "stat": "Pressure diff AUC 0.89, 13 of 14 wins when pressure >= opponent",
-    "table": null
-   },
-   {
-    "title": "Independence: 39 games are really 18 sessions on 12 days",
-    "body": "Games are not independent draws. They fall into 18 sessions (a gap over 90 minutes starts a new one) across 12 calendar days. Nine of 39 were on 12 Dec and seven on 13 Dec; 24 of the 39 games were from 10 to 14 Dec. The within-session correlation of results is low, ICC = 0.02, giving a design effect of about 1.03 and an effective sample of 38. So clustering costs little for the win rate itself, which is good news, but the ICC from 18 sessions is itself noisy and the clustered resampling intervals above are wider than the plain Wilson one, which is the safer figure to quote. A bigger issue than clustering is that the player is not a fixed process: it is a year, but 24 games sit in 5 days, so 'the year' is mostly one busy week.",
-    "stat": "18 sessions, 12 days, ICC 0.02",
-    "table": null
-   },
-   {
-    "title": "The small splits, and the halves comparison",
-    "body": "Session position, time of day and after-a-loss are all tiny and none is distinguishable from noise. Game 1 of a session wins 6/18 against 12/21 for game 2 or later (p = 0.20). After a loss the player won 8 of 14, after a win 4 of 7, the same 57% (p = 1.0, only 21 within-session follow-ups). By clock, 12h to 18h is 5/8 and the rest 13/31 (p = 0.43); 0h to 6h is 6/13 and 18h to 24h 7/18. Each subgroup is under ten to eighteen games: these are anecdotes. The two-halves comparison is the largest effect in the file: 5/19 (26%) in the first 19 games and 13/20 (65%) in the last 20, Fisher p = 0.025. It is post hoc: the split point was chosen after seeing the data, I looked at several splits, and the p is uncorrected, so it should not be read at face value. Splitting at 10 Dec instead gives 5/15 against 13/24 and p = 0.32, so the apparent significance depends on where the line is drawn. The direction is believable (a recent run of 4 wins and 7 of the last 10), but 'improved' is a hypothesis, not a finding. Note too the first half spans 12 months and the second only 5 days, so time and practice volume are confounded.",
-    "stat": "Halves 5/19 vs 13/20, p = 0.025 (post hoc)",
-    "table": {
-     "rows": [
-      [
-       "Session position",
-       "game 1: 6/18 (33%)",
-       "game 2+: 12/21 (57%)",
-       "0.20",
-       "anecdote"
-      ],
-      [
-       "After a result (within session)",
-       "after loss: 8/14 (57%)",
-       "after win: 4/7 (57%)",
-       "1.00",
-       "nothing"
-      ],
-      [
-       "Time of day",
-       "12-18h: 5/8 (63%)",
-       "other: 13/31 (42%)",
-       "0.43",
-       "anecdote"
-      ],
-      [
-       "Halves (post hoc)",
-       "first 19: 5/19 (26%)",
-       "last 20: 13/20 (65%)",
-       "0.025",
-       "suggestive, not corrected"
-      ],
-      [
-       "Before vs since 10 Dec",
-       "15 games: 5/15 (33%)",
-       "24 games: 13/24 (54%)",
-       "0.32",
-       "anecdote"
-      ],
-      [
-       "Opp dominant style ranged",
-       "3/13 (23%)",
-       "other: 15/26 (58%)",
-       "0.051",
-       "anecdote, post hoc"
-      ]
-     ],
-     "cols": [
-      "Split",
-      "Group A",
-      "Group B",
-      "Fisher p",
+      "Claim",
+      "Record",
+      "p",
       "Verdict"
+     ],
+     "rows": [
+      [
+       "Pressure at least equal to opponent",
+       "13/14 vs 6/27",
+       "0.00003",
+       "Safe, direction unknown"
+      ],
+      [
+       "First pressure by 20 min",
+       "13/19 vs 4/15",
+       "0.037",
+       "Fragile, uncorrected"
+      ],
+      [
+       "30+ min games vs shorter",
+       "16/28 vs 3/13",
+       "0.052",
+       "Fragile"
+      ],
+      [
+       "Second half vs first half",
+       "13/21 vs 6/20",
+       "0.062",
+       "Confounded with one weekend"
+      ],
+      [
+       "Game 1 of session vs later",
+       "6/18 vs 13/23",
+       "0.21",
+       "No evidence"
+      ],
+      [
+       "Any single civ",
+       "at most 3 games",
+       "",
+       "Anecdote"
+      ]
      ]
     }
    },
    {
-    "title": "Style against opponent style: the claim does not hold up",
-    "body": "The tempting claim is that ranged opponents beat the player. Opponents whose dominant queue was ranged went 3 wins in 13 (23%), against 15 of 26 (58%) for all other opponents. Fisher exact test p = 0.051, two-sided, and that is before correcting for having looked at six opponent styles plus the player's own style crosses. Versus infantry opponents it is 3/13 against 5/10 (p = 0.22). Looking at the player's own style, cavalry-dominant games against ranged-dominant opponents are 2 wins in 9, against 7 in 13 versus other opponents (p = 0.20); own ranged against ranged is 1 in 4. These cells hold 1 to 13 games, and cells under 10 are anecdotes. A pattern is visible, and a counter reading would be plausible, but the data cannot confirm it. Also dominant style is the share of queued units, which is itself affected by how the game went (the player queues more of what they can afford), so style is partly an outcome. What I would bet on: (1) pressure is tied to winning in this player's games (two signals pass Bonferroni; the pair and tempo splits agree); (2) the player is no worse than even over the year. What I would hold as leads for the next 20 to 30 games: army queued ahead of the opponent by 15 and 20 minutes, kinds of unit queued, defence buildings, and improvement since the first half. Anecdotes: session position, time of day, after-a-loss, civ and map splits, and the ranged-opponent weakness.",
-    "stat": "Fisher p = 0.051 (3/13 vs 15/26), uncorrected",
+    "title": "What selection does here",
+    "body": "A game ends when someone resigns, so every end-of-game measure is conditioned on the ending. Losses under 15 minutes (5 of 6 short games were lost: 1 won) are early resignations with little time for any measure to build up. Measures sampled at 15 or 20 minutes have fewer games (army by 20 min is available for 34 of 41; the signal table has 17 per side). Missing games are the short ones, so the 20-minute comparisons describe games that lasted. The replay also holds commands, not state: queued is not trained, pressure is orders near the enemy start, not fights, and nothing here says who won a fight or what resources were floating.",
+    "stat": "1 win in 6 games under 15 min",
     "table": null
    }
   ],
   "caveats": [
-   "39 games is a small sample: the 95% interval on win rate spans 31.6% to 61.4%, and subgroups under ten games are anecdotes.",
-   "17 signals were tested; only the two pressure measures survive Bonferroni (p < 0.00294) and Holm. The army, unit-kinds and defence signals pass only the looser Benjamini-Hochberg rule. The 17 are correlated, so the true number of independent tests is lower and Bonferroni is conservative.",
-   "A game is in the data only when someone resigned: replays hold commands, not state, so there is no resource, kill or position data and the result is who resigned, not who was ahead.",
-   "Pressure and army signals are measured in the same game as the result and may follow the result as much as cause it. No causal claim is made.",
-   "Games on one day or session are not independent. 24 of 39 games fall on 10 to 14 Dec, so the 'year' is largely one week; the clustered intervals (30.8 to 60.5 by session, 24 to 63 by day) are wider than Wilson's.",
-   "The halves, 10-Dec split, ranged-opponent and time-of-day comparisons were chosen after looking at the data; their p values (0.025, 0.32, 0.051, 0.43) are uncorrected and optimistic. The halves p changes from 0.025 to 0.32 when the split moves from game 20 to 10 Dec.",
-   "Opponent and own 'dominant style' is the largest share of queued units, a proxy, and it is shaped by how the game went. Some measures are missing for games that ended early (n 13 to 21 per group instead of 39), and permutation p values are reproducible to about +/-0.001 only."
+   "Win rate interval is wide (32% to 61%): do not read 46% as a skill estimate.",
+   "Games cluster on 12 days; three days hold 56% of the games, so effective sample size is smaller than 41.",
+   "17 signals were tried; only the pressure pair survives correction and its direction is unknown.",
+   "Subgroups under 10 games (every civ, most maps, session position cuts) are anecdotes.",
+   "Pressure, queued units and APM are proxies from commands, not state; no resources, kills or positions are visible.",
+   "Result means who resigned, and one Empire Wars game was set aside."
   ]
  },
  {
   "persona": "The Coach",
-  "headline": "Press earlier: get orders onto their side by minute 15",
-  "dek": "In 39 games your wins come with early pressure (first pressure by minute 20: 14 of 20 won, otherwise 4 of 19). Here is a drill, a target number and two smaller experiments for the next ten games.",
+  "headline": "One change: get your army to the enemy's side by minute 15, and keep it there",
+  "dek": "Of 41 games (19 won), the 13 where your orders landed near the enemy base for 3 or more minutes were won 12 times. The 10 with none were won once. That is the thing to drill for the next ten games.",
   "sections": [
    {
-    "title": "The one change: start pressing earlier",
-    "body": "Across 39 games (18 wins), the clearest separator in your own history is whether your orders reach the opponent's side early. Your first pressure window (30 seconds with 3 or more orders within 28 tiles of the enemy start) came by minute 20 in 20 games and you won 14 of them (70%, interval 48 to 85%). In the other 19 games, where it came later or never, you won 4 (21%, interval 9 to 43%). Using minute 15 as the line: 11 of 15 against 7 of 24. In your 18 wins the median first pressure came at minute 14.0. In 10 games you never pressed at all and won 1, and that win lasted 5.2 minutes. Total pressure minutes separate wins from losses best of the 17 measures tried (median 4.75 in wins, 0.5 in losses, AUC 0.894, permutation p 0.0002, about 0.003 after allowing for 17 tries). The change to make: stop waiting for a stronger position before your first orders land near their base. This is a pattern in orders, not proof that pressing causes wins. Games that go badly early also leave less time to press (see caveats), so the experiment below is what tests it.",
-    "stat": "First pressure by minute 20: 14 of 20 won. Later or never: 4 of 19.",
+    "title": "The one thing to change",
+    "body": "Start your first pressure window earlier and make it last. Pressure here is a proxy: 30-second windows with 3 or more of your orders landing within 28 tiles of the enemy start. It shows where you sent orders, not whether a fight happened or went well. Even so, it is the clearest line in your year. Your median first pressure is minute 14.0 in wins and 19.5 in losses (median 15.5 over all games). Wins also carry much more pressure on the opponent: median 4.5 minutes against 0.5 in losses (AUC 0.896, permutation p 0.0002, the strongest of 17 measures tried, so it survives a correction for that many tries).",
+    "stat": {
+     "label": "Games with 3+ pressure minutes",
+     "value": "12 of 13 won"
+    },
     "table": {
      "cols": [
-      "Group",
+      "Your pressure minutes",
       "Games",
-      "Wins",
-      "Win rate"
+      "Won"
      ],
      "rows": [
       [
-       "First pressure by min 15",
-       "15",
-       "11",
-       "73%"
+       "0",
+       "10",
+       "1"
       ],
       [
-       "First pressure later than 15, or never",
-       "24",
-       "7",
-       "29%"
-      ],
-      [
-       "First pressure by min 20",
-       "20",
-       "14",
-       "70%"
-      ],
-      [
-       "Later than 20, or never",
-       "19",
-       "4",
-       "21%"
-      ],
-      [
-       "Games of 20+ min, by min 20",
+       "0.5 to 2.5",
        "18",
-       "13",
-       "72%"
+       "6"
       ],
       [
-       "Games of 20+ min, later or never",
-       "14",
-       "3",
-       "21%"
+       "3 or more",
+       "13",
+       "12"
       ]
      ]
     }
    },
    {
     "title": "The drill for the next ten games",
-    "body": "Rule: by the 12:00 game clock, have at least 3 orders land near the opponent's start, and then keep doing it. Practical version. First, before you click Feudal or Castle, decide what your first outing is: a scout or knight raid, an outpost, or a military building placed on their half of the map. Second, at 10 to 13 minutes send that group and give it 3 commands there (move, attack, build or rally). One command does not count; a window needs 3. Third, every two minutes of game time ask yourself one question: did I give an order near them in the last 30 seconds? If not, give one. Fourth, if the opponent is already pressing you, still send one group across rather than only defending. In your 18 wins the median pressure was 4.75 minutes, so the aim is to log pressure minutes in most games, not to win a fight. A model to copy is the game started 2026-12-14 at 14:47 (first pressure at 5.0 minutes, 12.5 pressure minutes). Your last 10 games already show a tilt in this direction (first pressure by minute 15 in 4 of 10 against 11 of the 29 before), so this drill makes a habit of what you did in your best games.",
-    "stat": "Target: first pressure by minute 15.0 in at least 7 of 10 games.",
+    "body": "1. Pick a time, minute 12 to 13, and send the first group (scouts, knights or archers, whatever you queue most) to the opponent's side of the map. Do not wait for a perfect army. 2. Target a first pressure window by minute 15, which beats your own median of 15.5. 3. Aim for 3 or more pressure minutes in at least 5 of the 10 games. Today that is 13 of 41 (32%), so 5 of 10 would be a real change, but 10 games cannot prove it. 4. Place one forward building (outpost, tower, castle) as a rally point once the army is out. Games with a forward building went 16 of 28; games without went 3 of 13. Only 5 games had one by minute 15 (2 won), so this is an anecdote, but your median first forward building comes at minute 22.4, late.",
+    "stat": {
+     "label": "Target for the next 10",
+     "value": "3+ pressure minutes in 5 games"
+    },
     "table": null
    },
    {
-    "title": "How you will know it worked",
-    "body": "Read these from the cast fields of your next ten replays. Primary signal: me.pressure[0].from (first pressure) at 15.0 minutes or earlier in at least 7 of the 10 games. Your season rate for that is 15 of 39 games, and 4 of the last 10. Second signal: me.pressure_minutes of 3 or more in at least 6 of 10 (the season median is 1.0, and 4.75 in wins). Third signal: no game with an empty pressure list unless it ended before 12 minutes (10 of 39 had none, 9 of them losses). Judge after all ten games, and do not read anything into the first three or four; six games would give you a rough early look only. Win rate is a poor judge over ten games: the interval around 7 of 10 is roughly 40 to 89%. If the targets are hit and wins do not follow, that is also information: pressure may be a result of leading, not a cause. If the targets are missed, the drill was not followed, and the replay tells you why.",
-    "stat": "Judge after 10 games: first pressure 15.0 min or earlier in 7+, pressure minutes 3+ in 6+.",
-    "table": null
-   },
-   {
-    "title": "Hypothesis 1: cavalry-heavy against ranged-heavy opponents",
-    "body": "This is an experiment, not a finding. When you queued mostly cavalry (50% or more of units queued) and the opponent queued mostly ranged (40% or more), you won 2 of 9; in the other 30 games you won 16 (p about 0.14, so it could be chance). The opponent was ranged-heavy in 13 games and you won 3 of them. The pattern in the 9 games: your non-cavalry share was only 17 to 48%, and in the 5 losses with army counts at 20 minutes, 3 show you behind (12 against 28, 23 against 28, 12 against 26), while 2 show you level or ahead (9 against 4, 14 against 13). So the problem may be army size or being late, not only the mix. Experiment: when the opponent's queue turns ranged-heavy (the replay shows it afterward, so in the game use what you see), add a second unit kind, such as skirmishers, siege or a cavalry-countering mix, and aim for 6 or more kinds of unit queued. Signal: kinds of unit queued (season median 7 in wins, 5 in losses) at 6 or more, and army queued by 20 minutes minus the opponent at 0 or more. Judge after 4 such games; you will probably get 3 or 4 in ten games (13 of 39 so far), so any verdict is tentative and fewer than 4 is an anecdote.",
-    "stat": "Season: cavalry-heavy vs ranged-heavy 2 of 9. Elsewhere 16 of 30.",
+    "title": "How the next replays will show it worked",
+    "body": "Name the signals and check them in this order. First, first pressure window: the number to move is 15.5 (median), ideally under 15. Second, your pressure minutes minus theirs: wins sit at +1.0 and losses at -5.5, so a loss that still reads about -2 or better is progress. Third, army queued by 20 min minus the opponent's: wins sit at +4 and losses at -2 (AUC 0.756, p 0.0095). Fourth, pressure on you: 2.5 minutes in wins, 5.75 in losses, so if you push earlier this should fall, though that is a hope, not a promise. Do not judge it by a single game, and do not judge it by win rate over 10 games: with a 46% baseline, 10 games moves too much by chance.",
+    "stat": {
+     "label": "Pressure gap, wins vs losses (median)",
+     "value": "+1.0 v -5.5 min"
+    },
     "table": {
      "cols": [
-      "Game start",
-      "Result",
-      "Min",
-      "Army queued by 20 (you / opp)"
+      "Signal",
+      "Median in wins",
+      "Median in losses",
+      "AUC"
      ],
      "rows": [
       [
-       "2026-12-12 15:04",
-       "loss",
-       "37.5",
-       "12 / 28"
+       "Minutes of pressure on the opponent",
+       "4.5",
+       "0.5",
+       "0.896"
       ],
       [
-       "2026-12-12 15:47",
-       "win",
-       "43.7",
-       "15 / 10"
+       "Pressure minutes, you minus them",
+       "1.0",
+       "-5.5",
+       "0.892"
       ],
       [
-       "2026-12-12 21:49",
-       "win",
-       "43.4",
-       "19 / 15"
+       "Army queued by 20 min, minus opponent",
+       "4",
+       "-2",
+       "0.756"
       ],
       [
-       "2026-12-13 01:03",
-       "loss",
-       "43.7",
-       "23 / 28"
-      ],
-      [
-       "2026-12-13 01:24",
-       "loss",
-       "30.8",
-       "12 / 26"
+       "Minutes of pressure on you",
+       "2.5",
+       "5.75",
+       "0.273"
       ]
      ]
     }
    },
    {
-    "title": "Hypothesis 2: order the Wheelbarrow earlier",
-    "body": "Also an experiment. The wheelbarrow order is one of the few economy measures with any spread in your games. In the 31 games that lasted 25 minutes or more, the 13 where you never ordered it won 4 (31%) and the 18 where you did won 11 (61%); only 8 games in the season had it ordered by minute 20, and 6 of those were wins. In the games where you did order it, the median order time was minute 24.1 in wins and 29.6 in losses. A raw p of 0.03 on that split does not survive having tried 17 measures, and the broader measure, eco upgrades ordered by 15 minutes (median 4 in both wins and losses), shows nothing. Long games also give more time to order anything, so the signal may only be that you were alive at 25 minutes with spare resources. Experiment: order the Wheelbarrow by minute 20 in each game that reaches 20 minutes, as a fixed point in your build, even in games where you feel behind. Signal: me.tech.wheelbarrow_min at 20.0 or earlier in at least 7 of 10 games (season: 8 of 39). Judge after 8 games that last past 20 minutes. Do not expect a visible win-rate change; check whether the number moved.",
-    "stat": "Games of 25+ min: wheelbarrow never ordered 4 of 13 won. Ordered 11 of 18.",
+    "title": "What not to spend drill time on",
+    "body": "Several things you may worry about do not separate your wins from losses. Military buildings by 15 min: median 4 in wins, 3 in losses, AUC 0.505. Eco upgrades by 15: 4 against 3.5, AUC 0.505. Houses by 15: 8 against 7, AUC 0.566. Feudal click against the opponent: AUC 0.544. Loom time: 6.56 against 6.93 min, AUC 0.391, p 0.29. The longest stretch with no villager order is a weak signal anyway, since batches hide idle Town Centres (120 s in wins, 142.5 s in losses, p 0.17). Castle clicks were faster than the opponent's in 13 games (6 won) and not in 16 (8 won): no edge. Your build is not what is separating results; where and when the army goes is.",
+    "stat": null,
     "table": null
    },
    {
-    "title": "What the replay cannot say: check these in the game",
-    "body": "Pressure is a count of orders near the enemy start. It cannot tell you whether a raid hit, whether your army was killed on arrival, or whether you pulled back, so watch the first minutes after each first-pressure time. Games to review. For the headline (no pressure from you at all): 2026-12-13 23:47 (loss, 37.4 minutes, opponent pressure 10.0 minutes, yours 0), 2026-11-30 22:57 (loss, 37.0 minutes) and 2026-12-12 16:15 (loss, 34.5 minutes). Ask what you were doing at 10 to 15 minutes and what stopped you sending a group. For the models: 2026-12-14 14:47 (first pressure at 5.0 minutes) and 2026-12-13 13:22 (15.5 minutes). For hypothesis 1: 2026-12-13 01:24 (army queued 12 against 26 by minute 20) and 2026-12-12 21:49 (a win; what did you queue differently?). For hypothesis 2: 2026-12-13 01:03 and 2026-12-13 01:24, both long games with no wheelbarrow order; look at whether villagers were short of resources or you were floating at 15 to 20 minutes. The data has no resources, no kills, no positions and no scouting, so in the game check: what your unit count was against theirs, whether you floated resources, and whether you were being pressed when your orders stopped. Also check if you were playing a team game or a different mode from usual.",
+    "title": "Where to look in the replays",
+    "body": "Watch these in game, because the data cannot show what happened. The 5 games of 20+ minutes with zero pressure were all lost. Check the longest zero-pressure losses: 2026-12-12 16:15 (34.5 min, the opponent had 9.5 pressure minutes to your 0), 2026-12-13 23:47 (37.4 min, 10.0 against 0) and 2026-11-30 22:57 (37.0 min). Ask what the army was doing at minute 12 to 15. The longest loss, 2026-12-11 18:28 (66.6 min, Arabia), shows 1.0 pressure minute for you against 24.5 against you, and your first window only at minute 28. For the contrast, find the 2026-12-14 14:47 win (58.2 min, Arabia): first pressure at minute 5.0 and 12.5 pressure minutes in all, your most. Also watch 2026-12-12 21:49, a 43.4 min win where the opponent had 8.0 pressure minutes to your 4.5: one of the few wins where you were pressed more. Find out how you held it.",
+    "stat": null,
+    "table": {
+     "cols": [
+      "Date and time",
+      "Result",
+      "Length (min)",
+      "Your pressure min",
+      "Their pressure min",
+      "Your first window (min)"
+     ],
+     "rows": [
+      [
+       "2026-12-12 16:15",
+       "loss",
+       "34.5",
+       "0",
+       "9.5",
+       "none"
+      ],
+      [
+       "2026-12-13 23:47",
+       "loss",
+       "37.4",
+       "0",
+       "10.0",
+       "none"
+      ],
+      [
+       "2026-12-11 18:28",
+       "loss",
+       "66.6",
+       "1.0",
+       "24.5",
+       "28.0"
+      ],
+      [
+       "2026-12-12 21:49",
+       "win",
+       "43.4",
+       "4.5",
+       "8.0",
+       "20.0"
+      ],
+      [
+       "2026-12-14 14:47",
+       "win",
+       "58.2",
+       "12.5",
+       "2.0",
+       "5.0"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "What the data cannot say",
+    "body": "The replay holds commands, not state. It cannot tell you whether the army that arrived won a fight, what you had in resources, or whether you were floating. A pressure window is a place where orders landed, not proof the army was there. Also, games where you are already ahead produce more pressure, so some of the link may run the other way: you push because you are winning. The numbers cannot separate those, so treat the drill as an experiment, not a promise. After a few games, check in the replay that the early push is not just trading army for nothing, and that your own base is still defended (defence buildings placed: median 9 in wins, 3 in losses, AUC 0.707, p 0.0215, which does not survive a strict correction for 17 tries).",
     "stat": null,
     "table": null
    }
   ],
   "caveats": [
-   "Pressure is orders within 28 tiles of the enemy start, not fights won; a raid that failed and one that worked look the same.",
-   "Direction of cause is unclear: players who are ahead press, and a game that ends before minute 20 cannot show a late first pressure. 7 of your 39 games ended before 20 minutes (the games of 20+ minutes still show 13 of 18 against 3 of 14).",
-   "Seventeen measures were tried. The pressure result survives that correction (raw p 0.0002); the cavalry-against-ranged result (p about 0.14) and the Wheelbarrow result (raw p 0.03) do not, which is why they are hypotheses.",
-   "The 39 games are not independent: 24 came in December 2026, 9 on 2026-12-12, and 7 in one session starting 21:49. Subgroups under 10 games (9 for the matchup, 8 for early Wheelbarrow) are anecdotes. First game of a session (6 of 18 against 12 of 21, p about 0.20) was left out for the same reason.",
-   "The result is who resigned, so a win or loss may reflect a quit, not a lost fight. Tech times are when research was ordered, not finished, and the data has no resources, kills or unit positions.",
-   "Unit mix is what was queued, not what survived, and opponents appear only as the side you faced; a ranged-heavy opponent in the data means ranged-heavy queues, not that the fight was won by ranged units."
+   "41 games over a year, but 27 of them fall in December and many share a day or a session, so games are not independent. The busiest day alone was 9 games.",
+   "The win rate is 19 of 41 (46%). 17 measures were tried, so only the two pressure-on-the-opponent measures (p 0.0002, about 0.003 after multiplying by 17) are safe findings; army queued by 20 min (p 0.0095, about 0.16 after correction) is suggestive; the others are suggestive.",
+   "Pressure is a proxy built from where orders landed. It does not show fights, kills, resources or scouting.",
+   "Groups under 10 games (forward building by minute 15, 5 games; zero-pressure games of 20+ minutes, 5 games) are anecdotes.",
+   "One Empire Wars game (2026-02-04) was set aside and is not counted.",
+   "Result means who resigned. Games end when someone gives up, so long games are selected."
   ]
  }
 ]

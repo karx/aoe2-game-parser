@@ -839,153 +839,6 @@
    }
   },
   {
-   "date": "2026-02-04 22:42",
-   "map": "Karsts",
-   "min": 11.0,
-   "result": "loss",
-   "me": {
-    "civ": "Ethiopians",
-    "vil": 34,
-    "army": 26,
-    "apm": 40.9,
-    "ages": {}
-   },
-   "opp": {
-    "civ": "Britons",
-    "vil": 30,
-    "army": 23,
-    "apm": 53.4,
-    "ages": {}
-   },
-   "cast": {
-    "me": {
-     "civ": "Ethiopians",
-     "ages": {},
-     "tech": {
-      "loom_min": null,
-      "wheelbarrow_min": null,
-      "first_smith_min": 2.2,
-      "eco_by10": 2,
-      "eco_by15": 2,
-      "smith_by20": 5,
-      "total": 10
-     },
-     "houses_by15": 11,
-     "defence_buildings": 0,
-     "first_castle_min": null,
-     "walls": 1,
-     "style": {
-      "ranged": 0.96,
-      "infantry": 0.04
-     },
-     "vil": {
-      "total": 34,
-      "by10": 28,
-      "by15": null,
-      "by20": null,
-      "quiet_longest_s": 110.0,
-      "quiet_total_s": 261.0,
-      "quiet_count": 4
-     },
-     "army": {
-      "total": 26,
-      "by10": 26,
-      "by15": null,
-      "by20": null,
-      "types": 3,
-      "comp": [
-       {
-        "unit": "Skirmisher",
-        "n": 15,
-        "share": 0.58
-       },
-       {
-        "unit": "Archer",
-        "n": 10,
-        "share": 0.38
-       },
-       {
-        "unit": "Spearman",
-        "n": 1,
-        "share": 0.04
-       }
-      ],
-      "units": {
-       "Skirmisher": 15,
-       "Archer": 10,
-       "Spearman": 1
-      }
-     },
-     "first_military_building_min": 0.14,
-     "military_buildings_by15": 3,
-     "forward": null,
-     "pressure": [],
-     "pressure_minutes": 0,
-     "apm": 40.9
-    },
-    "opp": {
-     "civ": "Britons",
-     "ages": {},
-     "tech": {
-      "loom_min": null,
-      "wheelbarrow_min": 2.93,
-      "first_smith_min": 5.41,
-      "eco_by10": 2,
-      "eco_by15": 2,
-      "smith_by20": 4,
-      "total": 9
-     },
-     "houses_by15": 9,
-     "defence_buildings": 0,
-     "first_castle_min": null,
-     "walls": 0,
-     "style": {
-      "ranged": 1.0
-     },
-     "vil": {
-      "total": 30,
-      "by10": 24,
-      "by15": null,
-      "by20": null,
-      "quiet_longest_s": 171.0,
-      "quiet_total_s": 336.0,
-      "quiet_count": 3
-     },
-     "army": {
-      "total": 23,
-      "by10": 21,
-      "by15": null,
-      "by20": null,
-      "types": 1,
-      "comp": [
-       {
-        "unit": "Archer",
-        "n": 23,
-        "share": 1.0
-       }
-      ],
-      "units": {
-       "Archer": 23
-      }
-     },
-     "first_military_building_min": 0.16,
-     "military_buildings_by15": 3,
-     "forward": {
-      "t": 9.7,
-      "name": "Siege Workshop"
-     },
-     "pressure": [
-      {
-       "from": 9.0,
-       "to": 10.5
-      }
-     ],
-     "pressure_minutes": 1.5,
-     "apm": 53.4
-    }
-   }
-  },
-  {
    "date": "2026-07-18 02:18",
    "map": "Nomad",
    "min": 26.2,
@@ -8341,6 +8194,638 @@
      "apm": 48.9
     }
    }
+  },
+  {
+   "date": "2026-12-14 16:55",
+   "map": "Glacis",
+   "min": 46.9,
+   "result": "loss",
+   "me": {
+    "civ": "Hindustanis",
+    "vil": 241,
+    "army": 230,
+    "apm": 45.3,
+    "ages": {}
+   },
+   "opp": {
+    "civ": "Cumans",
+    "vil": 149,
+    "army": 280,
+    "apm": 44.5,
+    "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Hindustanis",
+     "ages": {},
+     "tech": {
+      "loom_min": null,
+      "wheelbarrow_min": 17.17,
+      "first_smith_min": 5.9,
+      "eco_by10": 3,
+      "eco_by15": 3,
+      "smith_by20": 2,
+      "total": 40
+     },
+     "houses_by15": 15,
+     "defence_buildings": 21,
+     "first_castle_min": 19.51,
+     "walls": 0,
+     "style": {
+      "infantry": 0.45,
+      "cavalry": 0.3,
+      "ranged": 0.23,
+      "siege": 0.02,
+      "navy": 0.0
+     },
+     "vil": {
+      "total": 241,
+      "by10": 20,
+      "by15": 33,
+      "by20": 51,
+      "quiet_longest_s": 140.0,
+      "quiet_total_s": 515.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 230,
+      "by10": 11,
+      "by15": 25,
+      "by20": 26,
+      "types": 9,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 60,
+        "share": 0.26
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 48,
+        "share": 0.21
+       },
+       {
+        "unit": "Hand Cannoneer",
+        "n": 45,
+        "share": 0.2
+       },
+       {
+        "unit": "Ghulam",
+        "n": 43,
+        "share": 0.19
+       }
+      ],
+      "units": {
+       "Spearman": 60,
+       "Scout Cavalry": 48,
+       "Hand Cannoneer": 45,
+       "Ghulam": 43,
+       "Camel Scout": 21,
+       "Skirmisher": 7,
+       "Trebuchet": 4,
+       "Galley": 1,
+       "Armored Elephant": 1
+      }
+     },
+     "first_military_building_min": 0.24,
+     "military_buildings_by15": 8,
+     "forward": {
+      "t": 8.13,
+      "name": "Dock"
+     },
+     "pressure": [
+      {
+       "from": 4.5,
+       "to": 5.0
+      }
+     ],
+     "pressure_minutes": 0.5,
+     "apm": 45.3
+    },
+    "opp": {
+     "civ": "Cumans",
+     "ages": {},
+     "tech": {
+      "loom_min": null,
+      "wheelbarrow_min": 17.41,
+      "first_smith_min": 7.55,
+      "eco_by10": 2,
+      "eco_by15": 3,
+      "smith_by20": 5,
+      "total": 47
+     },
+     "houses_by15": 13,
+     "defence_buildings": 6,
+     "first_castle_min": 14.14,
+     "walls": 0,
+     "style": {
+      "cavalry": 0.49,
+      "infantry": 0.47,
+      "ranged": 0.02,
+      "siege": 0.02
+     },
+     "vil": {
+      "total": 149,
+      "by10": 34,
+      "by15": 50,
+      "by20": 70,
+      "quiet_longest_s": 105.0,
+      "quiet_total_s": 447.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 280,
+      "by10": 9,
+      "by15": 15,
+      "by20": 25,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Militia",
+        "n": 123,
+        "share": 0.44
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 101,
+        "share": 0.36
+       },
+       {
+        "unit": "Camel Scout",
+        "n": 35,
+        "share": 0.12
+       },
+       {
+        "unit": "Spearman",
+        "n": 9,
+        "share": 0.03
+       }
+      ],
+      "units": {
+       "Militia": 123,
+       "Scout Cavalry": 101,
+       "Camel Scout": 35,
+       "Spearman": 9,
+       "Kipchak": 6,
+       "Trebuchet": 5,
+       "Steppe Lancer": 1
+      }
+     },
+     "first_military_building_min": 6.25,
+     "military_buildings_by15": 3,
+     "forward": {
+      "t": 24.49,
+      "name": "Castle"
+     },
+     "pressure": [
+      {
+       "from": 12.5,
+       "to": 13.0
+      },
+      {
+       "from": 34.5,
+       "to": 35.0
+      },
+      {
+       "from": 40.0,
+       "to": 40.5
+      },
+      {
+       "from": 41.5,
+       "to": 43.0
+      },
+      {
+       "from": 43.5,
+       "to": 47.0
+      }
+     ],
+     "pressure_minutes": 6.5,
+     "apm": 44.5
+    }
+   }
+  },
+  {
+   "date": "2026-12-14 17:14",
+   "map": "Crownwood",
+   "min": 10.6,
+   "result": "loss",
+   "me": {
+    "civ": "Gurjaras",
+    "vil": 38,
+    "army": 22,
+    "apm": 47.5,
+    "ages": {}
+   },
+   "opp": {
+    "civ": "Mongols",
+    "vil": 12,
+    "army": 10,
+    "apm": 56.4,
+    "ages": {}
+   },
+   "cast": {
+    "me": {
+     "civ": "Gurjaras",
+     "ages": {},
+     "tech": {
+      "loom_min": null,
+      "wheelbarrow_min": null,
+      "first_smith_min": 2.2,
+      "eco_by10": 1,
+      "eco_by15": 1,
+      "smith_by20": 1,
+      "total": 2
+     },
+     "houses_by15": 9,
+     "defence_buildings": 3,
+     "first_castle_min": null,
+     "walls": 0,
+     "style": {
+      "ranged": 0.91,
+      "infantry": 0.09
+     },
+     "vil": {
+      "total": 38,
+      "by10": 34,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 112.0,
+      "quiet_total_s": 205.0,
+      "quiet_count": 3
+     },
+     "army": {
+      "total": 22,
+      "by10": 20,
+      "by15": null,
+      "by20": null,
+      "types": 2,
+      "comp": [
+       {
+        "unit": "Archer",
+        "n": 20,
+        "share": 0.91
+       },
+       {
+        "unit": "Spearman",
+        "n": 2,
+        "share": 0.09
+       }
+      ],
+      "units": {
+       "Archer": 20,
+       "Spearman": 2
+      }
+     },
+     "first_military_building_min": 0.28,
+     "military_buildings_by15": 5,
+     "forward": null,
+     "pressure": [],
+     "pressure_minutes": 0,
+     "apm": 47.5
+    },
+    "opp": {
+     "civ": "Mongols",
+     "ages": {},
+     "tech": {
+      "loom_min": null,
+      "wheelbarrow_min": 3.85,
+      "first_smith_min": 3.72,
+      "eco_by10": 2,
+      "eco_by15": 2,
+      "smith_by20": 2,
+      "total": 7
+     },
+     "houses_by15": 3,
+     "defence_buildings": 1,
+     "first_castle_min": null,
+     "walls": 0,
+     "style": {
+      "cavalry": 0.6,
+      "infantry": 0.3,
+      "siege": 0.1
+     },
+     "vil": {
+      "total": 12,
+      "by10": 12,
+      "by15": null,
+      "by20": null,
+      "quiet_longest_s": 221.0,
+      "quiet_total_s": 451.0,
+      "quiet_count": 5
+     },
+     "army": {
+      "total": 10,
+      "by10": 9,
+      "by15": null,
+      "by20": null,
+      "types": 4,
+      "comp": [
+       {
+        "unit": "Camel Scout",
+        "n": 4,
+        "share": 0.4
+       },
+       {
+        "unit": "Militia",
+        "n": 3,
+        "share": 0.3
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 2,
+        "share": 0.2
+       },
+       {
+        "unit": "Mangonel",
+        "n": 1,
+        "share": 0.1
+       }
+      ],
+      "units": {
+       "Camel Scout": 4,
+       "Militia": 3,
+       "Scout Cavalry": 2,
+       "Mangonel": 1
+      }
+     },
+     "first_military_building_min": 2.56,
+     "military_buildings_by15": 4,
+     "forward": {
+      "t": 2.56,
+      "name": "Watch Tower"
+     },
+     "pressure": [
+      {
+       "from": 1.0,
+       "to": 1.5
+      },
+      {
+       "from": 2.0,
+       "to": 5.5
+      },
+      {
+       "from": 6.0,
+       "to": 6.5
+      },
+      {
+       "from": 8.0,
+       "to": 9.0
+      }
+     ],
+     "pressure_minutes": 5.5,
+     "apm": 56.4
+    }
+   }
+  },
+  {
+   "date": "2026-12-14 17:41",
+   "map": "MegaRandom",
+   "min": 42.0,
+   "result": "win",
+   "me": {
+    "civ": "Italians",
+    "vil": 134,
+    "army": 59,
+    "apm": 44.9,
+    "ages": {
+     "F": 10.8,
+     "C": 23.9,
+     "I": 40.4
+    }
+   },
+   "opp": {
+    "civ": "Vikings",
+    "vil": 96,
+    "army": 85,
+    "apm": 30.4,
+    "ages": {
+     "F": 9.7,
+     "C": 24.6
+    }
+   },
+   "cast": {
+    "me": {
+     "civ": "Italians",
+     "ages": {
+      "F": 10.83,
+      "C": 23.87,
+      "I": 40.38
+     },
+     "tech": {
+      "loom_min": 8.11,
+      "wheelbarrow_min": 36.49,
+      "first_smith_min": 16.86,
+      "eco_by10": 1,
+      "eco_by15": 5,
+      "smith_by20": 3,
+      "total": 19
+     },
+     "houses_by15": 7,
+     "defence_buildings": 8,
+     "first_castle_min": 28.42,
+     "walls": 0,
+     "style": {
+      "cavalry": 0.59,
+      "siege": 0.19,
+      "ranged": 0.14,
+      "other": 0.05,
+      "infantry": 0.03
+     },
+     "vil": {
+      "total": 134,
+      "by10": 20,
+      "by15": 34,
+      "by20": 42,
+      "quiet_longest_s": 115.0,
+      "quiet_total_s": 491.0,
+      "quiet_count": 7
+     },
+     "army": {
+      "total": 59,
+      "by10": 0,
+      "by15": 7,
+      "by20": 13,
+      "types": 9,
+      "comp": [
+       {
+        "unit": "Knight",
+        "n": 28,
+        "share": 0.47
+       },
+       {
+        "unit": "Archer",
+        "n": 8,
+        "share": 0.14
+       },
+       {
+        "unit": "Scout Cavalry",
+        "n": 7,
+        "share": 0.12
+       },
+       {
+        "unit": "Mangonel",
+        "n": 6,
+        "share": 0.1
+       }
+      ],
+      "units": {
+       "Knight": 28,
+       "Archer": 8,
+       "Scout Cavalry": 7,
+       "Mangonel": 6,
+       "Genoese Crossbowman": 3,
+       "Spearman": 2,
+       "Petard": 2,
+       "Trebuchet": 2,
+       "Scorpion": 1
+      }
+     },
+     "first_military_building_min": 10.14,
+     "military_buildings_by15": 4,
+     "forward": null,
+     "pressure": [
+      {
+       "from": 21.0,
+       "to": 21.5
+      },
+      {
+       "from": 24.5,
+       "to": 25.0
+      },
+      {
+       "from": 37.0,
+       "to": 38.0
+      }
+     ],
+     "pressure_minutes": 2.0,
+     "apm": 44.9
+    },
+    "opp": {
+     "civ": "Vikings",
+     "ages": {
+      "F": 9.71,
+      "C": 24.62
+     },
+     "tech": {
+      "loom_min": 6.35,
+      "wheelbarrow_min": null,
+      "first_smith_min": 17.37,
+      "eco_by10": 2,
+      "eco_by15": 3,
+      "smith_by20": 2,
+      "total": 17
+     },
+     "houses_by15": 9,
+     "defence_buildings": 5,
+     "first_castle_min": 27.63,
+     "walls": 0,
+     "style": {
+      "ranged": 0.41,
+      "infantry": 0.38,
+      "siege": 0.21
+     },
+     "vil": {
+      "total": 96,
+      "by10": 28,
+      "by15": 40,
+      "by20": 49,
+      "quiet_longest_s": 188.0,
+      "quiet_total_s": 393.0,
+      "quiet_count": 4
+     },
+     "army": {
+      "total": 85,
+      "by10": 3,
+      "by15": 9,
+      "by20": 20,
+      "types": 7,
+      "comp": [
+       {
+        "unit": "Spearman",
+        "n": 25,
+        "share": 0.29
+       },
+       {
+        "unit": "Archer",
+        "n": 23,
+        "share": 0.27
+       },
+       {
+        "unit": "Battering Ram",
+        "n": 14,
+        "share": 0.16
+       },
+       {
+        "unit": "Skirmisher",
+        "n": 12,
+        "share": 0.14
+       }
+      ],
+      "units": {
+       "Spearman": 25,
+       "Archer": 23,
+       "Battering Ram": 14,
+       "Skirmisher": 12,
+       "Petard": 4,
+       "Varangian Guard": 4,
+       "Militia": 3
+      }
+     },
+     "first_military_building_min": 5.6,
+     "military_buildings_by15": 2,
+     "forward": {
+      "t": 11.53,
+      "name": "Archery Range"
+     },
+     "pressure": [
+      {
+       "from": 12.0,
+       "to": 12.5
+      },
+      {
+       "from": 14.0,
+       "to": 15.0
+      },
+      {
+       "from": 18.5,
+       "to": 19.5
+      },
+      {
+       "from": 29.0,
+       "to": 29.5
+      },
+      {
+       "from": 31.0,
+       "to": 32.0
+      },
+      {
+       "from": 34.0,
+       "to": 34.5
+      },
+      {
+       "from": 38.5,
+       "to": 39.0
+      },
+      {
+       "from": 40.5,
+       "to": 41.0
+      }
+     ],
+     "pressure_minutes": 5.5,
+     "apm": 30.4
+    }
+   }
+  }
+ ],
+ "set_aside": [
+  {
+   "date": "2026-02-04 22:42",
+   "map": "Karsts",
+   "min": 11.0,
+   "mode": "Empire Wars",
+   "result": "loss",
+   "me": "Ethiopians",
+   "opp": "Britons"
   }
  ]
 }

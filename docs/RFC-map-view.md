@@ -29,13 +29,13 @@ The panel starts from a question. A question sets the layers and lists the momen
 | Idea | Result | Decision |
 |---|---|---|
 | Contact: 8+ orders each within 8 tiles in 30 s | 472 windows, 113 when one player is moved in time (4.2x), above control in 17/17 games | Build |
-| Enemy orders at the recorder's base, and when the camera came | within 15 s 68.6%, at unrelated moments 34.5%. Not within 60 s 14.4% (55 of 382), unrelated 40.9% | Build |
+| Enemy orders at the recorder's buildings, and when they came on screen | within 15 s 78.5%, at unrelated moments 47.1%. Not within 60 s 8.6% (33 of 382), unrelated 28.7% | Build |
 | Territory from placed buildings | names the next building's owner 95.1%, "nearer start" 90.1%. Without Nomad maps 95.3% and 92.6% | Build, as a small gain |
 | Buildings as 3D models | hide 3.3% of building centres (156 of 4797) | Build, zoomed in only |
 | Taller 3D terrain | military buildings on higher ground 17.0%, lower 12.9%. Orders 12.0% and 11.4% | Skip. The current step is enough |
 | "What wins games" | 12 comparisons, none significant. Best was territory in the first half, p = 0.08 before correcting for 12 tries. 17 games, 13 players | Do not show |
 
-Contact and raids say that orders were given, not that a fight happened. The camera data does not record minimap glances.
+Contact and raids say that orders were given, not that a fight happened. The camera data does not record minimap glances, screen size or zoom: "on screen" assumes 1920x1080 at 100% zoom. A first version used a 12-tile circle and wrongly flagged raids near the edge of the screen.
 
 ## 3D assets
 
@@ -63,4 +63,4 @@ Contact and raids say that orders were given, not that a fight happened. The cam
 
 - The prototype was made without the `kaaro-design` skill, which is not in the repository. It needs that pass before release.
 - When local icons are present they replace the models. Should models win when zoomed in?
-- The thresholds (8 orders, 8 tiles, 12 tiles of camera) were chosen on these 17 games. Check them on games not used here.
+- The thresholds (8 orders, 8 tiles, the assumed screen) were chosen on these 17 games. Check them on games not used here.

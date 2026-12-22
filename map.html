@@ -179,7 +179,7 @@ HK.page(() => {
     { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
     { g: 'Insight', id: 'terr', name: '≈ Territory (placed buildings)', on: false },
     { g: 'Insight', id: 'contact', name: '≈ Contact (orders meet)', on: false },
-    { g: 'Insight', id: 'raid', name: `≈ Enemy orders at ${CAM}'s base`, on: false },
+    { g: 'Insight', id: 'raid', name: `≈ Enemy orders vs camera (${CAM})`, on: false },
   );
   const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, icons: true, show: { 1: true, 2: true }, hover: null, chainId: null, z: 1, ox: 0, oy: 0, ask: null, find: null };
   let hasIcons = false;
@@ -846,7 +846,7 @@ HK.page(() => {
       '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
       (L.terr ? '<div>≈ territory · nearer, denser placed buildings · losses are not known</div>' : '') +
       (L.contact ? `<div>≈ contact · ${HKInsight.K}+ orders each within ${HKInsight.R} tiles in 30 s · not a confirmed fight</div>` : '') +
-      (L.raid ? `<div>≈ dashed yellow = ${esc(CAM)}'s camera did not come within ${HKInsight.CAM_R} tiles in 60 s · minimap glances are not recorded</div>` : '') +
+      (L.raid ? `<div>≈ dashed yellow = ${esc(CAM)}'s screen did not reach it in 60 s · assumes 1080p at 100% zoom · minimap glances are not recorded</div>` : '') +
       `<div>${GL && !GL.lost ? 'ground · webgl2' : 'ground · canvas'}${GL && !GL.lost && S.iso ? ' · elevation step · footprint stays' : ''}</div>` +
       `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>` +
       (hasIcons && S.icons ? '<div>icons © Microsoft Corporation · not endorsed by Microsoft</div>' : '');

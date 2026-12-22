@@ -7,7 +7,8 @@
   'use strict';
   const ORDERS = new Set(['MOVE', 'ORDER', 'PATROL', 'DE_ATTACK_MOVE', 'ATTACK_GROUND']);
   const WIN = 30000, START = 300000, R = 8, K = 8;            // window, first minutes skipped, tiles, orders each
-  const CAM_R = 12, LOOK = 60000;                             // the camera "is there" within this many tiles; how long we wait
+  // On screen: an assumed 1920x1080 view at 100% zoom, 96x48 px per tile. The replay records neither resolution nor zoom.
+  const VIEW_W = 20, VIEW_H = 20, LOOK = 60000;               // half width along x+y, half height along y-x (HUD left out); how long we wait
   const FALL = 8, REACH = 32, EDGE = 0.05;                    // influence falloff (tiles), cut-off, "nobody's" threshold
   const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const orders = (events, p) => events.filter(e => e.p === p && e.x !== undefined && ORDERS.has(e.k));
@@ -38,11 +39,11 @@
     return out;
   }
 
-  // ms until the camera is within CAM_R of the spot, or null if it did not come within `wait`
+  // ms until the spot is on the assumed screen, or null if it did not come within `wait`
   function lookDelay(view, t, x, y, wait = LOOK) {
     let i = 0, hi = view.length;
     while (i < hi) { const m = (i + hi) >> 1; if (view[m][0] <= t) i = m + 1; else hi = m; }
-    const at = v => Math.hypot(v[1] - x, v[2] - y) < CAM_R;
+    const at = v => Math.abs(v[1] - x + v[2] - y) < VIEW_W && Math.abs(v[2] - y - v[1] + x) < VIEW_H;
     if (i && at(view[i - 1])) return 0;
     for (; i < view.length && view[i][0] <= t + wait; i++) if (at(view[i])) return view[i][0] - t;
     return null;
@@ -78,5 +79,5 @@
     };
   }
 
-  root.HKInsight = { ORDERS, WIN, START, R, K, CAM_R, LOOK, orders, contacts, lookDelay, raids, territory };
+  root.HKInsight = { ORDERS, WIN, START, R, K, VIEW_W, VIEW_H, LOOK, orders, contacts, lookDelay, raids, territory };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -87,6 +87,7 @@
 
 <script src="assets/spoilers.js"></script>
 <script src="assets/load.js"></script>
+<script src="assets/map-insight.js"></script>
 <script>
 HK.page(() => {
   const { M, COL, PCOL, PN, byP, fmt, upper, ageAt, OPP, ORDER_KINDS } = K;
@@ -156,7 +157,7 @@ HK.page(() => {
   [1, 2].forEach(v => { const own = byP[v].filter(e => e.k === 'BUILD' && HOUSING_B.has(e.name) && e.x !== undefined), seenB = new Set();
     byP[OPP(v)].forEach(e => { if (e.k !== 'ORDER' || e.x === undefined) return;
       let best = null, bd = 1.6; for (const b of own) { if (b.t > e.t) break; const d = Math.hypot(b.x - e.x, b.y - e.y); if (d < bd) { bd = d; best = b; } }
-      if (best) { const key = best.name + best.x + ',' + best.y; hit[v].push({ t: e.t, name: best.name, first: !seenB.has(key) }); seenB.add(key); } }); });
+      if (best) { const key = best.name + best.x + ',' + best.y; hit[v].push({ t: e.t, x: best.x, y: best.y, name: best.name, first: !seenB.has(key) }); seenB.add(key); } }); });
 
   // vision explored % (LOS model from extract.py: per-tile first-seen second, 65535 = never)
   const DIM = M.dim, VIS = K.vision();
@@ -178,6 +179,15 @@ HK.page(() => {
     const o = start(p), q = start(OPP(p)), d = Math.hypot(e.x - o[0], e.y - o[1]);
     blds[p].push({ ...e, d, fwd: Math.hypot(e.x - q[0], e.y - q[1]) < d }); }));
 
+  // where a pressure window happened: the contact in it, else the pushing player's densest orders near the enemy start
+  const CONTACTS = HKInsight.contacts(HKInsight.orders(M.events, 1), HKInsight.orders(M.events, 2), D);
+  function placeOf(t, who) {
+    const c = CONTACTS.filter(f => f.t < t + B30 && f.t1 > t).sort((a, b) => b.s - a.s)[0];
+    if (c) return c;
+    const q = start(OPP(who)), all = HKInsight.orders(M.events, who), fwd = all.filter(e => Math.hypot(e.x - q[0], e.y - q[1]) <= ZONE);
+    return HKInsight.busiest(fwd, t, t + B30) || HKInsight.busiest(all, t, t + B30);
+  }
+
   // candidate moments: strongest 30s windows of army activity, separated by >= 150s
   function moments() {
     const sc = [];
@@ -191,17 +201,17 @@ HK.page(() => {
       else if (a > b) label = `${PN[1].name} pushes in`;
       else if (b > a) label = `${PN[2].name} pushes in`;
       else label = ord[1][c.i] >= ord[2][c.i] ? `${PN[1].name} orders` : `${PN[2].name} orders`;
-      return { t: c.t, i: c.i, kind: 'army', mark: String.fromCharCode(65 + n), label, layers: LAYERS_FOR.army,
-        who: a > b ? 1 : b > a ? 2 : (ord[1][c.i] >= ord[2][c.i] ? 1 : 2) };
+      const who = a > b ? 1 : b > a ? 2 : (ord[1][c.i] >= ord[2][c.i] ? 1 : 2);
+      return { t: c.t, i: c.i, kind: 'army', mark: String.fromCharCode(65 + n), label, layers: LAYERS_FOR.army, who, at: placeOf(c.t, who) };
     });
     // housing hits: the first enemy order onto each House/TC/Castle, merged when within 90s (strongest building named)
     const hits = [];
     [1, 2].forEach(v => hit[v].filter(e => e.first).forEach(e => {
       const last = hits.filter(h => h.v === v).at(-1), rank = n => (n === 'Castle' ? 3 : n === 'Town Center' ? 2 : 1);
       if (last && e.t - last.t1 < 90000) { last.n++; last.t1 = e.t; if (rank(e.name) > rank(last.name)) last.name = e.name; }
-      else hits.push({ v, t: e.t, t1: e.t, n: 1, name: e.name });
+      else hits.push({ v, t: e.t, t1: e.t, n: 1, name: e.name, at: e });
     }));
-    const hitM = hits.filter(h => h.name !== 'House' || h.n >= 3).map(h => ({ t: h.t, kind: 'hit', mark: '▾', who: OPP(h.v), layers: LAYERS_FOR.pop,
+    const hitM = hits.filter(h => h.name !== 'House' || h.n >= 3).map(h => ({ t: h.t, kind: 'hit', mark: '▾', at: h.at, who: OPP(h.v), layers: LAYERS_FOR.pop,
       label: `contested · enemy order at ${fmt(h.t)} (d < 1.6) · not a confirmed loss` }));
     // villager-delete bursts: minutes with >= 3 villager deletes (lower bound)
     const delM = [];
@@ -236,19 +246,19 @@ HK.page(() => {
     { id: 'dist', title: 'Distance from own start (tiles)', key: '█ military · ▪ eco/tech · dotted enemy start', h: 140, layers: 'start,build', mode: 'cum' },
     { id: 'scout', title: 'Vision explored %', est: true, key: 'share of map tiles seen at least once', h: 100, layers: 'fog,build,start',
       note: 'Sight-range model: units walk straight between ordered points, base line of sight from tools/specs.py, units made mid-game count as 4 tiles.' },
-    { band: 'Army', id: 'army', title: 'Orders / 30s', est: true, key: `${UD} · solid toward the enemy start · dim all orders · A-H pressure windows`, h: 150, layers: 'oheat,dots,build',
+    { band: 'Army', id: 'army', title: 'Orders / 30s', est: true, key: `${UD} · solid toward the enemy start · dim all orders · A-H pressure windows · ▪ contact`, h: 150, layers: 'oheat,dots,build',
       note: `Orders per 30s. Toward the enemy start means within ${ZONE} tiles: a proxy for fights, not proof of one.` },
     { id: 'apm', title: 'Actions / min', key: 'rolling 60s', h: 100, layers: 'cheat,ctrail' },
   ];
-  const LAYERS_FOR = { army: 'oheat,dots,build', pop: 'start,build', del: 'build,dots' };
+  const LAYERS_FOR = { army: 'start,build,dots,contact', pop: 'start,build', del: 'build,dots' };
   if (HAS_ROLE) {
     const army = SECS.find(s => s.id === 'army');
-    army.key = `${UD} · solid mil in the zone · amber workers · dim full zone`;
+    army.key = `${UD} · solid mil in the zone · amber workers · dim full zone · ▪ contact`;
     army.note = `Orders per 30s. Toward the enemy start means within ${ZONE} tiles: a proxy for fights, not proof of one. role is from the whole log. A villager who never builds, walls, or repairs stays unk. mil means this id used patrol, attack-move, stance, formation, or attack-ground somewhere in the log. A right-click ORDER or MOVE does not make an id military. Workers are a lower bound.`;
   }
   const MOM = moments();
   const hot = [];   // canvas hit boxes rebuilt each draw: { x0, x1, y0, y1, s, what: 'map' | 'note' }
-  const mapUrl = (t, s) => K.url('map.html', `t=${Math.floor(t / 1000)}&l=${s.layers || 'start,build,dots'}${s.mode ? '&m=' + s.mode : ''}`);
+  const mapUrl = (t, s) => K.url('map.html', `t=${Math.floor(t / 1000)}&l=${s.layers || 'start,build,dots'}${s.mode ? '&m=' + s.mode : ''}${s.at ? `&z=3.5,${s.at.x.toFixed(1)},${s.at.y.toFixed(1)}` : ''}`);
   let W = 0, H = 0, dpr = 1;
   const S = { cur: null, pin: null };
   const X = t => PADL + (t / D) * (W - PADL - PADR);
@@ -414,6 +424,8 @@ HK.page(() => {
       ], max, B30);
       [1, 2].forEach(p => strokeMirror(top, h, vilZ[p], p, COL.amber, max, B30));
     }
+    ctx.fillStyle = COL.text;                                     // contact: both players' orders met at one place (map-insight.js)
+    CONTACTS.forEach(c => ctx.fillRect(X(c.t), top + h - 2, Math.max(2, X(c.t1) - X(c.t) - 1), 2));
     MOM.forEach(m => { if (m.kind !== 'army') return; ctx.fillStyle = COL.yellow; ctx.font = font(9, 700); ctx.textAlign = 'center'; ctx.fillText(m.mark, X(m.t + B30 / 2), top + h + 11); });
   }
 
@@ -514,7 +526,7 @@ HK.page(() => {
     const el = document.getElementById('moments');
     const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     el.innerHTML = MOM.map(m => `<div class="mom" data-t="${m.t}"><span class="t">${m.mark} ${fmt(m.t)}</span><span class="${K.PCLS[m.who]}">${esc(m.label)}</span>` +
-      `<a class="link" href="${mapUrl(m.t, { layers: m.layers })}">map ▸</a></div>`).join('') ||
+      `<a class="link" href="${mapUrl(m.kind === 'army' ? Math.min(D, m.t + B30) : m.t, m)}" title="${m.at ? 'opens the map at this place' : 'opens the whole map: no single place'}">${m.at ? 'place' : 'map'} ▸</a></div>`).join('') ||
       '<div class="dim">nothing stood out</div>';
     el.insertAdjacentHTML('beforeend', `<div class="dim" style="font-size:10px;margin-top:4px">A-H pressure windows · ▾ contested (d &lt; 1.6) · not a confirmed loss · ✕ top minutes of villager deletes · ⌂ 8+ min without a house</div>`);
     el.querySelectorAll('.mom').forEach(d => d.addEventListener('click', ev => { if (ev.target.tagName === 'A') return; S.pin = +d.dataset.t + B30 / 2; draw(); readout(); }));

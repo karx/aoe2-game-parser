@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Date | 2026-12-22 |
-| Status | Proposed. A working prototype is on this branch |
+| Status | Steps 1, 2, 3 and 5 built on this branch. 4 and 6 open |
 | Measured on | the 17 committed showcase games, `node tools/measure_map.mjs` |
 | Keeps | the rule in `RFC-replay-justice.md`: commands, not simulated state |
 
@@ -46,21 +46,21 @@ Contact and raids say that orders were given, not that a fight happened. The cam
 
 ## Plan
 
-1. **Zoom, drag, link to a place.** In the prototype. Missing: pinch on touch screens.
-2. **Models above 9 px per tile.** In the prototype.
-3. **Ask the map:** four questions, findings list, timeline marks, `n` / `p`. In the prototype.
-4. **Showcase as schema v2.** Needs the original replays. Fix the terrain classes first (below).
-5. **Link Flows and Map.** Contacts as marks on the Flows charts; a Flows moment opens the map zoomed to its place.
+1. **Zoom, drag, link to a place.** Built, with pinch and buttons for touch screens.
+2. **Models above 9 px per tile.** Built.
+3. **Ask the map:** four questions, findings list, timeline marks, `n` / `p`. Built.
+4. **Showcase as schema v2.** Needs the original replays. The terrain fix below is in.
+5. **Link Flows and Map.** Built. Contacts are marked under the orders chart; pressure and contested moments open at their place (206 of 240 moments; the rest have no single place).
 6. **Notes with a place.** A note keeps `x, y` as well as a time.
 
 ## Found on the way
 
-- `terr_class()` files `Jungle Grass` (ids 60 and 83) under forest. In the parser's `de-66.3` sample that paints 88% of the map as trees.
+- `terr_class()` filed `Jungle Grass` (ids 60 and 83) under forest. In the parser's `de-66.3` sample that painted 88% of the map as trees. Fixed: forest is now 11%.
 - Two showcase games have almost no forest: Arabia (cc vs wrlucho, 60 tiles) and Ubari (none). v1 files keep no terrain ids, so the cause needs the replay.
-- `npm run smoke` fails five checks on `main` as well as here: phone width of one overview, result words on map and flows, unresolved ids in one game, and 404s in the console.
+- `npm run smoke` failed five checks on `main`. Two were the test reading "not a confirmed loss" as a result, now fixed. Three remain: phone width of one overview, a showcase game without its `unresolved` summary, and 404s in the console.
 
 ## Open questions
 
-- The prototype was made without the `kaaro-design` skill, which is not in the repository. It needs that pass before release.
+- This was made without the `kaaro-design` skill, which is not in the repository. It needs that pass before release.
 - When local icons are present they replace the models. Should models win when zoomed in?
 - The thresholds (8 orders, 8 tiles, the assumed screen) were chosen on these 17 games. Check them on games not used here.

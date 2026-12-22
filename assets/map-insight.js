@@ -63,6 +63,14 @@
     return out;
   }
 
+  // where one player's orders were densest in [t, t1): the middle of the busiest R-tile circle, or null under `min` orders
+  function busiest(list, t, t1, min = 3) {
+    const A = list.slice(from(list, t), from(list, t1));
+    let best = null;
+    A.forEach(e => { const near = A.filter(q => d(q, e) < R); if (near.length >= min && (!best || near.length > best.length)) best = near; });
+    return best && { x: best.reduce((s, q) => s + q.x, 0) / best.length, y: best.reduce((s, q) => s + q.y, 0) / best.length, n: best.length };
+  }
+
   // signed influence per tile: + player 1, - player 2. add() is incremental, so playback costs one stamp per building
   function territory(dim) {
     const grid = new Float32Array(dim * dim), S = REACH, W = 2 * S + 1, kern = new Float32Array(W * W);
@@ -79,5 +87,5 @@
     };
   }
 
-  root.HKInsight = { ORDERS, WIN, START, R, K, VIEW_W, VIEW_H, LOOK, orders, contacts, lookDelay, raids, territory };
+  root.HKInsight = { ORDERS, WIN, START, R, K, VIEW_W, VIEW_H, LOOK, orders, contacts, busiest, lookDelay, raids, territory };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

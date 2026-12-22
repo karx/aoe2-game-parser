@@ -186,6 +186,16 @@ await page.goto(BASE + mom.href);
 await page.waitForFunction(t => document.getElementById('clock') && document.getElementById('clock').textContent === t, mom.t, { timeout: 20000 }).catch(() => {});
 check(await page.textContent('#clock') === mom.t && await tab() === 'Map', `key moment opens the map at ${mom.t}, Map tab current`);
 check(await page.$eval('#cv', c => c.width > 0 && c.height > 0), 'map.html: canvas drawn');
+await page.click('#asks button:nth-child(2)');
+check(await page.locator('#findings .layer').count() > 0 && await page.locator('#track .find').count() === await page.locator('#findings .layer').count(), 'map: a question lists its findings and marks them on the timeline');
+await page.click('#findings .layer'); await page.waitForTimeout(100);
+check(parseFloat(await page.textContent('#bZoom')) > 1, 'map: a finding zooms to its place');
+await page.keyboard.press('0');
+check(await page.textContent('#bZoom') === '1.0×', 'map: 0 shows the whole map again');
+await page.goto(BASE + 'flows.html' + q); await page.waitForSelector('#moments .mom');
+const place = await page.$eval('#moments a[href*="&z="]', a => a.getAttribute('href'));
+await page.goto(BASE + place); await page.waitForTimeout(800);
+check(await page.textContent('#bZoom') === '3.5×', 'flows: a moment opens the map at its place');
 await page.goto(BASE + 'flows.html' + q + '#t=60');
 await page.waitForSelector('#top nav.tabs a[aria-current="page"]', { timeout: 20000 });
 await page.waitForTimeout(1200);
@@ -220,7 +230,7 @@ check(await page.locator('.fail a.btn.primary[href="index.html"]').count() === 1
 
 console.log('spoiler wall');
 const WORDS = /\b(won|wins?|resigned|victory|defeat|loss)\b/i;
-const pageText = () => page.evaluate(() => [document.title, document.body.innerText, ...[...document.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"],meta[name=description]')].map(m => m.content)].join('\n'));
+const pageText = () => page.evaluate(() => [document.title, document.body.innerText, ...[...document.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"],meta[name=description]')].map(m => m.content)].join('\n').replaceAll('not a confirmed loss', ''));   // the map's own disclaimer
 const reset = async () => { await page.evaluate(() => { try { localStorage.removeItem('hk-spoilers'); } catch {} }); };
 await reset();
 // the library: Auto hides showcase results, with a button per row

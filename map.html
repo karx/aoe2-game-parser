@@ -77,7 +77,11 @@
   #findings { max-height: 150px; overflow: auto; margin-top: 4px; }
   #findings .on { color: var(--yellow); }
   #track .find { position: absolute; top: -5px; width: 3px; height: 5px; margin-left: -1px; pointer-events: none; }
-  #cv { cursor: crosshair; }
+  #legend.over div { width: fit-content; background: var(--panel); padding: 0 3px; margin-bottom: 0; }
+  #zoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 4px; }
+  #zoom button { min-width: 44px; min-height: 32px; background: var(--panel); border: 1px solid var(--border); text-align: center; }
+  @media (pointer: coarse) { #zoom button { min-height: 44px; } }
+  #cv { cursor: crosshair; touch-action: pan-y; }        /* one finger scrolls the page until the map is zoomed in */
   #cv.drag { cursor: grabbing; }
   #panel .row button { min-height: 24px; padding: 2px 4px; }
   @media (max-width: 820px) {                       /* keep the time scrubber in reach while the panel scrolls */
@@ -94,6 +98,7 @@
       <canvas id="cvgl" hidden></canvas>
       <canvas id="cv"></canvas>
       <div id="legend"></div>
+      <div id="zoom" role="group" aria-label="zoom"><button id="bIn" aria-label="zoom in">+</button><button id="bZoom" title="whole map (0)" aria-label="show the whole map">1.0×</button><button id="bOut" aria-label="zoom out">−</button></div>
     </div>
     <aside class="panel" id="panel">
       <section id="resSec"><h2>Result</h2><div id="resSlot"></div></section>
@@ -107,7 +112,7 @@
         <h2>Layers</h2>
         <div id="layers"></div>
         <div class="row" style="margin-top:6px">
-          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button> <button id="bGl" aria-pressed="false">[ 2d ]</button> <button id="bIcons" hidden>[ icons ]</button> <button id="bZoom" title="whole map (0)">[ 1.0× ]</button></span>
+          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button> <button id="bGl" aria-pressed="false">[ 2d ]</button> <button id="bIcons" hidden>[ icons ]</button></span>
           <span><button id="bP1"></button> <button id="bP2"></button></span>
         </div>
       </section>
@@ -134,7 +139,7 @@
       </section>
       <section>
         <h2>Keys</h2>
-        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · wheel or <kbd>+</kbd><kbd>-</kbd> zoom · drag to move · <kbd>0</kbd> whole map · <kbd>n</kbd><kbd>p</kbd> next/previous finding · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>b</kbd> icons/shapes · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
+        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · wheel, pinch or <kbd>+</kbd><kbd>-</kbd> zoom · drag to move · <kbd>0</kbd> whole map · <kbd>n</kbd><kbd>p</kbd> next/previous finding · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>b</kbd> icons/shapes · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
       </section>
     </aside>
   </main>
@@ -231,7 +236,8 @@ HK.page(() => {
     const [cx, cy] = unP(W / 2, H / 2), q = P(Math.max(0, Math.min(DIM, cx)), Math.max(0, Math.min(DIM, cy)));
     S.ox += W / 2 - q[0]; S.oy += H / 2 - q[1];
     if (S.z === 1) { S.ox = 0; S.oy = 0; }
-    aim(); document.getElementById('bZoom').textContent = `[ ${S.z.toFixed(1)}× ]`;
+    aim(); document.getElementById('bZoom').textContent = `${S.z.toFixed(1)}×`;
+    cv.style.touchAction = S.z > 1 ? 'none' : ''; document.getElementById('legend').classList.toggle('over', S.z > 1);
   }
   function focus(x, y, z) { S.z = z; aim(); const [px, py] = P(x, y); panBy(W / 2 - px, H / 2 - py); }
   const modelsOn = () => S.iso && !(S.icons && hasIcons) && A.s >= MODEL_PX;
@@ -968,6 +974,20 @@ HK.page(() => {
   });
   window.addEventListener('pointerup', () => { drag = null; cv.classList.remove('drag'); });
   document.getElementById('bZoom').onclick = () => zoomTo(1, W / 2, H / 2);
+  document.getElementById('bIn').onclick = () => zoomTo(S.z * 1.6, W / 2, H / 2);
+  document.getElementById('bOut').onclick = () => zoomTo(S.z / 1.6, W / 2, H / 2);
+  // touch: two fingers zoom and move the map; one finger moves it once zoomed in, and scrolls the page before that
+  let touch = null;
+  const spread = e => { const r = cv.getBoundingClientRect(), [a, b = a] = e.touches; return { n: e.touches.length, x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; };
+  const hold = e => { touch = e.touches.length ? spread(e) : null; if (e.touches.length > 1) e.preventDefault(); };
+  cv.addEventListener('touchstart', hold, { passive: false });
+  cv.addEventListener('touchend', hold); cv.addEventListener('touchcancel', () => { touch = null; });
+  cv.addEventListener('touchmove', e => {
+    if (!touch || (e.touches.length < 2 && S.z === 1)) return;
+    const n = spread(e); if (e.cancelable) e.preventDefault();
+    if (n.n > 1 && touch.n > 1 && touch.d > 0) zoomTo(S.z * n.d / touch.d, touch.x, touch.y);
+    panBy(n.x - touch.x, n.y - touch.y); touch = n;
+  }, { passive: false });
   cv.addEventListener('click', e => {
     if (dragged) { dragged = false; return; }          // the end of a drag is not a pick
     const r = cv.getBoundingClientRect(), [x, y] = unP(e.clientX - r.left, e.clientY - r.top);

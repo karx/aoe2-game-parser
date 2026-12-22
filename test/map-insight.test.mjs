@@ -51,3 +51,10 @@ test('models stay on their footprint; farms stay tiles', () => {
   for (const [n, s] of [['House', 2], ['Castle', 4], ['Town Center', 4], ['Market', 4], ['Monastery', 3], ['Barracks', 3], ['Watch Tower', 1]])
     D.mesh(n, s).forEach(f => f.v.forEach(v => assert.ok(Math.abs(v[0]) <= s / 2 + 1e-9 && Math.abs(v[1]) <= s / 2 + 1e-9 && v[2] >= 0, n)));
 });
+
+test('busiest: the middle of the densest orders, inside the window only', () => {
+  const list = [...burst(1, 600000, 20, 20, 3), ...burst(1, 610000, 60, 60, 5), ...burst(1, 700000, 90, 90, 9)];
+  const b = I.busiest(list, 600000, 630000);
+  assert.deepEqual([b.x, b.y, b.n], [60, 60, 5]);
+  assert.equal(I.busiest(list, 640000, 650000), null);
+});

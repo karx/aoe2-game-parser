@@ -72,6 +72,13 @@
   .who { display: flex; justify-content: space-between; border: 1px solid var(--border); background: var(--card); padding: 5px 7px; margin-bottom: 6px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #hover { min-height: 62px; }
+  #asks button { display: block; width: 100%; text-align: left; margin-bottom: 3px; }
+  #asks button[aria-pressed=true] { color: var(--yellow); border-color: var(--yellow); }
+  #findings { max-height: 150px; overflow: auto; margin-top: 4px; }
+  #findings .on { color: var(--yellow); }
+  #track .find { position: absolute; top: -5px; width: 3px; height: 5px; margin-left: -1px; pointer-events: none; }
+  #cv { cursor: crosshair; }
+  #cv.drag { cursor: grabbing; }
   #panel .row button { min-height: 24px; padding: 2px 4px; }
   @media (max-width: 820px) {                       /* keep the time scrubber in reach while the panel scrolls */
     #scrub { position: sticky; bottom: 0; z-index: 2; padding: 8px 12px; }
@@ -91,10 +98,16 @@
     <aside class="panel" id="panel">
       <section id="resSec"><h2>Result</h2><div id="resSlot"></div></section>
       <section>
+        <h2>Ask the map</h2>
+        <div id="asks"></div>
+        <div id="askNote" class="dim" style="font-size:10px;margin-top:4px"></div>
+        <div id="findings"></div>
+      </section>
+      <section>
         <h2>Layers</h2>
         <div id="layers"></div>
         <div class="row" style="margin-top:6px">
-          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button> <button id="bGl" aria-pressed="false">[ 2d ]</button> <button id="bIcons" hidden>[ icons ]</button></span>
+          <span><button id="bProj">[ iso ]</button> <button id="bMode">[ window ]</button> <button id="bGl" aria-pressed="false">[ 2d ]</button> <button id="bIcons" hidden>[ icons ]</button> <button id="bZoom" title="whole map (0)">[ 1.0× ]</button></span>
           <span><button id="bP1"></button> <button id="bP2"></button></span>
         </div>
       </section>
@@ -121,7 +134,7 @@
       </section>
       <section>
         <h2>Keys</h2>
-        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>b</kbd> icons/shapes · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
+        <div class="dim" style="font-size:10px"><kbd>space</kbd> play · <kbd>←/→</kbd> ±10s (<kbd>shift</kbd> ±60s) · <kbd>[ ]</kbd> speed · <kbd>1-9</kbd> layers · click a group name to toggle it · wheel or <kbd>+</kbd><kbd>-</kbd> zoom · drag to move · <kbd>0</kbd> whole map · <kbd>n</kbd><kbd>p</kbd> next/previous finding · <kbd>i</kbd> iso/top · <kbd>w</kbd> window/cumulative · <kbd>b</kbd> icons/shapes · <kbd>k</kbd><kbd>f</kbd> players · <kbd>c</kbd> copy link</div>
       </section>
     </aside>
   </main>
@@ -142,6 +155,8 @@
 <script src="assets/load.js"></script>
 <script src="assets/map-gl.js"></script>
 <script src="assets/icons.js"></script>
+<script src="assets/map-insight.js"></script>
+<script src="assets/map-models.js"></script>
 <script>
 HK.page(() => {
   const { M, COL, PCOL, PN, ME, byP, fmt, upper, ageAt, nextAge, resignOf, winner, tag, ORDER_KINDS, bsize } = K;
@@ -162,8 +177,12 @@ HK.page(() => {
     { g: 'Camera', id: 'ctrail', name: `Camera trail (${CAM})`, on: true },
     { g: 'Camera', id: 'cheat', name: `Camera heat (${CAM})`, on: false },
     { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
+    { g: 'Insight', id: 'terr', name: '≈ Territory (placed buildings)', on: false },
+    { g: 'Insight', id: 'contact', name: '≈ Contact (orders meet)', on: false },
+    { g: 'Insight', id: 'raid', name: `≈ Enemy orders at ${CAM}'s base`, on: false },
   );
-  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, icons: true, show: { 1: true, 2: true }, hover: null, chainId: null };
+  const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, icons: true, show: { 1: true, 2: true }, hover: null, chainId: null, z: 1, ox: 0, oy: 0, ask: null, find: null };
+  let hasIcons = false;
   const L = {}; LAYERS.forEach(l => { L[l.id] = l.on; });
 
   K.chrome('Map');
@@ -183,18 +202,39 @@ HK.page(() => {
     dpr = window.devicePixelRatio || 1; W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cvgl.width = cv.width; cvgl.height = cv.height;
+    terrainCache = null;
+    aim();
+  }
+  const ZMAX = 12, MODEL_PX = 9;                       // models need about this many px per tile to be readable
+  function aim() {                                     // the affine for this projection, zoom and offset
     if (S.iso) {
       // In-game DE view: tile (0,0) is the LEFT corner. x runs up-right, y runs down-right.
       // screen_x ∝ x + y, screen_y ∝ y − x  (verified against a live-game frame: kaaro lower-left, opponent right).
-      const s = Math.min(W / (2 * DIM), H / DIM) * 0.94;
-      A = { a: s, b: -s / 2, c: s, d: s / 2, e: (W - 2 * DIM * s) / 2, f: H / 2, s };
+      const s = Math.min(W / (2 * DIM), H / DIM) * 0.94 * S.z;
+      A = { a: s, b: -s / 2, c: s, d: s / 2, e: (W - 2 * DIM * s) / 2 + S.ox, f: H / 2 + S.oy, s };
     } else {
-      const s = Math.min(W, H) / DIM * 0.94;
-      A = { a: s, b: 0, c: 0, d: s, e: (W - DIM * s) / 2, f: (H - DIM * s) / 2, s };
+      const s = Math.min(W, H) / DIM * 0.94 * S.z;
+      A = { a: s, b: 0, c: 0, d: s, e: (W - DIM * s) / 2 + S.ox, f: (H - DIM * s) / 2 + S.oy, s };
     }
     terrainCache = null;
     if (GL && !GL.lost) GL.setView(A, dpr, W, H);
   }
+  function zoomTo(z, sx, sy) {                         // keep the tile under (sx, sy) where it is
+    const [x, y] = unP(sx, sy);
+    S.z = Math.max(1, Math.min(ZMAX, z)); aim();
+    const [nx, ny] = P(x, y); panBy(sx - nx, sy - ny);
+  }
+  function panBy(dx, dy) {                             // the middle of the stage always stays on the map
+    S.ox += dx; S.oy += dy;
+    if (S.z === 1) { S.ox = 0; S.oy = 0; }
+    aim();
+    const [cx, cy] = unP(W / 2, H / 2), q = P(Math.max(0, Math.min(DIM, cx)), Math.max(0, Math.min(DIM, cy)));
+    S.ox += W / 2 - q[0]; S.oy += H / 2 - q[1];
+    if (S.z === 1) { S.ox = 0; S.oy = 0; }
+    aim(); document.getElementById('bZoom').textContent = `[ ${S.z.toFixed(1)}× ]`;
+  }
+  function focus(x, y, z) { S.z = z; aim(); const [px, py] = P(x, y); panBy(W / 2 - px, H / 2 - py); }
+  const modelsOn = () => S.iso && !(S.icons && hasIcons) && A.s >= MODEL_PX;
   const P = (x, y) => [A.a * x + A.c * y + A.e, A.b * x + A.d * y + A.f];
   function unP(sx, sy) {
     const det = A.a * A.d - A.b * A.c, X = sx - A.e, Y = sy - A.f;
@@ -422,6 +462,70 @@ HK.page(() => {
     list.sort((a, b) => bsize(a.name) - bsize(b.name) || a.t - b.t);
     list.forEach(e => { const ct = contestAt.get(bkey(e)); badge(e.name, e.x, e.y, ct != null && ct <= S.t ? COL.yellow : PCOL[e.p]); });
   }
+  /* ---------- building models: only when zoomed in, only in the isometric view ---------- */
+  const TONE = { eco: 0.5, tech: 0.72, mil: 1 }, meshes = new Map();
+  function modelList() {
+    const list = [];
+    [1, 2].forEach(p => {
+      if (!S.show[p]) return;
+      const arr = buildsP[p], hi = upper(arr, S.t, 't');
+      for (let i = 0; i < hi; i++) if (HKModels.kindOf(arr[i].name)) list.push(arr[i]);
+    });
+    if (L.start) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => list.push({ p: pl.n, name: 'Town Center', c: 'tech', x: c.x, y: c.y, t: -1e9 })); });
+    return list.sort((a, b) => HKModels.depth(a.x, a.y) - HKModels.depth(b.x, b.y));
+  }
+  function models() {
+    modelList().forEach(e => {
+      const [bx, by] = P(e.x, e.y); if (bx < -80 || by < -40 || bx > W + 80 || by > H + 160) return;
+      if (!meshes.has(e.name)) meshes.set(e.name, HKModels.mesh(e.name, bsize(e.name)));
+      const c = HKMapGL.parseHex(PCOL[e.p]), k = TONE[e.c] || 0.5;
+      meshes.get(e.name).forEach(f => {
+        ctx.beginPath();
+        f.v.forEach((v, i) => { const [x, y] = P(e.x + v[0], e.y + v[1]); i ? ctx.lineTo(x, y - v[2] * A.s) : ctx.moveTo(x, y - v[2] * A.s); });
+        ctx.closePath();
+        ctx.fillStyle = rgb(c[0] * f.s * k, c[1] * f.s * k, c[2] * f.s * k); ctx.fill();
+        ctx.strokeStyle = COL.bg; ctx.lineWidth = 0.5; ctx.stroke();
+      });
+    });
+  }
+  /* ---------- insight layers: proxies from commands and camera (assets/map-insight.js) ---------- */
+  const CONTACTS = HKInsight.contacts(HKInsight.orders(M.events, 1), HKInsight.orders(M.events, 2), M.duration);
+  const RAIDS = HKInsight.raids(M.events, view, ME, K.OPP(ME));
+  const TERR = HKInsight.territory(DIM), terrC = document.createElement('canvas'); terrC.width = DIM; terrC.height = DIM;
+  const PLACED = M.events.filter(e => e.k === 'BUILD' && e.x !== undefined && (e.p === 1 || e.p === 2));
+  let terrN = -1;
+  function terrUpdate() {
+    const hi = upper(PLACED, S.t, 't'); if (hi === terrN) return;
+    if (terrN < 0 || hi < terrN) { TERR.reset(); M.players.forEach(pl => { if (pl.n < 3) TERR.add(pl.n, pl.start[0], pl.start[1]); }); terrN = 0; }
+    for (; terrN < hi; terrN++) TERR.add(PLACED[terrN].p, PLACED[terrN].x, PLACED[terrN].y);
+    const tc = terrC.getContext('2d'), img = tc.createImageData(DIM, DIM);
+    for (let i = 0; i < DIM * DIM; i++) {
+      const o = TERR.owner(i); if (!o) continue;
+      const x = i % DIM, y = (i - x) / DIM, edge = (x + 1 < DIM && TERR.owner(i + 1) !== o) || (y + 1 < DIM && TERR.owner(i + DIM) !== o) || (x && TERR.owner(i - 1) !== o) || (y && TERR.owner(i - DIM) !== o);
+      const c = HKMapGL.parseHex(PCOL[o]); img.data.set([c[0], c[1], c[2], edge ? 150 : 34], i * 4);
+    }
+    tc.putImageData(img, 0, 0);
+  }
+  function territory() {
+    terrUpdate();
+    ctx.save(); ctx.setTransform(dpr * A.a, dpr * A.b, dpr * A.c, dpr * A.d, dpr * A.e, dpr * A.f);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(terrC, 0, 0); ctx.restore();
+  }
+  function ring(x, y, r) {
+    ctx.beginPath();
+    for (let i = 0; i <= 32; i++) { const a = i / 32 * 6.2832, [px, py] = P(x + Math.cos(a) * r, y + Math.sin(a) * r); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  }
+  function findingMarks() {
+    ctx.save();
+    const now = f => S.t >= f.t - 15000 && S.t <= f.t1 + 30000;
+    if (L.contact) CONTACTS.forEach(f => { if (f.t > S.t + 15000) return; ctx.strokeStyle = COL.text; ctx.lineWidth = now(f) ? 2 : 1; ctx.globalAlpha = now(f) ? 1 : 0.3; ring(f.x, f.y, now(f) ? HKInsight.R : 1.5); ctx.stroke(); });
+    if (L.raid) RAIDS.forEach(f => {
+      if (f.t > S.t + 15000) return;
+      ctx.strokeStyle = f.seen === null ? COL.yellow : COL.dim; ctx.lineWidth = now(f) ? 2 : 1.25; ctx.globalAlpha = now(f) || f.seen === null ? 1 : 0.6;
+      ctx.setLineDash(f.seen === null ? [4, 3] : []); ring(f.x, f.y, now(f) ? 6 : 2); ctx.stroke();
+    });
+    ctx.restore();
+  }
   function buildings() {
     [1, 2].forEach(p => {
       if (!S.show[p]) return;
@@ -429,7 +533,8 @@ HK.page(() => {
       for (let i = 0; i < hi; i++) {
         const e = arr[i], sz = bsize(e.name), recent = S.t - e.t < 4000;
         ctx.fillStyle = PCOL[p]; ctx.strokeStyle = PCOL[p]; ctx.lineWidth = 1;
-        if (e.c === 'mil') { ctx.globalAlpha = 0.95; quad(e.x, e.y, sz * 0.92); ctx.fill(); }
+        if (modelsOn() && HKModels.kindOf(e.name)) { ctx.globalAlpha = 0.5; quad(e.x, e.y, sz * 0.95); ctx.stroke(); }
+        else if (e.c === 'mil') { ctx.globalAlpha = 0.95; quad(e.x, e.y, sz * 0.92); ctx.fill(); }
         else if (e.c === 'tech' || e.name === 'Town Center') { ctx.globalAlpha = 1; quad(e.x, e.y, sz * 0.92); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.fill(); }
         else { ctx.globalAlpha = 0.32; quad(e.x, e.y, sz * 0.9); ctx.fill(); }
         if (recent) { ctx.globalAlpha = 1; ctx.strokeStyle = COL.yellow; quad(e.x, e.y, sz * 1.5); ctx.stroke(); }
@@ -593,16 +698,19 @@ HK.page(() => {
     if (!glDrew && L.fog) fog();
     if (!glDrew && L.cheat) cameraHeat();
     if (!glDrew && L.oheat) orderHeat();
+    if (L.terr) territory();
     if (L.paths) paths();
     if (L.gather) gatherPts();
     if (L.build) buildings();
     if (L.gaia) gaiaLayer();
+    if (L.build && modelsOn()) models();
     if (L.build && S.icons) buildingIcons();
     if (L.start && S.icons) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => badge('Town Center', c.x, c.y, PCOL[pl.n])); });
     if (L.start) starts();          // after the icons: the player's name stays readable
     if (L.relics) relics();
     if (L.dots) orderDots();
     if (L.ctrail) cameraTrail();
+    findingMarks();
     const r = resignOf(2) || M.resign[0];
     if (r && S.t >= r.t && HKSpoil.shown('result')) {
       ctx.fillStyle = COL.yellow; ctx.font = '700 14px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center';
@@ -729,7 +837,6 @@ HK.page(() => {
       '<div class="dim" style="font-size:10px;margin-top:4px">orders only: pickups and deposits are not recorded · click to jump</div>';
     el.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { setT(+d.dataset.t); L.relics = true; layersUI(); });
   }
-  let hasIcons = false;
   function legend() {
     document.getElementById('legend').innerHTML =
       `<div>${tag(1)} ■ eco ░ · ■ military █ · ▢ tech/TC</div><div>${tag(2)} same marks · yellow ring = placed &lt; 4s ago</div>` +
@@ -737,6 +844,9 @@ HK.page(() => {
       (L.gaia ? '<div>gaia · amber food/hunt · yellow gold · dim stone · cross hostile · filled = ordered · still drawn</div>' : '') +
       (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
       '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
+      (L.terr ? '<div>≈ territory · nearer, denser placed buildings · losses are not known</div>' : '') +
+      (L.contact ? `<div>≈ contact · ${HKInsight.K}+ orders each within ${HKInsight.R} tiles in 30 s · not a confirmed fight</div>` : '') +
+      (L.raid ? `<div>≈ dashed yellow = ${esc(CAM)}'s camera did not come within ${HKInsight.CAM_R} tiles in 60 s · minimap glances are not recorded</div>` : '') +
       `<div>${GL && !GL.lost ? 'ground · webgl2' : 'ground · canvas'}${GL && !GL.lost && S.iso ? ' · elevation step · footprint stays' : ''}</div>` +
       `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>` +
       (hasIcons && S.icons ? '<div>icons © Microsoft Corporation · not endorsed by Microsoft</div>' : '');
@@ -767,6 +877,36 @@ HK.page(() => {
     legend();
   }
 
+  /* ---------- ask the map: one question = the layers that answer it, plus the moments worth opening ---------- */
+  const gap = f => f.seen === null ? 'not in 60 s' : f.seen ? `after ${Math.ceil(f.seen / 1000)} s` : 'already there';
+  const ASKS = [
+    { id: 'hold', q: 'Who holds what ground?', layers: ['start', 'relics', 'build', 'terr'], note: 'Built from placed buildings. It cannot see what was destroyed.' },
+    { id: 'meet', q: 'Where did they meet?', layers: ['start', 'build', 'dots', 'contact'], note: 'Places where both players gave many orders at once. Not a confirmed fight.', finds: CONTACTS, line: f => `${f.n1} · ${f.n2} orders` },
+    { id: 'miss', q: `What did ${CAM} not look at?`, layers: ['start', 'build', 'dots', 'ctrail', 'raid'], note: "Enemy orders at the recorder's buildings, and when the camera came. Slowest first.", finds: [...RAIDS].sort((a, b) => (b.seen ?? 1e9) - (a.seen ?? 1e9) || a.t - b.t), line: gap },
+    { id: 'know', q: 'What had each side seen?', layers: ['start', 'relics', 'build', 'fog'], note: 'A sight-range model along straight walks. Hide one player to see the map through the other.' },
+  ];
+  function openFind(f) { S.find = f; play(false); setT(f.t + 5000); focus(f.x, f.y, Math.max(S.z, 3.5)); asksUI(); }
+  function stepFind(dir) {
+    const a = ASKS.find(x => x.id === S.ask && x.finds) || ASKS[1], i = a.finds.indexOf(S.find);
+    if (S.ask !== a.id) ask(a.id);
+    if (a.finds.length) openFind(a.finds[(i + dir + a.finds.length + (i < 0 && dir < 0 ? 1 : 0)) % a.finds.length]);
+  }
+  function ask(id) {
+    const a = ASKS.find(x => x.id === id); S.ask = id; S.find = null;
+    LAYERS.forEach(l => { L[l.id] = a.layers.includes(l.id); }); layersUI(); asksUI();
+  }
+  function asksUI() {
+    const box = document.getElementById('asks'), a = ASKS.find(x => x.id === S.ask), list = document.getElementById('findings'), tr = document.getElementById('track');
+    box.replaceChildren(...ASKS.map(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.setAttribute('aria-pressed', x.id === S.ask); b.onclick = () => ask(x.id); return b; }));
+    document.getElementById('askNote').textContent = a ? a.note : 'Pick a question: it sets the layers for you.';
+    list.replaceChildren(); tr.querySelectorAll('.find').forEach(n => n.remove());
+    ((a && a.finds) || []).forEach(f => {
+      const d = document.createElement('div'); d.className = 'layer' + (f === S.find ? ' on' : '');
+      const l = document.createElement('span'), r = document.createElement('span'); l.textContent = fmt(f.t); r.textContent = a.line(f) + ' ▸'; d.append(l, r); d.onclick = () => openFind(f); list.appendChild(d);
+      const k = document.createElement('div'); k.className = 'find'; k.style.left = (f.t / M.duration * 100) + '%'; k.style.background = f.seen === null ? COL.yellow : COL.dim; tr.appendChild(k);
+    });
+  }
+
   /* ---------- time ---------- */
   const rng = document.getElementById('rng');
   function setT(t) { S.t = Math.max(0, Math.min(M.duration, t)); rng.value = S.t; }
@@ -795,7 +935,7 @@ HK.page(() => {
   let flash = '', flashTimer = 0;
   function say(msg) { flash = msg; clearTimeout(flashTimer); flashTimer = setTimeout(() => { flash = ''; }, 4000); }
   async function copyLink() {
-    const hash = `t=${Math.floor(S.t / 1000)}&l=${LAYERS.filter(l => L[l.id]).map(l => l.id).join(',')}${S.iso ? '' : '&v=top'}${S.win ? '' : '&m=cum'}${S.icons ? '' : '&ic=0'}`;
+    const hash = `t=${Math.floor(S.t / 1000)}&l=${LAYERS.filter(l => L[l.id]).map(l => l.id).join(',')}${S.iso ? '' : '&v=top'}${S.win ? '' : '&m=cum'}${S.icons ? '' : '&ic=0'}${S.z > 1 ? '&z=' + [S.z, ...unP(W / 2, H / 2)].map(v => v.toFixed(1)).join(',') : ''}`;
     const shared = HK.publicLink('map.html', hash), link = shared || new URL(K.url('map.html', hash), location.href).href;
     history.replaceState(null, '', '#' + hash);                     // also in the address bar, if the clipboard refuses
     try { await navigator.clipboard.writeText(link); say(`✓ link to ${fmt(S.t)} copied${shared ? '' : ' (opens on this computer only)'}`); }
@@ -817,7 +957,19 @@ HK.page(() => {
   [1, 2].forEach(p => document.getElementById('bP' + p).onclick = () => { S.show[p] = !S.show[p]; layersUI(); });
   cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.hover = unP(e.clientX - r.left, e.clientY - r.top); hoverInfo(); });
   cv.addEventListener('mouseleave', () => { S.hover = null; hoverInfo(); });
+  let drag = null, dragged = false;
+  cv.addEventListener('wheel', e => { const r = cv.getBoundingClientRect(); zoomTo(S.z * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = [e.clientX, e.clientY]; dragged = false; });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    if (!dragged && Math.hypot(dx, dy) < 4) return;
+    dragged = true; cv.classList.add('drag'); drag = [e.clientX, e.clientY]; panBy(dx, dy);
+  });
+  window.addEventListener('pointerup', () => { drag = null; cv.classList.remove('drag'); });
+  document.getElementById('bZoom').onclick = () => zoomTo(1, W / 2, H / 2);
   cv.addEventListener('click', e => {
+    if (dragged) { dragged = false; return; }          // the end of a drag is not a pick
     const r = cv.getBoundingClientRect(), [x, y] = unP(e.clientX - r.left, e.clientY - r.top);
     const hit = nearestDot(x, y);
     if (hit) selectId(hit.ids[0]);
@@ -832,6 +984,11 @@ HK.page(() => {
     else if (k === ']') { S.si = Math.min(SPEEDS.length - 1, S.si + 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
     else if (k === '[') { S.si = Math.max(0, S.si - 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
     else if (k >= '1' && k <= '9' && +k <= LAYERS.length) { const l = LAYERS[+k - 1]; L[l.id] = !L[l.id]; layersUI(); }
+    else if (k === '+' || k === '=') zoomTo(S.z * 1.4, W / 2, H / 2);
+    else if (k === '-') zoomTo(S.z / 1.4, W / 2, H / 2);
+    else if (k === '0') zoomTo(1, W / 2, H / 2);
+    else if (k === 'n') stepFind(1);
+    else if (k === 'p') stepFind(-1);
     else if (k === 'i') { S.iso = !S.iso; layout(); layersUI(); }
     else if (k === 'w') { S.win = !S.win; layersUI(); }
     else if (k === 'b' && !e.ctrlKey && !e.metaKey) { S.icons = !S.icons; layersUI(); }
@@ -889,6 +1046,10 @@ HK.page(() => {
     mountGl();
     if (hp.get('ic') === '0') S.icons = false;
     layout(); layersUI(); ticks(); relicUI();
+    asksUI();
+    const zv = (hp.get('z') || '').split(',').map(Number);
+    if (zv.length === 3 && zv.every(Number.isFinite)) focus(zv[1], zv[2], Math.max(1, Math.min(ZMAX, zv[0])));
+    if (ASKS.some(a => a.id === hp.get('ask'))) ask(hp.get('ask'));
     const h = K.hashT(); setT(h !== null ? h : M.duration * 0.5);
     requestAnimationFrame(frame);
   });

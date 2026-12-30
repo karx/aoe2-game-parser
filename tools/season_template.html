@@ -4,137 +4,316 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hawkeye — __HANDLE__: season review</title>
-<meta name="description" content="__HANDLE__’s Age of Empires II DE 1v1 games read three ways: as a feature, as statistics and as coaching notes. Built from replay commands.">
+<meta name="description" content="__HANDLE__’s year of Age of Empires II DE 1v1: when they played, how the rating moved, civs by map, and three short readings. Built from replays.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 <link rel="stylesheet" href="../../assets/common.css">
 <style>
   html, body { overflow: auto; height: auto; }
-  #wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px 40px; }
-  header.top { border-bottom: 1px solid var(--border); background: var(--panel); padding: 6px 16px; display: flex; gap: 12px; align-items: center; }
+  #wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 48px; }
+  header.top { border-bottom: 1px solid var(--border); background: var(--panel); padding: 0 16px; min-height: 44px; display: flex; gap: 16px; align-items: center; }
+  header.top a { display: inline-flex; align-items: center; min-height: 44px; }
   header.top .brand { color: var(--orange); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-  h1 { font-size: 20px; letter-spacing: .04em; color: var(--yellow); margin: 14px 0 4px; font-weight: 700; }
-  .dek { color: var(--text); margin: 0 0 14px; max-width: 70ch; }
-  .tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--border); margin: 14px 0; padding-bottom: 4px; }
-  .tabs button { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; color: var(--dim); padding: 2px 0; }
-  .tabs button.on { color: var(--orange); border-bottom: 1px solid var(--orange); }
-  .card { border: 1px solid var(--border); background: var(--card); padding: 10px 12px; margin: 10px 0; }
-  .stat { display: flex; justify-content: space-between; gap: 12px; border-left: 2px solid var(--orange); padding: 2px 8px; margin: 8px 0; background: var(--panel); }
-  .stat .v { color: var(--yellow); font-weight: 700; text-align: right; }
-  p { margin: 6px 0; max-width: 72ch; line-height: 1.5; }
-  section.s { margin: 20px 0; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
-  .kpis .card { margin: 0; }
-  .kpis b { display: block; color: var(--yellow); font-size: 18px; }
-  .cav { color: var(--dim); font-size: 11px; }
-  .cav li { margin: 2px 0; }
-  svg text { fill: var(--dim); font: 9px var(--font); }
-  .note { border: 1px solid var(--border); padding: 6px 10px; color: var(--dim); font-size: 11px; margin: 12px 0; }
-  @media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  header.top a:not(.brand), header.top span { color: var(--dim-text); }
+  h1 { font-size: 24px; color: var(--text); margin: 14px 0 4px; font-weight: 400; }
+  h2 { margin: 28px 0 4px; }
+  h3 { font-size: 15px; font-weight: 400; color: var(--text); margin: 0 0 4px; line-height: 1.35; }
+  p { margin: 4px 0; max-width: 76ch; line-height: 1.5; }
+  .sub, .key, .cav, .note { color: var(--dim-text); font-size: 11px; }
+  .card { border: 1px solid var(--border); background: var(--card); padding: 12px 14px; margin: 8px 0; min-width: 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 0 20px; border-bottom: 1px solid var(--border-strong); margin: 14px 0 0; }
+  .seg[hidden] { display: none; }
+  .seg button { min-height: 40px; padding: 0; color: var(--dim-text); letter-spacing: .08em; text-transform: uppercase; font-size: 11px; border-bottom: 2px solid transparent; }
+  .seg button.on { color: var(--amber); border-bottom-color: var(--amber); }
+  .small { border: 0; margin: 0 0 8px; } .small button { min-height: 32px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .kpis .card { margin: 0; } .kpis b { display: block; color: var(--yellow); font-size: 20px; font-weight: 400; } .kpis span { color: var(--dim-text); font-size: 11px; }
+  .plot { overflow-x: auto; } .plot svg { display: block; }
+  svg text { fill: var(--dim-text); font: 10px var(--font); } svg text.hi { fill: var(--text); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+  .key i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; border: 1px solid transparent; }
+  .finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .finds .card { margin: 0; } .finds .wide { grid-column: 1 / -1; } .finds .plot { margin: 8px 0; }
+  .lead { font-size: 18px; line-height: 1.35; color: var(--text); margin: 14px 0 2px; max-width: 60ch; }
+  #tip { position: fixed; z-index: 9; pointer-events: none; background: var(--panel); border: 1px solid var(--border-strong); padding: 6px 8px; font-size: 11px; max-width: 280px; }
+  #tip b { display: block; color: var(--yellow); font-weight: 400; }
+  details summary { cursor: pointer; color: var(--orange); min-height: 32px; } details .plot { max-height: 420px; overflow: auto; }
+  #table td, #table th { padding: 3px 12px 3px 0; text-align: left; white-space: nowrap; }
+  .cav { padding-left: 18px; } .cav li { margin: 2px 0; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: 1fr 1fr; } .finds { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="../../index.html">Hawkeye</a><a class="dim" href="../index.html">players</a><span class="dim">__HANDLE__</span><span class="dim" style="margin-left:auto">built from replay commands</span></header>
-<div id="wrap">
-  <div class="card" id="gate" hidden><p><b>This report states results</b>: wins, losses and game lengths, for every game. Nothing here is shown until you ask.</p>
-    <p><button type="button" id="reveal" class="tabs-btn">[ show results ]</button></p></div>
+<header class="top"><a class="brand" href="../../index.html">Hawkeye</a><a href="../index.html">players</a><span>› __HANDLE__</span></header>
+<main id="wrap">
+  <div class="card" id="gate" hidden><p><b>This report states results</b>: wins, losses, ratings and game lengths, for every game. Nothing here is shown until you ask.</p>
+    <p><button type="button" id="reveal">[ show results ]</button></p></div>
   <div id="report" hidden>
   <h1 id="h1"></h1>
-  <p class="dek" id="dek"></p>
+  <p class="sub" id="dek"></p>
+  <div class="seg" id="modes" role="group" aria-label="Ladder"></div>
   <div class="kpis" id="kpis"></div>
-  <h2>Calendar</h2>
-  <div class="card"><svg id="cal" width="100%" viewBox="0 0 840 138" role="img" aria-label="Calendar of days played, coloured by that day's record"></svg>
-    <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> more wins · <span style="color:var(--amber)">■</span> level · <span style="color:var(--dim)">■</span> more losses · empty = no games · click a day</div>
-    <div id="day" style="margin-top:6px;min-height:16px"></div></div>
-  <h2>Every game</h2>
-  <div class="card"><svg id="strip" width="100%" viewBox="0 0 840 170" role="img" aria-label="Army queued minus opponent army queued, per game in date order"></svg>
-    <div class="dim" style="font-size:10px"><span style="color:var(--green)">■</span> won · <span style="color:var(--dim)">■</span> lost · bar = army queued minus opponent's, game by game in date order</div></div>
-  <h2>Army gap vs game length</h2>
-  <div class="card"><svg id="sc" width="100%" viewBox="0 0 840 220" role="img" aria-label="Army queued gap against game length"></svg>
-    <div class="dim" style="font-size:10px">x = game length (min) · y = army queued minus opponent's · each dot is a game</div></div>
-  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <h2>The year</h2>
+  <div class="card"><div class="plot" id="year"></div>
+    <div class="key"><span><i style="background:var(--green)"></i>more wins</span><span><i style="background:var(--amber)"></i>level</span><span><i style="border-color:var(--dim-text)"></i>more losses</span><span>the number is games that day · click a day to list them</span></div>
+    <div id="day" aria-live="polite"></div></div>
+
+  <h2>Rating</h2>
+  <div class="card"><div class="plot" id="elo"></div>
+    <div class="key"><span><i style="background:var(--green)"></i>won</span><span><i style="border-color:var(--dim-text)"></i>lost</span><span id="eloNote"></span></div></div>
+
+  <h2>Civs and maps</h2>
+  <div class="card"><div class="seg small" id="who" role="group" aria-label="Whose civilisation"></div><div class="plot" id="matrix"></div>
+    <div class="key"><span><i style="background:var(--green)"></i>more wins</span><span><i style="background:var(--amber)"></i>level</span><span><i style="border-color:var(--dim-text)"></i>more losses</span><span>each cell is wins–losses</span></div></div>
+
+  <h2 id="readH">Readings</h2>
+  <div class="seg" id="tabs" role="group" aria-label="Reading"></div>
   <div id="voice"></div>
-  <div class="note" id="note">Result means who resigned, the only outcome a replay records. “Queued” is production orders, not units alive. Replays hold commands, not state: no resources, kills or positions. <span id="n"></span> games, so read patterns as hypotheses. Opponents are not named here.</div>
+
+  <h2>Every game</h2>
+  <details class="card"><summary>Show the table</summary><div class="plot"><table id="table"></table></div></details>
+  <p class="note">Result means who resigned, the only outcome a replay records. Rating is the one brought into the game, as the replay lists it; only recorded games are here, so it can jump between two of them. “Queued” is production orders, not units alive. Replays hold commands, not state: no resources, kills or positions. Opponents are not named here.</p>
   </div>
-</div>
+</main>
+<div id="tip" hidden></div>
 <script>
 const D = __DATA__;
 const $ = id => document.getElementById(id);
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const G = D.games, W = G.filter(g => g.result === 'win').length;
-const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
-$('h1').textContent = D.player + ': ' + G.length + ' games of 1v1, read three ways';
-$('n').textContent = G.length;
-const gate = () => { const st = (() => { try { return JSON.parse(localStorage.getItem('hk-spoilers')); } catch (e) { return null; } })(), q = new URLSearchParams(location.search).get('spoilers');
-  const open = q ? q === 'show' : !!st && st.mode === 'show';
-  $('gate').hidden = open; $('report').hidden = !open; };
-$('reveal').onclick = () => { $('gate').hidden = true; $('report').hidden = false; };
-gate();
-$('dek').textContent = G.length + ' one-on-one games, ' + G[0].date.slice(0, 10) + ' to ' + G[G.length - 1].date.slice(0, 10) + '. One dataset, three analysts working separately: a feature writer, a statistician and a coach.';
-[[W + ' / ' + G.length, 'games won (' + Math.round(100 * W / G.length) + '%)'],
- [(G.reduce((s, g) => s + g.min, 0) / 60).toFixed(1) + ' h', 'of game time'],
- [Math.max.apply(null, G.map(g => g.min)).toFixed(1) + ' min', 'longest game'],
- [G.filter(g => g.me.vil > g.opp.vil).length + ' / ' + G.length, 'more villagers queued']].forEach(k => {
-  const c = mk('div', 'card'); c.append(mk('b', '', k[0]), mk('span', 'dim', k[1])); $('kpis').append(c); });
 const NS = 'http://www.w3.org/2000/svg';
-const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
-(function calendar() {
-  const s = $('cal'), by = {};
-  G.forEach(g => { (by[g.date.slice(0, 10)] = by[g.date.slice(0, 10)] || []).push(g); });
-  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const a = G[0].date.slice(0, 10), z = G[G.length - 1].date.slice(0, 10);
-  const start = new Date(a + 'T12:00:00'); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-  const end = new Date(z + 'T12:00:00'), cs = 14, gap = 2, x0 = 24, y0 = 16;
-  let sel = null, lastM = -1;
-  ['Mon', 'Wed', 'Fri'].forEach((t, i) => { const e = el('text', { x: 0, y: y0 + i * 2 * (cs + gap) + 10 }, s); e.textContent = t; });
-  for (let d = new Date(start), w = 0; d <= end; d.setDate(d.getDate() + 1)) {
-    const wi = Math.floor((d - start) / 864e5 / 7), di = (d.getDay() + 6) % 7, k = iso(d), gs = by[k];
-    if (di === 0 && d.getMonth() !== lastM) { lastM = d.getMonth(); const t = el('text', { x: x0 + wi * (cs + gap), y: 10 }, s); t.textContent = d.toLocaleString('en', { month: 'short' }); }
-    if (d < new Date(a + 'T00:00:00')) continue;
-    const w_ = gs ? gs.filter(g => g.result === 'win').length : 0, l_ = gs ? gs.length - w_ : 0;
-    const col = !gs ? 'none' : w_ > l_ ? '#00ff88' : w_ < l_ ? '#445544' : '#ffaa00';
-    const r = el('rect', { x: x0 + wi * (cs + gap), y: y0 + di * (cs + gap), width: cs, height: cs, fill: col, stroke: gs ? col : '#1e1e00', style: gs ? 'cursor:pointer' : '' }, s);
-    el('title', {}, r).textContent = k + (gs ? ' · ' + gs.length + ' games · ' + w_ + 'W ' + l_ + 'L' : ' · no games');
-    if (gs) r.onclick = () => { if (sel) sel.setAttribute('stroke', sel.getAttribute('fill')); sel = r; r.setAttribute('stroke', '#e8e000');
-      const box = $('day'); box.replaceChildren(mk('div', 'lbl', k + ' · ' + w_ + 'W ' + l_ + 'L'));
-      gs.forEach(g => { const row = mk('div', '', g.date.slice(11) + '  ' + g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + g.min + ' min · ');
-        const rs = mk('span', g.result === 'win' ? '' : 'dim', g.result); if (g.result === 'win') rs.style.color = 'var(--green)'; row.append(rs); box.append(row); }); };
-  }
-})();
-(function strip() {
-  const s = $('strip'), w = 840, mid = 85, n = G.length, bw = w / n;
-  const d = G.map(g => g.me.army - g.opp.army), m = Math.max.apply(null, d.map(Math.abs)) || 1;
-  el('line', { x1: 0, x2: w, y1: mid, y2: mid, stroke: '#1e1e00' }, s);
-  G.forEach((g, i) => { const h = Math.abs(d[i]) / m * 70, y = d[i] >= 0 ? mid - h : mid;
-    const r = el('rect', { x: i * bw + 2, y: y, width: bw - 4, height: Math.max(h, 1), fill: g.result === 'win' ? '#00ff88' : '#445544' }, s);
-    el('title', {}, r).textContent = g.date.slice(0, 10) + ' · ' + g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + g.min + ' min · ' + g.result + ' · army ' + g.me.army + ' v ' + g.opp.army; });
-  [0, n - 1].forEach(i => { const t = el('text', { x: i ? w : 0, y: 165, 'text-anchor': i ? 'end' : 'start' }, s); t.textContent = G[i].date.slice(0, 10); });
-})();
-(function scatter() {
-  const s = $('sc'), L = 36, R = 830, T = 10, B = 190, xm = Math.max.apply(null, G.map(g => g.min)) + 2;
-  const d = G.map(g => g.me.army - g.opp.army), dm = Math.max.apply(null, d.map(Math.abs)) + 10;
-  const X = v => L + v / xm * (R - L), Y = v => (T + B) / 2 - v / dm * ((B - T) / 2);
-  el('line', { x1: L, x2: R, y1: Y(0), y2: Y(0), stroke: '#1e1e00' }, s);
-  el('line', { x1: L, x2: L, y1: T, y2: B, stroke: '#1e1e00' }, s);
-  [0, 20, 40, 60].forEach(v => { const t = el('text', { x: X(v), y: 205, 'text-anchor': 'middle' }, s); t.textContent = v + 'm'; });
-  [-100, 0, 100].forEach(v => { if (Math.abs(v) < dm) { const t = el('text', { x: L - 4, y: Y(v) + 3, 'text-anchor': 'end' }, s); t.textContent = v; } });
-  G.forEach((g, i) => { const c = el('circle', { cx: X(g.min), cy: Y(d[i]), r: 4, fill: g.result === 'win' ? '#00ff88' : 'none', stroke: g.result === 'win' ? '#00ff88' : '#445544' }, s);
-    el('title', {}, c).textContent = g.date.slice(0, 10) + ' · ' + g.me.civ + ' · ' + g.min + ' min · ' + g.result; });
-})();
-const tabs = $('tabs'); let cur = 0;
-function show(i) {
-  cur = i; [].forEach.call(tabs.children, (b, j) => b.classList.toggle('on', j === i));
-  const v = D.voices[i], box = $('voice'); box.replaceChildren();
-  box.append(mk('div', 'lbl', v.persona), mk('h1', '', v.headline), mk('p', 'dek', v.dek));
-  v.sections.forEach(sec => {
-    const s = mk('section', 's'); s.append(mk('h2', '', sec.title));
-    if (sec.stat) { const st = mk('div', 'stat'); st.append(mk('span', '', sec.stat.label), mk('span', 'v', sec.stat.value)); s.append(st); }
-    sec.body.split(/\n\n+/).forEach(p => s.append(mk('p', '', p)));
-    if (sec.table) { const t = mk('table'); const h = mk('tr'); sec.table.cols.forEach(c => h.append(mk('th', '', c))); t.append(h);
-      sec.table.rows.forEach(r => { const tr = mk('tr'); r.forEach(c => tr.append(mk('td', '', c))); t.append(tr); }); s.append(t); }
-    box.append(s); });
-  const c = mk('ul', 'cav'); v.caveats.forEach(x => c.append(mk('li', '', x))); box.append(mk('h2', '', 'Caveats'), c);
+const el = (n, a, p, text) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (p) p.append(e); return e; };
+const C = { win: '#00ff88', level: '#ffaa00', loss: '#7d8a76', grid: '#1e1e00', axis: '#3a3a14', me: '#ff6600', opp: '#00cccc', cur: '#e8e000', card: '#101008', dim: '#445544', text: '#ccccaa' };
+const NAMES = { rm: 'Random Map 1v1', ew: 'Empire Wars 1v1' };
+D.games.forEach(g => { g.mode = g.mode || 'rm'; g.win = g.result === 'win'; });
+let mode = 'rm', G = [], who = 'me', tab = 0;
+const wins = a => a.filter(g => g.win).length, wl = a => wins(a) + '–' + (a.length - wins(a));
+const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length ? s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 : 0; };
+const nice = d => new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const line = g => g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + Math.round(g.min) + ' min';
+const told = g => (g.win ? '✓ won' : '✕ lost');
+const tone = a => { const w = wins(a), l = a.length - w; return w > l ? C.win : w < l ? null : C.level; };   // null = hollow: more losses
+
+// ---- one tooltip for every mark
+const tip = $('tip');
+function hover(node, head, rows) {
+  const on = e => {
+    tip.replaceChildren(mk('b', '', head)); rows.forEach(r => tip.append(mk('div', '', r))); tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(4, Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
+    tip.style.top = (e.clientY + 16 + h > innerHeight ? e.clientY - h - 12 : e.clientY + 16) + 'px';
+  };
+  node.addEventListener('pointermove', on); node.addEventListener('pointerdown', on);
+  node.addEventListener('pointerleave', () => { tip.hidden = true; });
 }
-D.voices.forEach((v, i) => { const b = mk('button', '', v.persona); b.type = 'button'; b.onclick = () => show(i); tabs.append(b); });
-show(0);
+addEventListener('scroll', () => { tip.hidden = true; }, true);
+const svg = (box, h, label, minW) => { box.replaceChildren(); const w = Math.max(minW || 0, box.clientWidth || 300); return [el('svg', { width: w, height: h, role: 'img', 'aria-label': label }, box), w]; };
+const mark = (s, x, y, r, win) => el('circle', { cx: x, cy: y, r: r, fill: win ? C.win : C.card, stroke: win ? C.card : C.loss, 'stroke-width': 1.5 }, s);
+const block = (s, x, y, w, h, win) => h > 0 && el('rect', win ? { x: x, y: y, width: w, height: h, fill: C.win } : { x: x + .5, y: y + .5, width: Math.max(.5, w - 1), height: Math.max(.5, h - 1), fill: C.card, stroke: C.loss }, s);
+
+// ---- the year: days, then games and hours for each week on the same columns
+function year() {
+  const all = D.games, iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const end = new Date(all[all.length - 1].date.slice(0, 10) + 'T12:00:00'), start = new Date(end);
+  start.setDate(start.getDate() - 7 * 51 - (end.getDay() + 6) % 7);
+  const by = {}; G.forEach(g => { (by[g.date.slice(0, 10)] = by[g.date.slice(0, 10)] || []).push(g); });
+  const [s, w] = svg($('year'), 316, 'Days played over the year, with games and hours for each week', 780);
+  const x0 = 46, step = (w - x0 - 4) / 52, cs = step - 3, y0 = 18, ch = 17, weeks = Array.from({ length: 52 }, () => []); let lastM = -1;
+  ['Mon', 'Wed', 'Fri', 'Sun'].forEach((t, i) => el('text', { x: 0, y: y0 + i * 2 * ch + 11 }, s, t));
+  for (let i = 0, d = new Date(start); d <= end; i++, d.setDate(d.getDate() + 1)) {
+    const wi = Math.floor(i / 7), di = i % 7, k = iso(d), gs = by[k], x = x0 + wi * step, y = y0 + di * ch;
+    if (di === 0 && d.getMonth() !== lastM) { lastM = d.getMonth(); el('text', { x: x, y: 10 }, s, d.toLocaleString('en', { month: 'short' })); }
+    if (gs) weeks[wi].push(...gs);
+    const c = gs && tone(gs), r = el('rect', { x: x, y: y, width: cs, height: ch - 3, fill: gs ? c || C.card : 'none', stroke: gs ? c || C.loss : C.grid }, s);
+    if (!gs) continue;
+    el('text', { x: x + cs / 2, y: y + 11, 'text-anchor': 'middle', style: 'pointer-events:none;fill:' + (c ? '#000000' : C.text) }, s, gs.length);
+    r.style.cursor = 'pointer';
+    hover(r, nice(k) + ' · ' + gs.length + (gs.length > 1 ? ' games · ' : ' game · ') + wl(gs), gs.map(g => told(g).slice(0, 2) + line(g)));
+    r.onclick = () => $('day').replaceChildren(mk('p', 'sub', nice(k) + ' · ' + wl(gs)), ...gs.map(g => mk('div', '', g.date.slice(11) + ' ' + told(g) + ' · ' + line(g))));
+  }
+  const hours = a => a.reduce((t, g) => t + g.min, 0) / 60;
+  const panel = (top, h, name, val, show) => {
+    const m = Math.max(...weeks.map(val)) || 1, best = weeks.findIndex(a => val(a) === m);
+    el('text', { x: 0, y: top + 10 }, s, name); el('text', { x: 0, y: top + 22 }, s, 'a week'); el('line', { x1: x0, x2: w - 4, y1: top + h, y2: top + h, stroke: C.axis }, s);
+    weeks.forEach((a, i) => {
+      if (!a.length) return;
+      const x = x0 + i * step, full = val(a) / m * (h - 14), won = val(a.filter(g => g.win)) / m * (h - 14);
+      if (won) block(s, x, top + h - won, cs, won, true);
+      if (full - won > .5) block(s, x, top + h - full, cs, full - won - (won ? 2 : 0), false);
+      if (i === best) el('text', { x: x + cs / 2, y: top + h - full - 4, 'text-anchor': 'middle', class: 'hi' }, s, show(val(a)));
+      const d = new Date(start); d.setDate(d.getDate() + i * 7);
+      hover(el('rect', { x: x - 1, y: top, width: step, height: h, fill: 'transparent' }, s), 'Week of ' + nice(iso(d)),
+        [a.length + (a.length > 1 ? ' games · ' : ' game · ') + wl(a), hours(a).toFixed(1) + ' hours · median game ' + Math.round(med(a.map(g => g.min))) + ' min']);
+    });
+  };
+  panel(148, 74, 'games', a => a.length, v => v); panel(234, 74, 'hours', hours, v => v.toFixed(1));
+}
+
+// ---- rating, game by game, with each game's length under it
+const ticks = (lo, hi, n) => { const st = [5, 10, 20, 25, 50, 100, 200].find(k => (hi - lo) / k <= n) || 500, o = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) o.push(v); return o; };
+function elo() {
+  const past = D.history.filter(h => h.mode === mode).map(h => ({ r: h.rating, date: h.date })), now = G.filter(g => g.me.rating).map(g => ({ g, r: g.me.rating, date: g.date }));
+  const A = past.concat(now), np = past.length;
+  $('eloNote').textContent = now.length ? 'each step is one recorded game, not one day · the rating is the one brought in, so the latest result is not in the line yet' : '';
+  if (now.length < 2) { $('elo').replaceChildren(mk('p', 'sub', 'No ratings in these replays.')); return; }
+  const [s, w] = svg($('elo'), 330, 'Rating before each game in date order, and the length of each game', 640), L = 46, R = w - 14, T = 20, B = 206, LT = 240, LB = 304;
+  const lo = Math.min(...A.map(a => a.r)) - 12, hi = Math.max(...A.map(a => a.r)) + 12, gap = (R - L - 12) / (A.length - 1), X = i => L + 6 + i * gap, Y = v => B - (v - lo) / (hi - lo) * (B - T);
+  ticks(lo, hi, 5).forEach(v => { el('line', { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: C.grid }, s); el('text', { x: L - 6, y: Y(v) + 3, 'text-anchor': 'end' }, s, v); });
+  const path = (a, off) => a.map((p, i) => (i ? 'L' : 'M') + X(i + off).toFixed(1) + ' ' + Y(p.r).toFixed(1)).join('');
+  if (np) {
+    el('path', { d: path(A.slice(0, np + 1), 0), fill: 'none', stroke: C.loss, 'stroke-width': 1.5 }, s);
+    const sx = (X(np - 1) + X(np)) / 2; el('line', { x1: sx, x2: sx, y1: 4, y2: LB, stroke: C.axis }, s);
+    el('text', { x: sx - 6, y: 12, 'text-anchor': 'end' }, s, 'earlier'); el('text', { x: sx + 6, y: 12, class: 'hi' }, s, 'this year');
+  }
+  el('path', { d: path(now, np), fill: 'none', stroke: C.me, 'stroke-width': 2, 'stroke-linejoin': 'round' }, s);
+  const mm = Math.max(...now.map(a => a.g.min)), LY = v => LB - v / mm * (LB - LT), bw = Math.min(12, Math.max(2, gap - 2));
+  el('text', { x: 0, y: LT - 10 }, s, 'game length, min'); el('line', { x1: L, x2: R, y1: LB, y2: LB, stroke: C.axis }, s);
+  [30, 60, 90].filter(v => v < mm).forEach(v => { el('line', { x1: L, x2: R, y1: LY(v), y2: LY(v), stroke: C.grid }, s); el('text', { x: L - 6, y: LY(v) + 3, 'text-anchor': 'end' }, s, v); });
+  let lm = '', lx = -99;
+  A.forEach((a, i) => {
+    const m = new Date(a.date.slice(0, 10) + 'T12:00:00').toLocaleString('en', { month: 'short' }) + ' ' + a.date.slice(2, 4);
+    if (m !== lm) { lm = m; if (X(i) - lx > 48 && X(i) < R - 30) { lx = X(i); el('text', { x: X(i), y: LB + 17 }, s, m); el('line', { x1: X(i), x2: X(i), y1: LB, y2: LB + 5, stroke: C.axis }, s); } }
+    if (a.g) { block(s, X(i) - bw / 2, LY(a.g.min), bw, LB - LY(a.g.min), a.g.win); mark(s, X(i), Y(a.r), 4, a.g.win); }
+  });
+  const rs = now.map(a => a.r), iLo = np + rs.indexOf(Math.min(...rs)), iHi = np + rs.indexOf(Math.max(...rs)), iN = A.length - 1;
+  const lab = (i, dy) => el('text', { x: Math.min(R - 12, Math.max(L + 14, X(i))), y: Y(A[i].r) + dy, 'text-anchor': 'middle', class: 'hi' }, s, A[i].r);
+  lab(iLo, 18); lab(iHi, -10); if (X(iN) - X(iHi) > 34 && X(iN) - X(iLo) > 34) lab(iN, A[iN - 1].r > A[iN].r ? 18 : -10);
+  const cur = el('line', { y1: T, y2: LB, stroke: C.cur, visibility: 'hidden', style: 'pointer-events:none' }, s);
+  A.forEach((a, i) => {
+    const hit = el('rect', { x: X(i) - gap / 2, y: T, width: gap, height: LB - T, fill: 'transparent' }, s);
+    hover(hit, a.r + ' going in · ' + nice(a.date) + ' ' + a.date.slice(0, 4), a.g ? [told(a.g) + (a.g.opp.rating ? ' against ' + a.g.opp.rating : ''), line(a.g)] : ['before this year’s games']);
+    hit.addEventListener('pointerenter', () => { cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); cur.setAttribute('visibility', 'visible'); });
+    hit.addEventListener('pointerleave', () => cur.setAttribute('visibility', 'hidden'));
+  });
+}
+
+// ---- civs across, maps down
+function matrix() {
+  const count = f => { const m = {}; G.forEach(g => { (m[f(g)] = m[f(g)] || []).push(g); }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])); };
+  const cs = count(g => g[who].civ), ms = count(g => g.map), x0 = 112, tot = 48, top = 84, ch = 24;
+  const [s, w] = svg($('matrix'), top + (ms.length + 1) * ch + 10, 'Wins and losses for each civilisation on each map', x0 + tot + cs.length * 27 + 34), cw = Math.min(60, (w - x0 - tot - 34) / cs.length);
+  const cell = (x, y, a, head, wd) => {
+    const c = tone(a), r = el('rect', { x: x + 1, y: y + 1, width: wd - 3, height: ch - 3, fill: c || C.card, stroke: c || C.loss }, s);
+    el('text', { x: x + wd / 2 - .5, y: y + 15, 'text-anchor': 'middle', style: 'pointer-events:none;fill:' + (c ? '#000000' : C.text) }, s, wl(a));
+    hover(r, head + ' · ' + wl(a), a.slice(0, 8).map(g => told(g).slice(0, 2) + nice(g.date) + ' ' + line(g)).concat(a.length > 8 ? ['and ' + (a.length - 8) + ' more'] : []));
+  };
+  cs.forEach(([c, a], i) => el('text', { transform: 'translate(' + (x0 + tot + i * cw + cw / 2 + 3) + ' ' + (top - 6) + ') rotate(-55)', class: a.length > 1 ? 'hi' : '' }, s, c));
+  el('text', { x: 0, y: top + 15, class: 'hi' }, s, 'all maps'); el('text', { x: x0 + 2, y: top - 6, class: 'hi' }, s, 'all civs'); cell(x0, top, G, 'Every game', tot - 4);
+  cs.forEach(([c, a], i) => cell(x0 + tot + i * cw, top, a, c, cw));
+  el('line', { x1: 0, x2: x0 + tot + cs.length * cw, y1: top + ch + 3, y2: top + ch + 3, stroke: C.axis }, s);
+  ms.forEach(([m, a], j) => {
+    const y = top + (j + 1) * ch + 6; el('text', { x: 0, y: y + 15, class: a.length > 1 ? 'hi' : '' }, s, m); cell(x0, y, a, m, tot - 4);
+    cs.forEach(([c], i) => { const x = x0 + tot + i * cw, b = a.filter(g => g[who].civ === c);
+      if (b.length) cell(x, y, b, c + ' on ' + m, cw); else el('rect', { x: x + cw / 2 - 1, y: y + ch / 2 - 1, width: 2, height: 2, fill: C.axis }, s); });
+  });
+}
+
+// ---- charts a reading can ask for, always drawn from the games on this page: chart: {type, ...} in voices.json
+const GROUPS = {
+  army: ['army queued', g => g.min < 20 ? null : g.me.army > g.opp.army ? 'more than theirs' : 'same or fewer', ['more than theirs', 'same or fewer']],
+  length: ['game length', g => g.min < 15 ? 'under 15 min' : g.min < 30 ? '15 to 30' : g.min < 45 ? '30 to 45' : g.min < 60 ? '45 to 60' : 'over an hour', ['under 15 min', '15 to 30', '30 to 45', '45 to 60', 'over an hour']],
+  castle: ['Castle Age', g => { const a = g.me.ages.C, b = g.opp.ages.C; return !a || !b || a === b ? null : a < b ? 'there first' : 'there second'; }, ['there first', 'there second']],
+  apm: ['commands a minute', g => g.me.apm > g.opp.apm ? 'more than theirs' : 'fewer', ['more than theirs', 'fewer']],
+  session: ['game of the day', g => { const n = 1 + D.games.filter(h => h.date.slice(0, 10) === g.date.slice(0, 10) && h.date < g.date).length; return n < 3 ? 'first or second' : n < 5 ? 'third or fourth' : 'fifth or later'; }, ['first or second', 'third or fourth', 'fifth or later']],
+  rating: ['opponent rating', g => { if (!g.opp.rating || !g.me.rating) return null; const d = g.opp.rating - g.me.rating; return d > 15 ? 'over 15 higher' : d < -15 ? 'over 15 lower' : 'within 15'; }, ['over 15 higher', 'within 15', 'over 15 lower']],
+  map: ['map', g => ['Arabia', 'MegaRandom'].includes(g.map) ? g.map : 'everything else', ['Arabia', 'MegaRandom', 'everything else']],
+};
+const wilson = (k, n) => { const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - h, c + h]; };
+const CHARTS = {
+  // {group: name or [names]}: share of games won in each group, with the range the true rate could sit in (95% Wilson)
+  rate(box, o, A) {
+    const names = [].concat(o.group), rows = [], many = names.length > 1, rh = 24, hh = many ? 20 : 0;
+    names.forEach(k => { const [n, f, order] = GROUPS[k]; order.forEach(b => { const a = A.filter(g => f(g) === b); if (a.length) rows.push([n, b, a]); }); });
+    const H = rows.length * rh + new Set(rows.map(r => r[0])).size * hh, [s, w] = svg(box, H + 20, 'Share of games won by group', 300), L = 116, R = w - 48, X = v => L + v * (R - L); let y = 0, last = '';
+    [0, .5, 1].forEach(v => { el('line', { x1: X(v), x2: X(v), y1: 0, y2: H, stroke: v === .5 ? C.axis : C.grid }, s); el('text', { x: X(v), y: H + 14, 'text-anchor': 'middle' }, s, v * 100 + '%'); });
+    rows.forEach(([n, b, a]) => {
+      if (many && n !== last) { el('text', { x: 0, y: y + 14 }, s, n); y += hh; last = n; }
+      const p = wins(a) / a.length, [l, h] = wilson(wins(a), a.length), cy = y + rh / 2;
+      el('text', { x: 0, y: cy + 3, class: 'hi' }, s, b); el('line', { x1: X(l), x2: X(h), y1: cy, y2: cy, stroke: C.loss, 'stroke-width': 2 }, s);
+      el('circle', { cx: X(p), cy: cy, r: 5, fill: C.me, stroke: C.card, 'stroke-width': 2 }, s); el('text', { x: w, y: cy + 3, 'text-anchor': 'end', class: 'hi' }, s, wl(a));
+      hover(el('rect', { x: 0, y: y, width: w, height: rh, fill: 'transparent' }, s), b + ' · ' + wl(a), [Math.round(p * 100) + '% won', 'true rate plausibly ' + Math.round(l * 100) + '% to ' + Math.round(h * 100) + '%']); y += rh;
+    });
+  },
+  // {from, to}: rating across a stretch of days, one mark a game
+  run(box, o, A) {
+    const a = A.filter(g => g.date.slice(0, 10) >= o.from && g.date.slice(0, 10) <= o.to && g.me.rating), [s, w] = svg(box, 170, 'Rating from ' + o.from + ' to ' + o.to, Math.max(300, a.length * 22)), L = 36, R = w - 14, T = 14, B = 134;
+    const lo = Math.min(...a.map(g => g.me.rating)) - 5, hi = Math.max(...a.map(g => g.me.rating)) + 5, X = i => L + 8 + i * (R - L - 16) / Math.max(1, a.length - 1), Y = v => B - (v - lo) / (hi - lo) * (B - T);
+    ticks(lo, hi, 4).forEach(v => { el('line', { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: C.grid }, s); el('text', { x: L - 6, y: Y(v) + 3, 'text-anchor': 'end' }, s, v); });
+    let ld = '', lx = -99;
+    a.forEach((g, i) => { const d = nice(g.date); if (d === ld) return; ld = d; const x = i ? (X(i) + X(i - 1)) / 2 : L;
+      if (i) el('line', { x1: x, x2: x, y1: T, y2: B + 6, stroke: C.axis }, s);
+      if (x - lx > 44 && x < w - 40) { el('text', { x: x + 3, y: B + 22 }, s, d); lx = x; } });
+    el('path', { d: a.map((g, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(g.me.rating)).join(''), fill: 'none', stroke: C.me, 'stroke-width': 2 }, s);
+    a.forEach((g, i) => { mark(s, X(i), Y(g.me.rating), 5, g.win); hover(el('circle', { cx: X(i), cy: Y(g.me.rating), r: 12, fill: 'transparent' }, s), told(g) + ' from ' + g.me.rating, [nice(g.date) + ' ' + g.date.slice(11), line(g)]); });
+  },
+  // army queued a minute minus the opponent's, against game length
+  gap(box, o, A) {
+    const [s, w] = svg(box, 260, 'Army queued a minute minus the opponent’s, against game length', 300), L = 40, R = w - 10, T = 14, B = 226, d = A.map(g => (g.me.army - g.opp.army) / g.min), hi = Math.max(0, ...d) + .6, lo = Math.min(0, ...d) - .6, xm = Math.max(...A.map(g => g.min)) + 3;
+    const X = v => L + v / xm * (R - L), Y = v => B - (v - lo) / (hi - lo) * (B - T);
+    [-6, -4, -2, 0, 2, 4, 6, 8, 10].filter(v => v > lo && v < hi).forEach(v => { el('line', { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: v ? C.grid : C.axis }, s); el('text', { x: L - 6, y: Y(v) + 3, 'text-anchor': 'end' }, s, v > 0 ? '+' + v : v); });
+    [0, 20, 40, 60, 80].filter(v => v < xm).forEach(v => el('text', { x: X(v), y: B + 18, 'text-anchor': 'middle' }, s, v)); el('text', { x: R, y: B + 30, 'text-anchor': 'end' }, s, 'game length, min');
+    el('text', { x: L + 6, y: T }, s, '▲ more army a minute than theirs'); el('text', { x: L + 6, y: B - 2 }, s, '▼ less');
+    A.forEach((g, i) => { mark(s, X(g.min), Y(d[i]), 5, g.win); hover(el('circle', { cx: X(g.min), cy: Y(d[i]), r: 10, fill: 'transparent' }, s), told(g) + ' · army ' + g.me.army + ' v ' + g.opp.army, [nice(g.date), line(g)]); });
+  },
+  // {metric: army|apm, min}: median of one number in wins and in losses, mine against theirs
+  pair(box, o, A) {
+    const [name, f] = { army: ['army queued a minute', (g, x) => x.army / g.min], apm: ['commands a minute', (g, x) => x.apm] }[o.metric], a = A.filter(g => g.min >= (o.min || 0));
+    const rows = [['in wins', a.filter(g => g.win)], ['in losses', a.filter(g => !g.win)]].filter(r => r[1].length).map(([n, b]) => [n, b.length, med(b.map(g => f(g, g.me))), med(b.map(g => f(g, g.opp)))]);
+    const m = Math.max(...rows.flatMap(r => [r[2], r[3]])), [s, w] = svg(box, rows.length * 58, 'Median ' + name + ' in wins and losses', 300), L = 74, R = w - 40, show = x => x >= 20 ? Math.round(x) : x.toFixed(1);
+    rows.forEach((r, i) => { const y = i * 58 + 4; el('text', { x: 0, y: y + 16, class: 'hi' }, s, r[0]); el('text', { x: 0, y: y + 30 }, s, r[1] + ' games');
+      [[r[2], C.me, D.player], [r[3], C.opp, 'opponent']].forEach(([q, c, n], j) => { const bw = Math.max(1, q / m * (R - L)), by = y + 2 + j * 20; el('rect', { x: L, y: by, width: bw, height: 16, fill: c }, s); el('text', { x: L + bw + 6, y: by + 12, class: 'hi' }, s, show(q));
+        hover(el('rect', { x: L, y: by - 2, width: R - L + 40, height: 20, fill: 'transparent' }, s), n + ' · ' + show(q), ['median ' + name + ' ' + r[0]]); }); });
+    const k = mk('div', 'key'); [[C.me, D.player], [C.opp, 'opponent'], [null, 'median ' + name]].forEach(([c, n]) => { const e = mk('span'); if (c) { const i = mk('i'); i.style.background = c; e.append(i); } e.append(n); k.append(e); }); box.append(k);
+  },
+  // {n}: the longest games
+  longest(box, o, A) {
+    const a = A.slice().sort((x, y) => y.min - x.min).slice(0, o.n || 6), [s, w] = svg(box, a.length * 32, 'The longest games', 300), m = a[0].min;
+    a.forEach((g, i) => { const y = i * 32, bw = g.min / m * (w - 40); el('text', { x: 0, y: y + 11, class: 'hi' }, s, nice(g.date) + ' · ' + g.me.civ + ' v ' + g.opp.civ + (w > 380 ? ' · ' + g.map : '')); block(s, 0, y + 15, bw, 9, g.win); el('text', { x: bw + 6, y: y + 24, class: 'hi' }, s, Math.round(g.min) + 'm');
+      hover(el('rect', { x: 0, y: y, width: w, height: 32, fill: 'transparent' }, s), told(g), [line(g), 'army queued ' + g.me.army + ' v ' + g.opp.army]); });
+  },
+};
+
+// ---- the readings
+function voice() {
+  const V = D.voices.filter(v => (v.mode || 'rm') === mode), tabs = $('tabs'), box = $('voice'), v = V[tab];
+  tabs.replaceChildren(); tabs.hidden = V.length < 2; $('readH').textContent = V.length > 1 ? 'Read ' + (['', '', 'two', 'three', 'four'][V.length] || V.length) + ' ways' : 'In short';
+  V.forEach((x, i) => { const b = mk('button', i === tab ? 'on' : '', x.persona); b.type = 'button'; b.setAttribute('aria-pressed', i === tab); b.onclick = () => { tab = i; voice(); [...$('tabs').children][i].focus(); }; tabs.append(b); });
+  box.replaceChildren(); if (!v) { box.append(mk('p', 'sub', 'Nothing written for this ladder yet.')); return; }
+  const f = mk('div', 'finds'); box.append(mk('p', 'lead', v.headline), mk('p', 'sub', v.dek), f);
+  v.sections.forEach(sec => {
+    const c = mk('section', 'card' + (sec.wide ? ' wide' : '')); c.append(mk('h3', '', sec.title)); f.append(c);
+    if (sec.chart && CHARTS[sec.chart.type]) { const p = mk('div', 'plot'); c.append(p); CHARTS[sec.chart.type](p, sec.chart, G); }
+    sec.body.split(/\n\n+/).forEach(t => c.append(mk('p', '', t)));
+  });
+  const c = mk('ul', 'cav'); v.caveats.forEach(x => c.append(mk('li', '', x))); box.append(c);
+}
+
+function table() {
+  const t = $('table'), row = (tag, a) => { const r = mk('tr'); a.forEach(x => r.append(mk(tag, '', x))); t.append(r); }; t.replaceChildren();
+  row('th', ['date', 'result', 'civ', 'against', 'map', 'min', 'rating', 'theirs', 'army', 'theirs', 'villagers', 'theirs']);
+  G.slice().reverse().forEach(g => row('td', [g.date, g.result, g.me.civ, g.opp.civ, g.map, g.min, g.me.rating || '–', g.opp.rating || '–', g.me.army, g.opp.army, g.me.vil, g.opp.vil]));
+}
+
+function draw() {
+  G = D.games.filter(g => g.mode === mode);
+  const r = G.map(g => g.me.rating).filter(Boolean), last = G[G.length - 1];
+  $('kpis').replaceChildren(...[[wl(G), 'won–lost in ' + G.length + ' games'], [Math.round(G.reduce((s, g) => s + g.min, 0) / 60) + ' h', 'of game time · median ' + Math.round(med(G.map(g => g.min))) + ' min'],
+    [last.me.rating || '–', 'rating into the latest game, which was ' + (last.win ? 'won' : 'lost')], [r.length ? Math.min(...r) + ' to ' + Math.max(...r) : '–', 'lowest and highest this year']].map(k => { const c = mk('div', 'card'); c.append(mk('b', '', k[0]), mk('span', '', k[1])); return c; }));
+  [['modes', mode], ['who', who]].forEach(([id, v]) => [...$(id).children].forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }));
+  $('day').replaceChildren(); year(); elo(); matrix(); voice(); table();
+  ['year', 'elo'].forEach(id => { $(id).scrollLeft = 1e4; });          // narrow screens: start at the latest games
+}
+const pick = (host, v, text, go) => { const b = mk('button', '', text); b.type = 'button'; b.dataset.v = v; b.onclick = () => { go(v); draw(); }; $(host).append(b); };
+Object.keys(NAMES).forEach(m => { const n = D.games.filter(g => g.mode === m).length; if (n) pick('modes', m, NAMES[m] + ' · ' + n, v => { mode = v; tab = 0; }); });
+if (!D.games.some(g => g.mode === mode)) mode = D.games[0].mode;
+[['me', D.player + '’s civ'], ['opp', 'opponent’s civ']].forEach(([k, n]) => pick('who', k, n, v => { who = v; }));
+$('h1').textContent = D.player + ': a year of 1v1';
+$('dek').textContent = nice(D.games[0].date) + ' to ' + nice(D.games[D.games.length - 1].date) + ' ' + D.games[D.games.length - 1].date.slice(0, 4) + ' · every recorded 1v1 with a result';
+
+const open_ = on => { $('gate').hidden = on; $('report').hidden = !on; if (on) draw(); };
+$('reveal').onclick = () => open_(true);
+const st = (() => { try { return JSON.parse(localStorage.getItem('hk-spoilers')); } catch (e) { return null; } })(), q = new URLSearchParams(location.search).get('spoilers');
+open_(q ? q === 'show' : !!st && st.mode === 'show');
+let lw = innerWidth; addEventListener('resize', () => { if (innerWidth !== lw && !$('report').hidden) { lw = innerWidth; draw(); } });
 </script>
 </body>
 </html>

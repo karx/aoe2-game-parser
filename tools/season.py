@@ -6,11 +6,13 @@
   python tools/season.py check                             # the rules every players/<handle>/index.html must pass
 
 Where the games come from: the library's data folders (data/local, data/matches, data/showcase) under --root,
-newest data wins. Run tools/analyze.py --all first. Result means who resigned. Opponents are never written
+published copies first, the local one when only it has ratings. Run tools/analyze.py --all first. Result means who resigned. Opponents are never written
 to the report: only civilisation, map, length and the queue/age/APM numbers the replay holds.
 
 voices.json (next to season.json) is a list of three or more {persona, headline, dek, sections[], caveats[]}.
-Write them yourself or have an analyst (human or model) work from season.json alone. See
+A section is {title, body, wide?, chart?}; chart is {type: rate|run|gap|pair|longest, ...}, see CHARTS in
+season_template.html: it is drawn from the games, so a figure cannot drift from the data. A voice may carry
+mode: "rm" (the default) or "ew" (Empire Wars). Write them yourself or have an analyst (human or model) work from season.json alone. See
 skill/aoe2-hawkeye-report/SKILL.md. Standard library only.
 """
 import argparse, glob, html, json, os, re, sys, time
@@ -38,26 +40,36 @@ def fmt_ages(m, n):
     return {a['age'][0]: round(a['t'] / 60000, 1) for a in m['ages'] if a['p'] == n}
 
 
+CHARTS = ('rate', 'run', 'gap', 'pair', 'longest')          # what season_template.html can draw
+MODES = {3: 'rm', 13: 'ew'}                               # ladder id -> the report's two views
+
+
+def rating(m, p):
+    """The rating this player brought into the game (None: not in the replay, or parsed before ratings were kept)."""
+    return next((x['rating'] for x in (m.get('ladder') or {}).get('players', []) if x['n'] == p['n']), None)
+
+
 def side(m, p):
     ev = [x for x in m['events'] if x['p'] == p['n']]
     q = lambda c: sum(x.get('n', 1) for x in ev if x['k'] == 'DE_QUEUE' and x.get('c') == c)
     return {'civ': p['civ'], 'vil': q('vil'), 'army': q('mil'), 'apm': round(len(ev) / (m['duration'] / 60000), 1),
-            'ages': fmt_ages(m, p['n'])}
+            'ages': fmt_ages(m, p['n']), 'rating': rating(m, p)}
 
 
 def collect(a):
     root = os.path.abspath(a.root)
     want = a.player.lower()
-    games, seen, skipped = [], set(), {'team': 0, 'no result': 0, 'old': 0}
+    games, history, seen, skipped = [], [], set(), {'team': 0, 'no result': 0, 'old': 0}
     cutoff = time.strftime('%Y-%m-%d', time.localtime(time.time() - a.days * 86400)) if a.days else ''
     for e in L.entries(root=root):
         mine = [p for p in e['players'] if (p['name'] or '').lower() == want or (a.profile and p.get('profile_id') == a.profile)]
         if not mine:
             continue
-        if cutoff and e['date'][:10] < cutoff:
-            skipped['old'] += 1
-            continue
+        old = bool(cutoff and e['date'][:10] < cutoff)
         m = L.load(os.path.join(root, e['path']))
+        fresh = L.match_path('local', e['slug'], root)               # a published copy can predate ratings and fixes
+        if not m.get('ladder') and os.path.exists(fresh):
+            m = L.load(fresh)
         if len(m['players']) != 2:
             skipped['team'] += 1
             continue
@@ -70,21 +82,31 @@ def collect(a):
         if key in seen:
             continue
         seen.add(key)
-        games.append({'date': e['date'], 'map': m['map']['name'], 'min': round(m['duration'] / 60000, 1),
+        mode = MODES.get((m.get('ladder') or {}).get('id'), 'rm')
+        if old:                                                      # before the season: only the rating line uses it
+            skipped['old'] += 1
+            if rating(m, me):
+                history.append({'date': e['date'], 'mode': mode, 'rating': rating(m, me)})
+            continue
+        games.append({'date': e['date'], 'mode': mode, 'map': m['map']['name'], 'min': round(m['duration'] / 60000, 1),
                       'result': 'loss' if m['resign'][0]['p'] == me['n'] else 'win',
                       'me': side(m, me), 'opp': side(m, opp)})
     if not games:
         die(f'no 1v1 games with a result for "{a.player}" under {root}. Run tools/analyze.py --all first.')
     games.sort(key=lambda g: g['date'])
+    history.sort(key=lambda g: g['date'])
     handle = a.handle or re.sub(r'[^a-z0-9_-]+', '', want)
     if not HANDLE.match(handle):
         die(f'handle "{handle}" must be 2-32 characters of a-z, 0-9, _ or -; pass --handle')
     folder = os.path.join(PLAYERS, handle)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'season.json'), 'w', encoding='utf-8') as fh:
-        json.dump({'handle': handle, 'player': a.player, 'games': games}, fh, ensure_ascii=False, indent=1)
+        json.dump({'handle': handle, 'player': a.player, 'history': history, 'games': games}, fh, ensure_ascii=False, indent=1)
         fh.write('\n')
     w = sum(g['result'] == 'win' for g in games)
+    unrated = sum(g['me']['rating'] is None for g in games)
+    if unrated:
+        print(f'{unrated} games carry no rating: re-parse them with tools/analyze.py --all --force')
     print(f'{len(games)} games ({w}W/{len(games) - w}L), {games[0]["date"][:10]} to {games[-1]["date"][:10]}  skipped: {skipped}')
     print(f'wrote players/{handle}/season.json. Next: write players/{handle}/voices.json, then build --handle {handle}')
 
@@ -102,7 +124,11 @@ def build(a):
         for k in ('persona', 'headline', 'dek', 'sections', 'caveats'):
             if k not in v:
                 die(f'voices.json[{i}] lacks "{k}"')
-    blob = json.dumps({'player': data['player'], 'games': data['games'], 'voices': voices}, ensure_ascii=False).replace('</', '<\\/')
+        for sec in v['sections']:
+            kind = (sec.get('chart') or {}).get('type')
+            if kind and kind not in CHARTS:
+                die(f'voices.json[{i}]: no chart type "{kind}" (one of {", ".join(CHARTS)})')
+    blob = json.dumps({'player': data['player'], 'history': data.get('history', []), 'games': data['games'], 'voices': voices}, ensure_ascii=False).replace('</', '<\\/')
     with open(a.template or TEMPLATE, encoding='utf-8') as fh:
         page = fh.read()
     page = page.replace('__HANDLE__', html.escape(data['handle'])).replace('__DATA__', blob)

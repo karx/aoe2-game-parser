@@ -75,10 +75,11 @@ def map_name(de):
 
 def terr_class(tid):
     n = name_of(TERR, tid).lower()
+    # ground cover first: 'Jungle Grass' and 'NEW Leaves, Jungle' are open ground, not trees
+    if 'grass' in n or 'underbrush' in n or 'leaves' in n: return 0
     if 'forest' in n or 'bush' in n or 'palm' in n or 'jungle' in n or 'bamboo' in n: return 1
     if 'water' in n or 'ice' in n and 'ice' != n: return 2
     if 'beach' in n or 'shallow' in n: return 3
-    if n.startswith('grass') or 'underbrush' in n or 'leaves' in n: return 0
     return 4
 
 

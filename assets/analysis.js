@@ -103,70 +103,6 @@
     return out.sort((a, b) => b.n - a.n);
   }
 
-  /** The camera as held intervals: each sample [t, x, y] is held until the next one (the last until `end`). */
-  function cameraHolds(view, end) {
-    return (view || []).map((v, i) => ({ t0: v[0], t1: i + 1 < view.length ? view[i + 1][0] : Math.max(end, v[0]), x: v[1], y: v[2] }));
-  }
-  /** Time (ms) the camera centre spent within `r` tiles of a point, inside [t0, t1]. */
-  function dwellNear(holds, x, y, r, t0, t1) {
-    let ms = 0;
-    holds.forEach(h => { if (dist(h.x, h.y, x, y) <= r) ms += Math.max(0, Math.min(h.t1, t1) - Math.max(h.t0, t0)); });
-    return ms;
-  }
-  /** First time inside [t0, t1] the camera centre was within `r` tiles of a point, or null. */
-  function firstVisit(holds, x, y, r, t0, t1) {
-    for (const h of holds) {
-      if (h.t1 <= t0) continue;
-      if (h.t0 > t1) break;
-      if (dist(h.x, h.y, x, y) <= r) return Math.max(h.t0, t0);
-    }
-    return null;
-  }
-
-  /** Enemy orders that landed near your buildings, merged into contacts (gap <= `merge` ms, within `spread` tiles of the
-   *  contact's first order). Proxy: an order near a building, not a confirmed fight, raid or loss. */
-  function contacts(events, me, enemy, opts = {}) {
-    const near = opts.near ?? 10, merge = opts.merge ?? 30000, spread = opts.spread ?? 12;
-    const blds = events.filter(e => e.p === me && e.k === 'BUILD' && e.x !== undefined);
-    const out = [];
-    events.forEach(e => {
-      if (e.p !== enemy || !ORDER_KINDS.has(e.k) || e.x === undefined) return;
-      let best = null, bd = near;
-      for (const b of blds) { if (b.t > e.t) break; const d = dist(e.x, e.y, b.x, b.y); if (d <= bd) { bd = d; best = b; } }
-      if (!best) return;
-      const last = out[out.length - 1];
-      if (last && e.t - last.t1 <= merge && dist(e.x, e.y, last.x, last.y) <= spread) { last.t1 = e.t; last.n++; }
-      else out.push({ t0: e.t, t1: e.t, x: e.x, y: e.y, n: 1, building: best.name || null });
-    });
-    return out;
-  }
-
-  /** For each contact: did the recorder's camera get there? `radius` is the assumed half-width of what the screen shows
-   *  (the replay holds no zoom or screen size). watching = the camera was already there when it began; reacted = it arrived
-   *  within `within` ms; late = later, but inside `window` ms after the contact ended; missed = not there by then. */
-  function reactions(list, view, end, opts = {}) {
-    const radius = opts.radius ?? 14, within = opts.within ?? 15000, win = opts.window ?? 60000, holds = cameraHolds(view, end);
-    return list.map(c => {
-      const watching = firstVisit(holds, c.x, c.y, radius, c.t0, c.t0) !== null;
-      const seen = firstVisit(holds, c.x, c.y, radius, c.t0, Math.min(end, c.t1 + win));
-      const delay = seen === null ? null : seen - c.t0;
-      const status = watching ? 'watching' : delay === null ? 'missed' : delay <= within ? 'reacted' : 'late';
-      return { ...c, status, delay, seen: seen !== null };
-    });
-  }
-
-  /** The map cut into square cells: how long the camera sat in each, and how many contacts happened there.
-   *  Cells with a lot of dwell and no contact were watched for nothing; cells with contacts and little dwell were left alone
-   *  when something was going on. A proxy: the camera centre stands in for everything on screen. */
-  function attention(holds, list, dim, cell = 10) {
-    const n = Math.ceil(dim / cell), cells = new Map();
-    const at = (x, y) => { const cx = Math.min(n - 1, Math.max(0, Math.floor(x / cell))), cy = Math.min(n - 1, Math.max(0, Math.floor(y / cell))), k = cy * n + cx;
-      if (!cells.has(k)) cells.set(k, { cx, cy, x: cx * cell + cell / 2, y: cy * cell + cell / 2, dwell: 0, contacts: 0 }); return cells.get(k); };
-    holds.forEach(h => { at(h.x, h.y).dwell += Math.max(0, h.t1 - h.t0); });
-    list.forEach(c => { at(c.x, c.y).contacts++; });
-    return [...cells.values()];
-  }
-
   /** Command mix for one player: kinds ordered by total, and per-bin counts. */
   function mix(events, p, bin = 60000) {
     const totals = {}, bins = [];
@@ -299,7 +235,7 @@
     });
   }
 
-  const api = { marketImpact, MARKET, clicks, clickSummary, bursts, quietStretches, flow, tempo, tradeSessions, gaiaPatches, patchUse, forestPatches, STD_AMOUNT, cameraHolds, dwellNear, firstVisit, contacts, reactions, attention, mix, selectionSizes, queueGaps, ORDER_KINDS };
+  const api = { marketImpact, MARKET, clicks, clickSummary, bursts, quietStretches, flow, tempo, tradeSessions, gaiaPatches, patchUse, forestPatches, STD_AMOUNT, mix, selectionSizes, queueGaps, ORDER_KINDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.HKAnalysis = api;
 })(typeof window !== 'undefined' ? window : globalThis);

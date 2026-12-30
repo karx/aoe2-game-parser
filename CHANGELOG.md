@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Map: zoom with the wheel, pinch, `+` / `-` or the buttons on the map; drag to move; `0` for the whole map. `[ link ]` keeps the place.
+- Map: zoomed in, buildings are drawn as small models made in code, on their true footprint. No game art.
+- Map: "Ask the map" sets the layers for a question and lists the moments worth opening (`n` / `p`). New proxy layers: territory, contact, and enemy orders against the recorder's camera. See `docs/RFC-map-view.md`; `node tools/measure_map.mjs` checks them.
+- Flows: pressure and contested moments open the map at their place; contacts are marked under the orders chart.
+- Fixed: Jungle Grass and jungle leaves were drawn as forest. Games already extracted keep the old map until they are parsed again.
 ## 0.5.0 — 2026-12-30
 
 - Habits: a new tab beside Overview, Map and Flows, about the hands. Rhythm splits each minute into new work and repeats (behind the spoiler wall in Strict, since its width is the game length); Clicks that counted sorts every command into new work, repeat (the same thing again within 2 s), replaced and taken back; Flow shows what you reach for next and the three-step patterns you repeat; Pace shows bursts and quiet stretches. Also command mix, group sizes and villager queue gaps. All are readings of the clicks, not of what the units did. The maths lives in `assets/analysis.js`, with tests.

@@ -27,35 +27,6 @@ test('gaia marks of one class within the link distance become one patch', () => 
   assert.deepEqual(A.gaiaPatches(undefined), []);
 });
 
-test('camera holds, dwell and first visit', () => {
-  const holds = A.cameraHolds([[0, 10, 10], [5000, 50, 50], [9000, 10, 10]], 12000);
-  assert.deepEqual(holds.map(h => [h.t0, h.t1]), [[0, 5000], [5000, 9000], [9000, 12000]]);
-  assert.equal(A.dwellNear(holds, 10, 10, 3, 0, 12000), 8000);
-  assert.equal(A.dwellNear(holds, 10, 10, 3, 4000, 10000), 2000);
-  assert.equal(A.firstVisit(holds, 50, 50, 5, 0, 12000), 5000);
-  assert.equal(A.firstVisit(holds, 50, 50, 5, 9000, 12000), null);
-  assert.equal(A.firstVisit(holds, 50, 50, 5, 0, 4000), null);
-});
-
-test('enemy orders near your buildings merge into contacts; reactions read the camera', () => {
-  const ev = [
-    { t: 1000, p: 1, k: 'BUILD', name: 'House', x: 20, y: 20 },
-    { t: 50000, p: 2, k: 'MOVE', x: 25, y: 22 }, { t: 60000, p: 2, k: 'ORDER', x: 26, y: 22 },     // one contact
-    { t: 70000, p: 2, k: 'MOVE', x: 90, y: 90 },                                                    // far from anything
-    { t: 200000, p: 2, k: 'MOVE', x: 18, y: 18 },                                                   // a second contact
-    { t: 300000, p: 2, k: 'BUILD', x: 20, y: 20 },                                                  // not an order
-  ];
-  const c = A.contacts(ev, 1, 2);
-  assert.deepEqual(c.map(x => [x.t0, x.t1, x.n, x.building]), [[50000, 60000, 2, 'House'], [200000, 200000, 1, 'House']]);
-  const view = [[0, 90, 90], [55000, 24, 21], [180000, 90, 90]];
-  const r = A.reactions(c, view, 400000);
-  assert.deepEqual(r.map(x => x.status), ['reacted', 'missed']);
-  assert.equal(r[0].delay, 5000);
-  assert.equal(A.reactions(c, [[0, 24, 21]], 400000)[0].status, 'watching');
-  assert.equal(A.reactions(c, [[0, 90, 90], [100000, 24, 21]], 400000)[0].status, 'late');
-  assert.equal(A.reactions(c, [[0, 90, 90], [150000, 24, 21]], 400000)[0].status, 'missed');   // 90 s after it ended: past the window
-});
-
 test('habit counters: mix, selection sizes, queue gaps', () => {
   const ev = [
     { t: 1000, p: 1, k: 'MOVE', n: 1 }, { t: 2000, p: 1, k: 'MOVE', n: 12 }, { t: 61000, p: 1, k: 'ORDER', n: 30 },
@@ -70,16 +41,6 @@ test('habit counters: mix, selection sizes, queue gaps', () => {
   assert.equal(m.bins[1].ORDER, 1);
   assert.deepEqual(A.selectionSizes(ev, 1), { '1': 1, '2-5': 0, '6-20': 1, '21+': 1 });
   assert.deepEqual(A.queueGaps(ev, 1), [{ t: 35000, gap: 30000, building: 805 }]);
-});
-
-test('attention cells: dwell and contacts per square of map', () => {
-  const holds = A.cameraHolds([[0, 5, 5], [8000, 45, 45]], 10000);
-  const cells = A.attention(holds, [{ x: 44, y: 41 }, { x: 46, y: 47 }, { x: 4, y: 4 }], 100, 10);
-  const at = (x, y) => cells.find(c => c.cx === x && c.cy === y);
-  assert.deepEqual([at(0, 0).dwell, at(0, 0).contacts], [8000, 1]);
-  assert.deepEqual([at(4, 4).dwell, at(4, 4).contacts], [2000, 2]);      // two contacts share the cell the camera ended in
-  assert.equal(at(4, 4).x, 45);
-  assert.equal(cells.length, 2);
 });
 
 test('patch use: who ordered into a patch first, and how much of it', () => {

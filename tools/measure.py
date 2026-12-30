@@ -76,13 +76,16 @@ def forest_components(terrain, dim):
 
 def structural(m, rows):
     say(rows, 'PASS' if len(m['players']) == 2 else 'FAIL', f"players {len(m['players'])}")
-    for key in ('v', 'chat', 'ids', 'gaia'):
+    v2 = m.get('v', 1) >= 2                                # parsed again since 0.3.0; most showcase games are v1 (no replay at hand)
+    for key in ('chat', 'ids'):
         say(rows, 'FAIL' if key in m else 'PASS', f'no {key}')
+    say(rows, 'PASS' if ('gaia' in m) == v2 else 'FAIL', f'gaia marks only in v2 (v{m.get("v", 1)})')
     bad_del = [e for e in m['events'] if e['k'] == 'DELETE' and ('x' in e or 'y' in e)]
     say(rows, 'FAIL' if bad_del else 'PASS', f'DELETE without a tile ({len(bad_del)} with one)')
     market = [e for e in m['events'] if e['k'] in ('BUY', 'SELL')]
-    bad_m = [e for e in market if set(e) != {'t', 'p', 'k', 'n'} or e.get('n') != 1]
-    say(rows, 'FAIL' if bad_m else 'PASS', f'market rows are {{t,p,k,n}} n=1 ({len(bad_m)} otherwise, {len(market)} clicks)')
+    want = {'t', 'p', 'k', 'n'}
+    bad_m = [e for e in market if e.get('n') != 1 or (not {*want, 'res', 'amt'} <= set(e) if v2 else set(e) != want)]
+    say(rows, 'FAIL' if bad_m else 'PASS', f'market rows are {{t,p,k,n}}, with res and amt in v2, n=1 ({len(bad_m)} otherwise, {len(market)} clicks)')
     for p in m['players']:
         parts, groups = tc_components(p['objects'])
         ok = len(parts) == 0 or (len(groups) == 1 and len(groups[0]) == 4)
@@ -90,7 +93,7 @@ def structural(m, rows):
 
 
 def specimen(m, rows):
-    say(rows, 'SKIP' if 'v' in m else 'PASS', 'specimen has no v (committed file)')
+    say(rows, 'PASS' if m.get('v') == 2 else 'FAIL', 'specimen is v2 (parsed again for 0.6.0)')
     for p in m['players']:
         start = p['start']
         cluster = [o for o in p['objects'] if o['name'] == 'Town Center' or o['name'] in ('#1649', '#890')]
@@ -107,7 +110,7 @@ def specimen(m, rows):
     order_bare = sum(1 for e in m['events'] if e['k'] == 'ORDER' and 'n' not in e)
     sum_n = sum(e.get('n') or 0 for e in m['events'])
     max_n = max((e.get('n') or 0) for e in m['events'])
-    say(rows, 'PASS' if not has_ids and move_bare == 1408 and order_bare == 439 and sum_n == 14983 and max_n == 52 else 'FAIL',
+    say(rows, 'PASS' if has_ids and move_bare == 1408 and order_bare == 439 and sum_n == 14950 and max_n == 52 else 'FAIL',
         f'H3 ids={has_ids} move-without-n={move_bare} order-without-n={order_bare} sum-n={sum_n} max-n={max_n}')
     # H4
     buy = collections.Counter(e['p'] for e in m['events'] if e['k'] == 'BUY')
@@ -117,7 +120,7 @@ def specimen(m, rows):
     # H5
     named = ' '.join(o['name'].lower() for p in m['players'] for o in p['objects'])
     relic_orders = sum(1 for r in m['relics'] if r['orders'])
-    say(rows, 'PASS' if 'gaia' not in m and not any(w in named for w in HUNT_WORDS) and len(m['relics']) == 12 and relic_orders == 3 else 'FAIL',
+    say(rows, 'PASS' if 'gaia' in m and not any(w in named for w in HUNT_WORDS) and len(m['relics']) == 12 and relic_orders == 3 else 'FAIL',
         f"H5 relics {len(m['relics'])} ordered {relic_orders}")
     # H6
     dels = collections.Counter((e['p'], e.get('c')) for e in m['events'] if e['k'] == 'DELETE')
@@ -128,7 +131,7 @@ def specimen(m, rows):
     sizes = forest_components(m['terrain'], m['dim'])
     isolates = sum(1 for n in sizes if n == 1)
     elev_ok = all(0 <= e <= 3 for e in m['elev'])
-    say(rows, 'PASS' if tc == collections.Counter({0: 9310, 1: 1544, 4: 3546}) and len(sizes) == 37 and isolates == 5 and elev_ok else 'FAIL',
+    say(rows, 'PASS' if tc == collections.Counter({0: 12741, 1: 1544, 4: 115}) and len(sizes) == 37 and isolates == 5 and elev_ok else 'FAIL',
         f'H8 classes {dict(tc)} components {len(sizes)} isolates {isolates}')
 
 

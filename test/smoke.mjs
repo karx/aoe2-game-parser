@@ -40,7 +40,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || un
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 const logs = [], outside = new Set();
-page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text())) logs.push(`${m.type()}: ${m.text()}`); });
+const noIcons = m => m.location().url.endsWith('/data/icons/index.js');      // optional and never published: a 404 is the normal case
+page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text()) && !noIcons(m)) logs.push(`${m.type()}: ${m.text()}`); });
 page.on('pageerror', e => logs.push('pageerror: ' + e.message));
 ctx.on('request', r => { const u = r.url(); if (/^https?:/.test(u) && !u.startsWith(BASE) && !u.startsWith(RUNTIME)) outside.add(u); });
 
@@ -186,16 +187,29 @@ await page.goto(BASE + mom.href);
 await page.waitForFunction(t => document.getElementById('clock') && document.getElementById('clock').textContent === t, mom.t, { timeout: 20000 }).catch(() => {});
 check(await page.textContent('#clock') === mom.t && await tab() === 'Map', `key moment opens the map at ${mom.t}, Map tab current`);
 check(await page.$eval('#cv', c => c.width > 0 && c.height > 0), 'map.html: canvas drawn');
+await page.click('#asks button:nth-child(2)');
+check(await page.locator('#findings .layer').count() > 0 && await page.locator('#track .find').count() === await page.locator('#findings .layer').count(), 'map: a question lists its findings and marks them on the timeline');
+await page.click('#findings .layer'); await page.waitForTimeout(100);
+check(parseFloat(await page.textContent('#bZoom')) > 1, 'map: a finding zooms to its place');
+await page.keyboard.press('0');
+check(await page.textContent('#bZoom') === '1.0×', 'map: 0 shows the whole map again');
+await page.goto(BASE + 'flows.html' + q); await page.waitForSelector('#moments .mom');
+const place = await page.$eval('#moments a[href*="&z="]', a => a.getAttribute('href'));
+await page.goto(BASE + place); await page.waitForTimeout(800);
+check(await page.textContent('#bZoom') === '3.5×', 'flows: a moment opens the map at its place');
 await page.goto(BASE + 'flows.html' + q + '#t=60');
 await page.waitForSelector('#top nav.tabs a[aria-current="page"]', { timeout: 20000 });
 await page.waitForTimeout(1200);
 check(await tab() === 'Flows' && await page.$eval('#cv', c => c.width > 0 && c.height > 0), 'flows.html: canvas drawn, Flows tab current');
 check(/pinned/.test(await page.textContent('#pin')) && await page.textContent('#rdT') === '1:00', 'flows #t=60: opens pinned at 1:00');
+await page.goto(BASE + 'habits.html' + q);
+await page.waitForSelector('#mixRows .lab', { timeout: 20000 });
+check(await tab() === 'Habits' && await page.locator('#mixRows .lab').count() > 3 && await page.locator('#gapCols h3').count() === 2, 'habits.html: command mix and queue gaps drawn, Habits tab current');
 
 console.log('phone');
 const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const pp = await phone.newPage();
-pp.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text())) logs.push(`phone ${m.type()}: ${m.text()}`); });
+pp.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text()) && !noIcons(m)) logs.push(`phone ${m.type()}: ${m.text()}`); });
 pp.on('pageerror', e => logs.push('phone pageerror: ' + e.message));
 await pp.goto(BASE + showcaseGame);
 await pp.waitForSelector('#moments li');

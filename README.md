@@ -19,7 +19,7 @@ npx aoe2-hawkeye
 1. Your browser opens **http://127.0.0.1:61000**.
 2. It reads every `.aoe2record` under `~/Games/Age of Empires 2 DE/<number>/savegame` and the library fills in as it goes.
    The first run took about 2 minutes for 67 replays; later runs only parse new files.
-3. Pick a game: **overview**, **map** or **flows**.
+3. Pick a game: **overview**, **map**, **flows** or **habits**.
 4. Stop it with `Ctrl+C`. Start it again after playing to pick up new games.
 
 Parsed games are kept in `~/.hawkeye`. The server only accepts connections from your own computer, and nothing is uploaded.
@@ -73,6 +73,8 @@ Tested on Windows. macOS and Linux are untested; there you will probably need `-
 - **Overview**: the summary (players, civs, result, length, map), the story (age-ups and key moments, each a link into the map) and deep dives on economy, military and build order, plus a **share card**: a 1200×630 picture of the game to share or save, with a text version.
 - **Map**: isometric or top-down map with a time scrubber: buildings, order dots and heat, the recorder's camera, gather points, explored area, relics. The ground is WebGL2 when the browser has it, with an elevation step on the isometric view. The canvas draws the ground when that is off.
 - **Flows**: age lanes, production, cumulative queues, build rate, actions per minute, order pressure, candidate moments.
+- **Habits**: how the commands were given: rhythm, repeated clicks, what you reach for next, bursts, queue gaps, market trades.
+- **[Player reports](https://karx.github.io/aoe2-game-parser/players/)**: a year of one player's 1v1 games, with ratings read from the replays.
 
 The recorder of the replay is always orange, the opponent cyan. The site's **About** page covers what a replay holds, privacy, a glossary and running it locally. On the map, `[ link ]` (or `c`) copies a link to the moment and layers on screen;
 links from your own computer open only there. Share cards show both players' names.
@@ -85,6 +87,8 @@ anywhere and the result is stored only in that browser. The first upload downloa
 A replay holds commands, not state: no resources, kills, unit positions or opponent camera.
 Time is the replay's sync clock. "Pressure" is orders landing within 28 tiles of the enemy start: a proxy, not proof of a fight.
 When the file has `role`, order heat draws military in the player color, workers in amber, and unclassified orders dim underneath. A file with no `role` keeps the single grid. Queued counts are production orders, not units alive.
+
+Ladder rating: DE writes each player's ladder rating and rank into a postgame block at the end of the replay. Hawkeye reads it from the file itself (nothing is fetched); in the parser's sample replays it is there from save 26.16 on and missing before. A game without it is shown as a gap, never estimated. Games parsed by an older version are parsed again once to pick it up.
 
 Parsed games include both players' in-game names and profile ids. They stay on your computer unless you share them.
 

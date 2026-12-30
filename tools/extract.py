@@ -75,10 +75,12 @@ def map_name(de):
 
 def terr_class(tid):
     n = name_of(TERR, tid).lower()
-    if 'forest' in n or 'bush' in n or 'palm' in n or 'jungle' in n or 'bamboo' in n: return 1
+    # 'Show Autumn' (the dataset's name) stands among the other forest tiles: snowy autumn trees
+    # ground cover first: 'Jungle Grass' and 'NEW Leaves, Jungle' are open ground, not trees
+    if 'grass' in n or 'underbrush' in n or 'leaves' in n: return 0
+    if 'forest' in n or 'autumn' in n or 'bush' in n or 'palm' in n or 'jungle' in n or 'bamboo' in n: return 1
     if 'water' in n or 'ice' in n and 'ice' != n: return 2
     if 'beach' in n or 'shallow' in n: return 3
-    if n.startswith('grass') or 'underbrush' in n or 'leaves' in n: return 0
     return 4
 
 
@@ -221,6 +223,45 @@ def command_role(ids, role):
     return 'mix'
 
 
+DEQUEUE_ORDER = 4          # SPECIAL order for cancelling a queued unit (calibration games, 2026-12-14); slot 0 on the building
+
+
+LADDERS = {3: 'RM 1v1', 4: 'RM team', 13: 'EW 1v1', 14: 'EW team'}
+
+
+def ladder_block(boards):
+    """The replay's closing leaderboard block -> {id, name, players: [{n, rating, rank}]}, or None.
+
+    Ratings are the ones each player brought INTO the game (checked over 111 games: the next game's rating moves
+    with this one's result). A game played on another ladder lists that ladder next to 1v1 Random Map (3), so the
+    ladder played is the other one. `number` counts players from 0; rank -1 means the game gave none."""
+    if not boards:
+        return None
+    b = next((x for x in boards if x['id'] != 3), boards[0])
+    players = [dict(n=x['number'] + 1, rating=x['rating'], rank=x['rank'] if x['rank'] > 0 else None)
+               for x in b['players'] if x['rating'] > 0]
+    return dict(id=b['id'], name=LADDERS.get(b['id'], f"ladder {b['id']}"), players=sorted(players, key=lambda x: x['n'])) if players else None
+
+
+def claim_dequeue(queued, row, ids):
+    """Mark a SPECIAL order-4 row as a dequeue and take one unit off the queue entry it most likely cancelled.
+
+    queued: building id -> DE_QUEUE rows, oldest first. The replay does not say which entry was cancelled or how
+    many units (slot is 0 in the calibration game, with one entry), so one unit comes off the most recent entry:
+    an estimate. n is then queued net of cancels; n0 keeps the original. A building we never saw a queue for
+    still counts as a dequeue.
+    """
+    row['dq'] = 1
+    rows = queued.get(ids[0]) if ids else None
+    if rows:
+        q = rows[-1]
+        q['n0'] = q.get('n0', q.get('n', 1))
+        q['n'] = q.get('n', 1) - 1
+        row['dq_unit'], row['dq_c'], row['dq_n'] = q.get('name'), q.get('c'), 1
+        if q['n'] <= 0:
+            rows.pop()
+
+
 PAYLOAD = {
     'BUY': (('res', 'resource_id'), ('amt', 'amount')),
     'SELL': (('res', 'resource_id'), ('amt', 'amount')),
@@ -308,6 +349,7 @@ def extract(path):
             if p['number'] > 0:
                 start_units[o['instance_id']] = (p['number'], name_of(OBJ, o['object_id']), o['position']['x'], o['position']['y'])
     deletes = []                                         # (row, object id), classified after the pass
+    queued = collections.defaultdict(list)               # building id -> DE_QUEUE rows, for dequeues
     # Relics: exact start positions from the header (gaia objects); orders that target them, from commands.
     relics = {o['instance_id']: dict(x=o['position']['x'], y=o['position']['y'], orders=[])
               for p in h['players'] for o in p['objects'] if o['object_id'] == 285}
@@ -316,7 +358,7 @@ def extract(path):
 
     owner = h['metadata'].get('owner_id')
     fast.meta(f)
-    ev, view, chats = [], [], []
+    ev, view, chats, boards = [], [], [], None
     t = 0
     last_view, last_view_t = None, -10**9
     while f.tell() < eof:
@@ -326,6 +368,8 @@ def extract(path):
         elif op == Operation.VIEWLOCK:
             if (pl != last_view) and t - last_view_t >= 1000:
                 view.append([t, pl[0], pl[1]]); last_view, last_view_t = pl, t
+        elif op == Operation.POSTGAME:
+            boards = pl.get('leaderboards') or boards
         elif op == Operation.CHAT:
             try:
                 c = json.loads(pl)
@@ -359,6 +403,10 @@ def extract(path):
             elif a.name in ('DE_QUEUE', 'RESEARCH', 'GATHER_POINT'): role['bld'].update(ids)
             elif a.name in ('PATROL', 'DE_ATTACK_MOVE', 'STANCE', 'FORMATION', 'ATTACK_GROUND'): role['mil'].update(ids)
             elif a.name == 'DELETE' and ids: deletes.append((row, ids[0]))
+            if a.name == 'DE_QUEUE':
+                for i in ids: queued[i].append(row)
+            elif a.name == 'SPECIAL' and row.get('order') == DEQUEUE_ORDER:
+                claim_dequeue(queued, row, ids)
             tid = d.get('target_id')
             if tid in relics:
                 relics[tid]['orders'].append(dict(t=t, p=p, k=a.name, n=len(ids)))
@@ -367,6 +415,7 @@ def extract(path):
                 moves.append((t, p, ids, row['x'], row['y']))
             ev.append(row)
 
+    ev = [e for e in ev if not (e['k'] == 'DE_QUEUE' and e.get('n', 1) <= 0)]     # queue entries fully cancelled
     # DELETE class: vil / bld / mil / unk. 'vil' is a lower bound (a villager that never built stays 'unk').
     for row, oid in deletes:
         row['c'] = next((k for k in ('vil', 'bld', 'mil') if oid in role[k]), 'unk')
@@ -392,7 +441,7 @@ def extract(path):
         v=2,
         file=os.path.basename(path), game_name=dec(de.get('lobby')) or '', save_version=h['save_version'], dim=dim,
         map=dict(id=de['rms_map_id'], name=map_name(de)),
-        speed=de['speed'], pop=de['population_limit'], recorder=owner,
+        speed=de['speed'], pop=de['population_limit'], recorder=owner, rated=de.get('rated'),
         duration=t, players=players, ages=ages,
         resign=[dict(t=e['t'], p=e['p']) for e in resign],
         terrain=tc, elev=elev, events=ev, view=view, vision=vision,
@@ -400,6 +449,9 @@ def extract(path):
         chat=[chat_out(c) for c in chats if c['typed'] and not age_of(c['msg'])],
         unresolved=unresolved(ev),
     )
+    ladder = ladder_block(boards)
+    if ladder:
+        out['ladder'] = ladder
     if gaia:
         out['gaia'] = gaia
     if gaia_cut:

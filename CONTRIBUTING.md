@@ -27,7 +27,7 @@ Pages opened from disk (`file://`) can't upload replays; use `npm run start` for
 ```
 npm test                                          # share card and share text, against the showcase game
 venv\Scripts\python tools\seo.py --check _site     # after build.py --out _site
-python tools\season.py check                      # every players/<handle>/index.html: no external requests, results gated, no opponent names
+python tools\season.py check                      # every players/<handle>/index.html: no external requests, results gated, plain text only
 ```
 Both run in the Pages workflow before deploying.
 
@@ -114,4 +114,4 @@ Check with `npm view aoe2-hawkeye version`.
 See [WISHLIST.md](WISHLIST.md).
 
 ## Add a player page
-One folder per player under `players/<handle>/`: `season.json` (their games, no opponent names), `voices.json` (the written analyses) and the generated `index.html`. Use the `aoe2-hawkeye-report` skill (`skill/aoe2-hawkeye-report/SKILL.md`) or run `tools/season.py collect`, `build`, `index`, `check`. A pull request that touches only `players/` and passes `season.py check` is reviewable on its own; the player must have agreed to their name and game history being public.
+One folder per player under `players/<handle>/`: `season.json` (their games, with opponents' in-game names), `voices.json` (the written analyses) and the generated `index.html`. Use the `aoe2-hawkeye-report` skill (`skill/aoe2-hawkeye-report/SKILL.md`) or run `tools/season.py collect`, `build`, `index`, `check`. A pull request that touches only `players/` and passes `season.py check` is reviewable on its own; the player must have agreed to their name and game history being public.

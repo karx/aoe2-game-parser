@@ -91,6 +91,7 @@
   #panel .row button { min-height: 24px; padding: 2px 4px; }
   @media (max-width: 820px) {                       /* keep the time scrubber in reach while the panel scrolls */
     #scrub { position: sticky; bottom: 0; z-index: 2; padding: 8px 12px; }
+    #scrub .ctl { flex-wrap: wrap; gap: 0 12px; } #track { flex: 1 0 100%; order: -1; height: 30px; } #scrub .clock { flex: 1; }     /* the timeline gets a row of its own */
     #bPlay, #bSpeed { min-width: 44px; min-height: 44px; }
   }
 </style>
@@ -658,9 +659,20 @@ HK.page(() => {
     ctx.setLineDash(used ? [] : [3, 3]); ctx.lineWidth = used ? 1.5 : 1;
     ctx.strokeStyle = used ? PCOL[p.use.by] || COL.text : GCOL(p.c); ctx.globalAlpha = used ? 0.9 : 0.55; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
+  // map labels never sit on each other: first come, first drawn (names, then gold and stone, then the rest); zoom in for the others
+  let taken = [];
+  function labels() {
+    taken = [];
+    if (L.start) M.players.forEach(pl => { if (S.show[pl.n]) { const [x, y] = P(pl.start[0], pl.start[1]), w = `${pl.name} · ${pl.civ}`.length * 6.7; taken.push([x - w / 2, y - 36, x + w / 2, y - 23]); } });
+    if (L.gaia) { const mine = p => p.c === 'gold' || p.c === 'stone'; PATCHES.filter(mine).forEach(patchLabel); PATCHES.filter(p => !mine(p)).forEach(patchLabel); }
+    if (L.wood) woodLabels();
+  }
   function plate(text, x, y, color) {
     ctx.font = '9px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center';
-    if (S.z > 1) { const w = ctx.measureText(text).width; ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.75; ctx.fillRect(x - w / 2 - 2, y - 8, w + 4, 11); ctx.globalAlpha = 1; }
+    const w = ctx.measureText(text).width, box = [x - w / 2 - 2, y - 8, x + w / 2 + 2, y + 3];
+    if (taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) return;
+    taken.push(box);
+    if (S.z > 1) { ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.75; ctx.fillRect(x - w / 2 - 2, y - 8, w + 4, 11); ctx.globalAlpha = 1; }
     ctx.fillStyle = color; ctx.fillText(text, x, y);
   }
   function patchLabel(p) {
@@ -756,9 +768,8 @@ HK.page(() => {
     if (L.build) buildings();
     if (L.gaia) gaiaLayer();
     if (L.build && modelsOn()) models();
-    if (L.gaia) PATCHES.forEach(patchLabel);
-    if (L.wood) woodLabels();
     if (L.build && S.icons) buildingIcons();
+    labels();
     if (L.start && S.icons) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => badge('Town Center', c.x, c.y, PCOL[pl.n])); });
     if (L.start) starts();          // after the icons: the player's name stays readable
     if (L.relics) relics();
@@ -943,7 +954,8 @@ HK.page(() => {
     { id: 'miss', q: `What did ${CAM} not look at?`, layers: ['start', 'build', 'dots', 'ctrail', 'raid'], note: "Enemy orders at the recorder's buildings, and when the camera came. Slowest first.", finds: [...RAIDS].sort((a, b) => (b.seen ?? 1e9) - (a.seen ?? 1e9) || a.t - b.t), line: gap },
     { id: 'know', q: 'What had each side seen?', layers: ['start', 'relics', 'build', 'fog'], note: 'A sight-range model along straight walks. Hide one player to see the map through the other.' },
   ];
-  function openFind(f) { S.find = f; play(false); setT(f.t + 5000); focus(f.x, f.y, Math.max(S.z, 3.5)); asksUI(); }
+  function openFind(f) { S.find = f; play(false); setT(f.t + 5000); focus(f.x, f.y, Math.max(S.z, 3.5)); asksUI();
+    if (innerWidth <= 820) document.getElementById('stage').scrollIntoView({ block: 'start' }); }     // one column: bring the map back into view
   function stepFind(dir) {
     const a = ASKS.find(x => x.id === S.ask && x.finds) || ASKS[1], i = a.finds.indexOf(S.find);
     if (S.ask !== a.id) ask(a.id);

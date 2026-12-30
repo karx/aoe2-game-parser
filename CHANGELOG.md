@@ -1,27 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-12-30
 
 - Map: zoom with the wheel, pinch, `+` / `-` or the buttons on the map; drag to move; `0` for the whole map. `[ link ]` keeps the place.
 - Map: zoomed in, buildings are drawn as small models made in code, on their true footprint. No game art.
-- Map: "Ask the map" sets the layers for a question and lists the moments worth opening (`n` / `p`). New proxy layers: territory, contact, and enemy orders against the recorder's camera. See `docs/RFC-map-view.md`; `node tools/measure_map.mjs` checks them.
+- Map: "Ask the map" sets the layers for a question and lists the moments worth opening (`n` / `p`). New proxy layers: territory, contact (both players' orders meeting), and enemy orders at your buildings against your camera. See `docs/RFC-map-view.md`; `node tools/measure_map.mjs` checks them.
+- Map: the key folds away (`[ key ]`), and resource and wood labels stay readable over buildings.
 - Flows: pressure and contested moments open the map at their place; contacts are marked under the orders chart.
-- Fixed: Jungle Grass and jungle leaves were drawn as forest. Games already extracted keep the old map until they are parsed again.
-## 0.5.0 — 2026-12-30
+- Library: with your own games loaded, a rating line (one per ladder) and an at-a-glance strip: most played civ and map, win rate, streaks. Results stay behind the spoiler wall.
+- Games parsed by an older version are parsed again once, to pick up ratings, cancelled units and the forest fix.
+- Fixed: Jungle Grass and jungle leaves were drawn as forest.
+
+### Also in this release (prepared as 0.5.0, never published)
 
 - Habits: a new tab beside Overview, Map and Flows, about the hands. Rhythm splits each minute into new work and repeats (behind the spoiler wall in Strict, since its width is the game length); Clicks that counted sorts every command into new work, repeat (the same thing again within 2 s), replaced and taken back; Flow shows what you reach for next and the three-step patterns you repeat; Pace shows bursts and quiet stretches. Also command mix, group sizes and villager queue gaps. All are readings of the clicks, not of what the units did. The maths lives in `assets/analysis.js`, with tests.
 - Market card on Habits: each burst of trades (one market, direction and resource, clicks within 4 s) with what it asked for, and an estimate of the gold it was worth and how far it pushed the price, under assumed rules (3 points a lot, a fee you can pick). The replay holds no stockpile or price, so this is a size of effect, not a balance.
 - Resources on the map: gaia marks that sit together are drawn as patches, with a ring (dashed until someone has put work into it, then solid in that player's colour), a label with the kind, the count and, for gold and stone, the standard amount (about, a map can change it), and a hover line with distances from each start and who worked it first. Forests are joined from the terrain grid and the nearest ones to each start are labelled with their size in tiles (the replay lists no trees). Work means an order or rally point aimed at the patch, or a Mining Camp, Mill or Dock placed beside it: a lower bound. Habits gets a Ground used card with the same reading per player.
-- Contacts on the map (`#l=contacts`): enemy orders near your buildings, merged into contacts and set against your own camera (already watching, reacted within 15 s, late, missed). A proxy with an assumed screen reach, not a confirmed fight. Only for 1v1 games recorded by a player.
 - Ratings: each game now keeps the ladder it was played on and the rating and rank both players brought into it, read from the replay's closing leaderboard block (`ladder` in the match file). Re-parse older games with `tools/analyze.py --all --force`.
 - Player season report rebuilt: games over the year with games and hours a week, a rating line with every game's length under it, a civ by map matrix, and shorter readings that each lead with a chart. Random Map and Empire Wars are separate. Opponents appear by in-game name.
 - Dequeues: a cancelled unit (`SPECIAL` order 4 on a production building) now comes off the queue entry it most likely cancelled, so "queued" counts are net of cancels (an estimate: the replay does not say which entry or how many units). The command's row carries `dq`, `dq_unit`, `dq_c`, `dq_n`; a changed entry keeps its original in `n0`. Games already on disk keep the old counts until they are re-extracted (`analyze.py --all`).
 - Parser patch: `SPECIAL` object ids were read one byte off (a Town Center showed as `805 << 8`); fixed in `vendor-patches/aoc-mgz-pr147.diff`.
 - Market: a `SELL`/`BUY` `amt` is the number of 100-unit lots (plain click 1, shift-click 5), confirmed on two calibration games.
 - Fixes: the Overview no longer grows wider than a phone screen on long labels; two showcase games refreshed with ratings, resource patches and net queue counts.
-- Stats rails on the library: a ladder-rating sparkline on the left (90 days by default; 1, 2, 5 years and all time) and an at-a-glance strip on the right (games, most played civ and map, most faced civ, last played; behind the spoiler wall: win rate, current win and losing streaks, longest win streak, best civ with 3+ games). Beside the column from 1680px wide, above the library below that. A player picker defaults to whoever recorded most of your own games.
-- The rating comes only from the replay: the parser keeps DE's postgame leaderboard block (per player: ladder id, rating, rank) as `players[].ladder` in the match file and `players[].rating` (`{ladder id: rating}`) in the library index, plus the lobby's `rated` flag. Replays without the block (saves before 26.16 in the sample set) show as gaps or a "rating not in replay data" state. The local app re-parses older games once (`rev` in `cache.json`).
-- `test/stats.test.mjs` covers the aggregations.
 
 ## 0.4.0 — 2026-12-14
 

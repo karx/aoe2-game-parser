@@ -276,7 +276,7 @@ HK.page(() => {
       if (prev == null || e.t < prev) contestAt.set(key, e.t);
     });
   });
-  const contestText = t => `contested · enemy order at ${fmt(t)} (d < 1.6) · not a confirmed loss`;
+  const contestText = t => `contested · enemy order at ${fmt(t)} (d < 1.6) · not confirmed destroyed`;
   const deletedAt = new Map();
   M.events.forEach(e => {
     if (e.k !== 'DELETE' || !e.ids) return;
@@ -793,7 +793,7 @@ HK.page(() => {
       (L.wood ? '<div>wood N · forest tiles joined together, nearest to each start · tiles, not trees</div>' : '') +
       (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
       (L.contacts ? '<div>◯ contact · enemy order near your building · ✓ camera got there · ~ late · ✕ missed (amber) · · already watching · not a confirmed fight</div>' : '') +
-      '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not a confirmed loss</div>' +
+      '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not confirmed destroyed</div>' +
       `<div>${GL && !GL.lost ? 'ground · webgl2' : 'ground · canvas'}${GL && !GL.lost && S.iso ? ' · elevation step · footprint stays' : ''}</div>` +
       `<div>${S.iso ? 'isometric (in-game view)' : 'top-down'} · ${S.win ? 'window ' + (S.winMs / 1000) + 's' : 'cumulative'} · speed ${SPEEDS[S.si]}×</div>` +
       (hasIcons && S.icons ? '<div>icons © Microsoft Corporation · not endorsed by Microsoft</div>' : '');

@@ -40,7 +40,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || un
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 const logs = [], outside = new Set();
-page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text())) logs.push(`${m.type()}: ${m.text()}`); });
+const noIcons = m => m.location().url.endsWith('/data/icons/index.js');      // optional and never published: a 404 is the normal case
+page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text()) && !noIcons(m)) logs.push(`${m.type()}: ${m.text()}`); });
 page.on('pageerror', e => logs.push('pageerror: ' + e.message));
 ctx.on('request', r => { const u = r.url(); if (/^https?:/.test(u) && !u.startsWith(BASE) && !u.startsWith(RUNTIME)) outside.add(u); });
 
@@ -198,7 +199,7 @@ check(await tab() === 'Habits' && await page.locator('#mixRows .lab').count() > 
 console.log('phone');
 const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const pp = await phone.newPage();
-pp.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text())) logs.push(`phone ${m.type()}: ${m.text()}`); });
+pp.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/^Hawkeye: /.test(m.text()) && !noIcons(m)) logs.push(`phone ${m.type()}: ${m.text()}`); });
 pp.on('pageerror', e => logs.push('phone pageerror: ' + e.message));
 await pp.goto(BASE + showcaseGame);
 await pp.waitForSelector('#moments li');

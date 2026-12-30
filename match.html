@@ -104,6 +104,7 @@
   .ico img { width: 20px; height: 20px; border: 1px solid var(--border); vertical-align: middle; margin-right: 4px; }
   .ico-civ img { width: 28px; height: 28px; object-fit: contain; border: 0; }
   .it { white-space: nowrap; }
+  @media (max-width: 640px) { .it, .cmp tbody th { white-space: normal; } .cmp tbody th { width: 30%; } .cmp td { width: 35%; overflow-wrap: anywhere; } }     /* long labels must not widen a phone page */
   .bo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
   .bo h3 { margin-top: 0; }
   .bo h4 { margin: 16px 0 4px; font-size: 11px; font-weight: 400; color: var(--dim-text); letter-spacing: .08em; text-transform: uppercase; }

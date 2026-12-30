@@ -202,7 +202,7 @@ HK.page(() => {
       else hits.push({ v, t: e.t, t1: e.t, n: 1, name: e.name });
     }));
     const hitM = hits.filter(h => h.name !== 'House' || h.n >= 3).map(h => ({ t: h.t, kind: 'hit', mark: '▾', who: OPP(h.v), layers: LAYERS_FOR.pop,
-      label: `contested · enemy order at ${fmt(h.t)} (d < 1.6) · not a confirmed loss` }));
+      label: `contested · enemy order at ${fmt(h.t)} (d < 1.6) · not confirmed destroyed` }));
     // villager-delete bursts: minutes with >= 3 villager deletes (lower bound)
     const delM = [];
     [1, 2].forEach(p => del[p].vil.forEach((v, b) => { if (v >= 3) delM.push({ t: b * BIN, kind: 'del', mark: '✕', who: p, layers: LAYERS_FOR.del,
@@ -229,7 +229,7 @@ HK.page(() => {
     { id: 'del', title: 'Units deleted / min', key: `${UD} · solid villagers (at least) · dim other`, h: 100, layers: 'build,dots',
       note: 'A deleted id counts as a villager only if it ever built or repaired, so villagers are a lower bound.' },
     { id: 'pop', title: 'Housing placed', est: true, key: `line capacity · ticks houses · ▾ contested (d < 1.6) · dotted limit ${M.pop}`, h: 120, layers: 'start,build',
-      note: 'Counts every House, TC and Castle placed as if it still stood. Unfinished placements are not subtracted. ▾ marks are contested · enemy order (d < 1.6) · not a confirmed loss.' },
+      note: 'Counts every House, TC and Castle placed as if it still stood. Unfinished placements are not subtracted. ▾ marks are contested · enemy order (d < 1.6) · not confirmed destroyed.' },
     { band: 'Tech', id: 'tech', title: 'Upgrades researched', key: `${UD.replace(' ▼', ' upper · ▼')} lower`, h: CATS.length * 16 + 4, layers: 'build',
       note: 'First research click per tech. A research that was later cancelled still shows.' },
     { band: 'Map', id: 'bld', title: 'Buildings placed / min', key: `${UD} · solid military · dim eco · yellow tech/TC`, h: 120, layers: 'build', mode: 'cum' },
@@ -516,7 +516,7 @@ HK.page(() => {
     el.innerHTML = MOM.map(m => `<div class="mom" data-t="${m.t}"><span class="t">${m.mark} ${fmt(m.t)}</span><span class="${K.PCLS[m.who]}">${esc(m.label)}</span>` +
       `<a class="link" href="${mapUrl(m.t, { layers: m.layers })}">map ▸</a></div>`).join('') ||
       '<div class="dim">nothing stood out</div>';
-    el.insertAdjacentHTML('beforeend', `<div class="dim" style="font-size:10px;margin-top:4px">A-H pressure windows · ▾ contested (d &lt; 1.6) · not a confirmed loss · ✕ top minutes of villager deletes · ⌂ 8+ min without a house</div>`);
+    el.insertAdjacentHTML('beforeend', `<div class="dim" style="font-size:10px;margin-top:4px">A-H pressure windows · ▾ contested (d &lt; 1.6) · not confirmed destroyed · ✕ top minutes of villager deletes · ⌂ 8+ min without a house</div>`);
     el.querySelectorAll('.mom').forEach(d => d.addEventListener('click', ev => { if (ev.target.tagName === 'A') return; S.pin = +d.dataset.t + B30 / 2; draw(); readout(); }));
   }
   const hotAt = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;

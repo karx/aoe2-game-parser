@@ -139,3 +139,14 @@ test('flow: runs collapse to one step, hand-offs and 3-step patterns are counted
   assert.equal(A.quietStretches(rows, 5000).length, 3);
   assert.deepEqual(A.tempo(rows, [0.5]), [100]);
 });
+
+test('marketImpact: a burst walks the price by three points a lot from 100, fee on top', () => {
+  const sell = (t, amt, res = 0) => ({ t, p: 1, k: 'SELL', res, amt, ids: [1] });
+  const [a, b, c] = A.marketImpact(A.tradeSessions([sell(0, 5), sell(60000, 1), { ...sell(120000, 1, 3), k: 'BUY' }]));
+  assert.deepEqual([a.first, a.last, a.drift, a.lots], [100, 88, -12, 5]);
+  assert.equal(a.gold, Math.round(0.7 * (100 + 97 + 94 + 91 + 88)));              // 70% of the prices, per 100 units
+  assert.equal(a.atStart, 350);
+  assert.equal(b.gold, 70); assert.equal(b.drift, 0);
+  assert.equal(c.gold, null);                                                      // buying gold has no gold value to put on it
+  assert.equal(A.marketImpact(A.tradeSessions([{ ...sell(0, 1), k: 'BUY', res: 0 }]))[0].gold, 130);
+});

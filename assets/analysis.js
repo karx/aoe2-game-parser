@@ -277,7 +277,29 @@
     g.sort((a, b) => a - b); return qs.map(q => g.length ? g[Math.min(g.length - 1, Math.floor(g.length * q))] : 0);
   }
 
-  const api = { clicks, clickSummary, bursts, quietStretches, flow, tempo, tradeSessions, gaiaPatches, patchUse, forestPatches, STD_AMOUNT, cameraHolds, dwellNear, firstVisit, contacts, reactions, attention, mix, selectionSizes, queueGaps, ORDER_KINDS };
+  // ---- market: what each burst of trades asked for, and what it likely moved the price by
+  const RES = ['food', 'wood', 'stone', 'gold'];
+  const MARKET = { step: 3, floor: 20, cap: 300, fee: 0.3 };      // ASSUMED rules, not read from the replay: each lot moves that price 3 points
+  /** Adds an estimate to each trade session (see tradeSessions): starting from a price of 100 at the first lot of a burst,
+   *  every sold lot lowers it by `step` points and every bought lot raises it. Price recovery between bursts is not modelled,
+   *  so each burst restarts at 100. sell: gold = lots at price/100 * 100 * (1 - fee); buy: gold paid = lots at price/100 * 100 * (1 + fee).
+   *  Only gold is valued, so a sell of gold or a buy of gold is left at `gold: null`. An estimate of the rules, not of the stockpile. */
+  function marketImpact(sessions, opts = {}) {
+    const m = { ...MARKET, ...opts };
+    return sessions.map(s => {
+      let price = 100, gold = 0, first = null, last = null;
+      for (let i = 0; i < s.lots; i++) {
+        const at = Math.min(m.cap, Math.max(m.floor, price)); if (first === null) first = at; last = at;
+        gold += LOT * at / 100 * (s.k === 'SELL' ? 1 - m.fee : 1 + m.fee);
+        price += s.k === 'SELL' ? -m.step : m.step;
+      }
+      const valued = s.res !== 3;                                   // res 3 is gold itself
+      return { ...s, name: RES[s.res] || 'resource', gold: valued ? Math.round(gold) : null, first, last,
+        drift: first === null ? 0 : last - first, atStart: valued ? Math.round(s.lots * LOT * (s.k === 'SELL' ? 1 - m.fee : 1 + m.fee)) : null };
+    });
+  }
+
+  const api = { marketImpact, MARKET, clicks, clickSummary, bursts, quietStretches, flow, tempo, tradeSessions, gaiaPatches, patchUse, forestPatches, STD_AMOUNT, cameraHolds, dwellNear, firstVisit, contacts, reactions, attention, mix, selectionSizes, queueGaps, ORDER_KINDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.HKAnalysis = api;
 })(typeof window !== 'undefined' ? window : globalThis);

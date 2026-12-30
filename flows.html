@@ -211,13 +211,8 @@ HK.page(() => {
       if (last && e.t - last.t1 < 90000) { last.n++; last.t1 = e.t; if (rank(e.name) > rank(last.name)) last.name = e.name; }
       else hits.push({ v, t: e.t, t1: e.t, n: 1, name: e.name, at: e });
     }));
-<<<<<<< HEAD
-    const hitM = hits.filter(h => h.name !== 'House' || h.n >= 3).map(h => ({ t: h.t, kind: 'hit', mark: '▾', who: OPP(h.v), layers: LAYERS_FOR.pop,
-      label: `contested · enemy order at ${fmt(h.t)} (d < 1.6) · not confirmed destroyed` }));
-=======
     const hitM = hits.filter(h => h.name !== 'House' || h.n >= 3).map(h => ({ t: h.t, kind: 'hit', mark: '▾', at: h.at, who: OPP(h.v), layers: LAYERS_FOR.pop,
       label: `contested · enemy order at ${fmt(h.t)} (d < 1.6) · not confirmed destroyed` }));
->>>>>>> origin/claude/hopeful-galileo-a7jd33
     // villager-delete bursts: minutes with >= 3 villager deletes (lower bound)
     const delM = [];
     [1, 2].forEach(p => del[p].vil.forEach((v, b) => { if (v >= 3) delM.push({ t: b * BIN, kind: 'del', mark: '✕', who: p, layers: LAYERS_FOR.del,

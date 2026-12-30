@@ -19,6 +19,9 @@
 - Parser patch: `SPECIAL` object ids were read one byte off (a Town Center showed as `805 << 8`); fixed in `vendor-patches/aoc-mgz-pr147.diff`.
 - Market: a `SELL`/`BUY` `amt` is the number of 100-unit lots (plain click 1, shift-click 5), confirmed on two calibration games.
 - Fixes: the Overview no longer grows wider than a phone screen on long labels; two showcase games refreshed with ratings, resource patches and net queue counts.
+- Stats rails on the library: a ladder-rating sparkline on the left (90 days by default; 1, 2, 5 years and all time) and an at-a-glance strip on the right (games, most played civ and map, most faced civ, last played; behind the spoiler wall: win rate, current win and losing streaks, longest win streak, best civ with 3+ games). Beside the column from 1680px wide, above the library below that. A player picker defaults to whoever recorded most of your own games.
+- The rating comes only from the replay: the parser keeps DE's postgame leaderboard block (per player: ladder id, rating, rank) as `players[].ladder` in the match file and `players[].rating` (`{ladder id: rating}`) in the library index, plus the lobby's `rated` flag. Replays without the block (saves before 26.16 in the sample set) show as gaps or a "rating not in replay data" state. The local app re-parses older games once (`rev` in `cache.json`).
+- `test/stats.test.mjs` covers the aggregations.
 
 ## 0.4.0 — 2026-12-14
 

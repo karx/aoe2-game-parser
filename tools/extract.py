@@ -440,7 +440,7 @@ def extract(path):
         v=2,
         file=os.path.basename(path), game_name=dec(de.get('lobby')) or '', save_version=h['save_version'], dim=dim,
         map=dict(id=de['rms_map_id'], name=map_name(de)),
-        speed=de['speed'], pop=de['population_limit'], recorder=owner,
+        speed=de['speed'], pop=de['population_limit'], recorder=owner, rated=de.get('rated'),
         duration=t, players=players, ages=ages,
         resign=[dict(t=e['t'], p=e['p']) for e in resign],
         terrain=tc, elev=elev, events=ev, view=view, vision=vision,

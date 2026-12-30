@@ -72,7 +72,7 @@
 
   <h2>Every game</h2>
   <details class="card"><summary>Show the table</summary><div class="plot"><table id="table"></table></div></details>
-  <p class="note">Result means who resigned, the only outcome a replay records. Rating is the one brought into the game, as the replay lists it; only recorded games are here, so it can jump between two of them. “Queued” is production orders, not units alive. Replays hold commands, not state: no resources, kills or positions. Opponents are not named here.</p>
+  <p class="note">Result means who resigned, the only outcome a replay records. Rating is the one brought into the game, as the replay lists it; only recorded games are here, so it can jump between two of them. “Queued” is production orders, not units alive. Replays hold commands, not state: no resources, kills or positions. Opponents appear by the in-game name they used.</p>
   </div>
 </main>
 <div id="tip" hidden></div>
@@ -89,7 +89,7 @@ let mode = 'rm', G = [], who = 'me', tab = 0;
 const wins = a => a.filter(g => g.win).length, wl = a => wins(a) + '–' + (a.length - wins(a));
 const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length ? s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 : 0; };
 const nice = d => new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-const line = g => g.me.civ + ' vs ' + g.opp.civ + ' · ' + g.map + ' · ' + Math.round(g.min) + ' min';
+const line = g => g.me.civ + ' vs ' + (g.opp.name ? g.opp.name + ' (' + g.opp.civ + ')' : g.opp.civ) + ' · ' + g.map + ' · ' + Math.round(g.min) + ' min';
 const told = g => (g.win ? '✓ won' : '✕ lost');
 const tone = a => { const w = wins(a), l = a.length - w; return w > l ? C.win : w < l ? null : C.level; };   // null = hollow: more losses
 
@@ -289,8 +289,8 @@ function voice() {
 
 function table() {
   const t = $('table'), row = (tag, a) => { const r = mk('tr'); a.forEach(x => r.append(mk(tag, '', x))); t.append(r); }; t.replaceChildren();
-  row('th', ['date', 'result', 'civ', 'against', 'map', 'min', 'rating', 'theirs', 'army', 'theirs', 'villagers', 'theirs']);
-  G.slice().reverse().forEach(g => row('td', [g.date, g.result, g.me.civ, g.opp.civ, g.map, g.min, g.me.rating || '–', g.opp.rating || '–', g.me.army, g.opp.army, g.me.vil, g.opp.vil]));
+  row('th', ['date', 'result', 'civ', 'opponent', 'their civ', 'map', 'min', 'rating', 'theirs', 'army', 'theirs', 'villagers', 'theirs']);
+  G.slice().reverse().forEach(g => row('td', [g.date, g.result, g.me.civ, g.opp.name || '–', g.opp.civ, g.map, g.min, g.me.rating || '–', g.opp.rating || '–', g.me.army, g.opp.army, g.me.vil, g.opp.vil]));
 }
 
 function draw() {

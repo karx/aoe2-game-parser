@@ -1,13 +1,13 @@
 """A personal season report for one player: their 1v1 games, read three ways, as one static page.
 
-  python tools/season.py collect --player kaaro            # games -> players/kaaro/season.json (no opponent names)
+  python tools/season.py collect --player kaaro            # games -> players/kaaro/season.json
   python tools/season.py build   --handle kaaro            # season.json + voices.json -> players/kaaro/index.html
   python tools/season.py index                             # players/index.html: who has a report here
   python tools/season.py check                             # the rules every players/<handle>/index.html must pass
 
 Where the games come from: the library's data folders (data/local, data/matches, data/showcase) under --root,
-published copies first, the local one when only it has ratings. Run tools/analyze.py --all first. Result means who resigned. Opponents are never written
-to the report: only civilisation, map, length and the queue/age/APM numbers the replay holds.
+published copies first, the local one when only it has ratings. Run tools/analyze.py --all first. Result means who resigned. Opponents appear by in-game
+name (the owner's decision, 2026-12-30: ranked games are public), never by profile id.
 
 voices.json (next to season.json) is a list of three or more {persona, headline, dek, sections[], caveats[]}.
 A section is {title, body, wide?, chart?}; chart is {type: rate|run|gap|pair|longest, ...}, see CHARTS in
@@ -15,7 +15,7 @@ season_template.html: it is drawn from the games, so a figure cannot drift from 
 mode: "rm" (the default) or "ew" (Empire Wars). Write them yourself or have an analyst (human or model) work from season.json alone. See
 skill/aoe2-hawkeye-report/SKILL.md. Standard library only.
 """
-import argparse, glob, html, json, os, re, sys, time
+import argparse, glob, html, json, os, re, sys, time, unicodedata
 
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -90,7 +90,7 @@ def collect(a):
             continue
         games.append({'date': e['date'], 'mode': mode, 'map': m['map']['name'], 'min': round(m['duration'] / 60000, 1),
                       'result': 'loss' if m['resign'][0]['p'] == me['n'] else 'win',
-                      'me': side(m, me), 'opp': side(m, opp)})
+                      'me': side(m, me), 'opp': dict(side(m, opp), name=clean(opp['name']))})
     if not games:
         die(f'no 1v1 games with a result for "{a.player}" under {root}. Run tools/analyze.py --all first.')
     games.sort(key=lambda g: g['date'])
@@ -128,7 +128,7 @@ def build(a):
             kind = (sec.get('chart') or {}).get('type')
             if kind and kind not in CHARTS:
                 die(f'voices.json[{i}]: no chart type "{kind}" (one of {", ".join(CHARTS)})')
-    blob = json.dumps({'player': data['player'], 'history': data.get('history', []), 'games': data['games'], 'voices': voices}, ensure_ascii=False).replace('</', '<\\/')
+    blob = json.dumps({'player': data['player'], 'history': data.get('history', []), 'games': data['games'], 'voices': voices}, ensure_ascii=False).replace('<', '\\u003c')     # names are untrusted: nothing here can close or open a tag
     with open(a.template or TEMPLATE, encoding='utf-8') as fh:
         page = fh.read()
     page = page.replace('__HANDLE__', html.escape(data['handle'])).replace('__DATA__', blob)
@@ -180,15 +180,9 @@ h1 {{ font-size: 20px; color: var(--yellow); margin: 14px 0 4px; }} li {{ margin
     print(f'wrote players/index.html ({len(listing())} players)')
 
 
-def known_opponents(root, handle, player):
-    """In-game names of everyone the player met, from whatever game data is on this machine."""
-    names = set()
-    for e in L.entries(root=root):
-        for p in e['players']:
-            n = (p['name'] or '').strip()
-            if len(n) >= 4 and n.lower() not in (handle.lower(), player.lower()):
-                names.add(n)
-    return names
+def clean(name):
+    """An in-game name as one plain line: anyone can type one, so control and text-direction characters go."""
+    return ''.join(c for c in name or '' if unicodedata.category(c) not in ('Cc', 'Cf', 'Zl', 'Zp')).strip()[:40] or 'unnamed'
 
 
 def check(a):
@@ -222,23 +216,16 @@ def check(a):
         ok(f'{tag}: no eval, innerHTML or document.write', not re.search(r'\beval\(|innerHTML|outerHTML|insertAdjacentHTML|document\.write', s))
         ok(f'{tag}: results sit behind the spoiler gate (#gate, #report, hk-spoilers)',
            'id="gate"' in s and 'id="report"' in s and 'hk-spoilers' in s)
-        ok(f'{tag}: honesty note says who resigned and that opponents are unnamed',
-           'who resigned' in s and 'Opponents are not named' in s)
+        ok(f'{tag}: honesty note says a result is who resigned', 'who resigned' in s)
         m = re.search(r'const D = (.*?);\n', s, re.S)
         try:
-            data = json.loads(m[1].replace('<\\/', '</')) if m else None
+            data = json.loads(m[1]) if m else None
         except ValueError:
             data = None
         ok(f'{tag}: embedded data parses with games and voices', bool(data) and data.get('games') and data.get('voices'))
         ok(f'{tag}: no title or description states a result',
            not re.search(r'\b(won|win rate|wins|lost|losses|\d+\s*[-–]\s*\d+ record)\b',
                          ' '.join(re.findall(r'<title>(.*?)</title>|<meta name="description" content="([^"]*)"', s)[0]).lower()))
-        if data:
-            names = known_opponents(os.path.abspath(a.root), handle, data.get('player', ''))
-            leaked = sorted(n for n in names if n in s)
-            ok(f'{tag}: no opponent name from the local library appears ({len(names)} checked)', not leaked)
-            if leaked:
-                print('      found:', ', '.join(leaked[:5]))
     if bad:
         sys.exit(f'\nseason check: {len(bad)} failed')
     print('\nseason check: all passed')
@@ -257,8 +244,7 @@ def main():
     b.add_argument('--handle', required=True)
     b.add_argument('--template', help='your own page template; it still has to pass check')
     sub.add_parser('index')
-    k = sub.add_parser('check')
-    k.add_argument('--root', default=ROOT, help='where the library to check names against lives')
+    sub.add_parser('check')
     a = ap.parse_args()
     {'collect': collect, 'build': build, 'index': index, 'check': check}[a.cmd](a)
 

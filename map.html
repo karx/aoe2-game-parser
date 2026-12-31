@@ -212,7 +212,7 @@ HK.page(() => {
   document.getElementById('resSlot').appendChild(HKSpoil.slot({ key: 'result', label: 'result', make: resText }));
 
   /* ---------- projection (affine tile -> screen) ---------- */
-  let W = 0, H = 0, dpr = 1, A = null;
+  let W = 0, H = 0, dpr = 1, A = null, drawnKey = '', drawnAt = 0;
   const cvgl = document.getElementById('cvgl');
   let GL = null;
   function glPref() { try { return sessionStorage.getItem('hk-map-gl') !== '0'; } catch (e) { return true; } }
@@ -222,7 +222,7 @@ HK.page(() => {
     dpr = window.devicePixelRatio || 1; W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cvgl.width = cv.width; cvgl.height = cv.height;
-    terrainCache = null;
+    terrainCache = null; drawnKey = '';
     aim();
   }
   const ZMAX = 12, MODEL_PX = 9;                       // models need about this many px per tile to be readable
@@ -244,6 +244,19 @@ HK.page(() => {
     S.z = Math.max(1, Math.min(ZMAX, z)); aim();
     const [nx, ny] = P(x, y); panBy(sx - nx, sy - ny);
   }
+  // the wheel moves in steps; the map follows smoothly and lands on the same zoom
+  let glide = null;
+  function wheelZoom(factor, sx, sy) {
+    const to = Math.max(1, Math.min(ZMAX, (glide ? glide.to : S.z) * factor));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { zoomTo(to, sx, sy); return; }
+    glide = { to, sx, sy };
+  }
+  function glideStep(dt) {
+    if (!glide) return;
+    const g = glide, left = Math.log(g.to / S.z);
+    if (Math.abs(left) < 0.004) { glide = null; zoomTo(g.to, g.sx, g.sy); return; }
+    zoomTo(S.z * Math.exp(left * (1 - Math.exp(-dt / 45))), g.sx, g.sy);
+  }
   function panBy(dx, dy) {                             // the middle of the stage always stays on the map
     S.ox += dx; S.oy += dy;
     if (S.z === 1) { S.ox = 0; S.oy = 0; }
@@ -256,7 +269,7 @@ HK.page(() => {
   }
   const keyOpen = () => S.key ?? (S.z === 1 && W >= 600);
   function keyUI() { const b = document.getElementById('bKey'); document.getElementById('legend').hidden = !keyOpen(); b.setAttribute('aria-expanded', String(keyOpen())); b.textContent = keyOpen() ? '[ hide key ]' : '[ key ]'; }
-  function focus(x, y, z) { S.z = z; aim(); const [px, py] = P(x, y); panBy(W / 2 - px, H / 2 - py); }
+  function focus(x, y, z) { glide = null; S.z = z; aim(); const [px, py] = P(x, y); panBy(W / 2 - px, H / 2 - py); }
   const modelsOn = () => S.iso && !(S.icons && hasIcons) && A.s >= MODEL_PX;
   const P = (x, y) => [A.a * x + A.c * y + A.e, A.b * x + A.d * y + A.f];
   function unP(sx, sy) {
@@ -497,18 +510,47 @@ HK.page(() => {
     if (L.start) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => list.push({ p: pl.n, name: 'Town Center', c: 'tech', x: c.x, y: c.y, t: -1e9 })); });
     return list.sort((a, b) => HKModels.depth(a.x, a.y) - HKModels.depth(b.x, b.y));
   }
+  // Each kind of building is drawn once per player onto one sheet, then stamped: drawing every wall of every building each frame
+  // costs a third of the frame rate on a late game. While the zoom moves the sheet is stretched; it is redrawn when the zoom rests.
+  const sheet = document.createElement('canvas'), sheetCtx = sheet.getContext('2d'), stamps = new Map();
+  const stampKey = e => e.name + '|' + e.p + '|' + e.c;
+  const KINDS = new Map(); [...buildsP[1], ...buildsP[2], ...[1, 2].map(p => ({ p, name: 'Town Center', c: 'tech' }))].forEach(e => { if (HKModels.kindOf(e.name)) KINDS.set(stampKey(e), e); });
+  let sheetS = 0, sheetDpr = 0, seenS = 0, movedAt = 0;
+  function drawSheet() {
+    stamps.clear();
+    let x = 0, y = 0, row = 0; const wide = 2048, list = [];
+    KINDS.forEach((e, key) => {
+      if (!meshes.has(e.name)) meshes.set(e.name, HKModels.mesh(e.name, bsize(e.name)));
+      const faces = meshes.get(e.name).map(f => ({ s: f.s, v: f.v.map(v => [A.a * v[0] + A.c * v[1], A.b * v[0] + A.d * v[1] - v[2] * A.s]) }));
+      const xs = faces.flatMap(f => f.v.map(v => v[0])), ys = faces.flatMap(f => f.v.map(v => v[1])); if (!xs.length) return;
+      const x0 = Math.floor(Math.min(...xs)) - 1, y0 = Math.floor(Math.min(...ys)) - 1;
+      const w = Math.ceil((Math.max(...xs) + 1 - x0) * dpr), h = Math.ceil((Math.max(...ys) + 1 - y0) * dpr);
+      if (x && x + w > wide) { x = 0; y += row + 2; row = 0; }
+      const st = { x, y, w, h, x0, y0 }; stamps.set(key, st); list.push([e, faces, st]); x += w + 2; row = Math.max(row, h);
+    });
+    sheet.width = Math.max(wide, ...list.map(l => l[2].w)); sheet.height = Math.max(1, y + row);       // also clears it
+    const o = sheetCtx;
+    list.forEach(([e, faces, st]) => {
+      const c = HKMapGL.parseHex(PCOL[e.p]), k = TONE[e.c] || 0.5;
+      o.setTransform(dpr, 0, 0, dpr, st.x - st.x0 * dpr, st.y - st.y0 * dpr);
+      faces.forEach(f => {
+        o.beginPath(); f.v.forEach(([px, py], i) => { i ? o.lineTo(px, py) : o.moveTo(px, py); }); o.closePath();
+        o.fillStyle = rgb(c[0] * f.s * k, c[1] * f.s * k, c[2] * f.s * k); o.fill();
+        o.strokeStyle = COL.bg; o.lineWidth = 0.5; o.stroke();
+      });
+    });
+    sheetS = A.s; sheetDpr = dpr;
+  }
+  const sheetStale = () => S.iso && modelsOn() && (sheetS !== A.s || sheetDpr !== dpr);
   function models() {
+    const now = performance.now(); if (A.s !== seenS) { seenS = A.s; movedAt = now; }
+    if (sheetStale() && (!sheetS || sheetDpr !== dpr || now - movedAt > 120 || A.s > sheetS * 2.5 || A.s < sheetS / 2.5)) drawSheet();
+    const q = A.s / sheetS, snap = q === 1 ? v => Math.round(v * dpr) / dpr : v => v;                  // whole pixels at rest: stays sharp
+    ctx.globalAlpha = 1;
     modelList().forEach(e => {
       const [bx, by] = P(e.x, e.y); if (bx < -80 || by < -40 || bx > W + 80 || by > H + 160) return;
-      if (!meshes.has(e.name)) meshes.set(e.name, HKModels.mesh(e.name, bsize(e.name)));
-      const c = HKMapGL.parseHex(PCOL[e.p]), k = TONE[e.c] || 0.5;
-      meshes.get(e.name).forEach(f => {
-        ctx.beginPath();
-        f.v.forEach((v, i) => { const [x, y] = P(e.x + v[0], e.y + v[1]); i ? ctx.lineTo(x, y - v[2] * A.s) : ctx.moveTo(x, y - v[2] * A.s); });
-        ctx.closePath();
-        ctx.fillStyle = rgb(c[0] * f.s * k, c[1] * f.s * k, c[2] * f.s * k); ctx.fill();
-        ctx.strokeStyle = COL.bg; ctx.lineWidth = 0.5; ctx.stroke();
-      });
+      const st = stamps.get(stampKey(e)); if (!st) return;
+      ctx.drawImage(sheet, st.x, st.y, st.w, st.h, snap(bx + st.x0 * q), snap(by + st.y0 * q), st.w / dpr * q, st.h / dpr * q);
     });
   }
   /* ---------- insight layers: proxies from commands and camera (assets/map-insight.js) ---------- */
@@ -827,7 +869,9 @@ HK.page(() => {
     }
     return s;
   }
+  let readoutHtml = '', readoutT = -1;
   function readout() {
+    if (S.t === readoutT) return; readoutT = S.t;
     document.getElementById('rdT').textContent = fmt(S.t);
     let h = '';
     [1, 2].forEach(p => {
@@ -840,7 +884,7 @@ HK.page(() => {
         `<tr><td class="dim" title="${ft}">≈ farm spots</td><td class="r val" title="${ft}">${fm.spots}</td><td class="dim">actions</td><td class="r val">${s.acts}</td></tr></table><div style="height:6px"></div>`;
     });
     h += '<div class="dim" style="font-size:10px">≈ totals ordered up to now, not what is standing · farm spots: a farm placed again on the same ground counts once</div>';
-    document.getElementById('readout').innerHTML = h;
+    if (h !== readoutHtml) { readoutHtml = h; document.getElementById('readout').innerHTML = h; }      // left alone when nothing changed, so tooltips can open
   }
   function nearestBuilding(x, y) {
     let best = null, bd = 3.2;
@@ -1021,11 +1065,18 @@ HK.page(() => {
   /* ---------- time ---------- */
   const rng = document.getElementById('rng');
   function setT(t) { S.t = Math.max(0, Math.min(M.duration, t)); rng.value = S.t; }
+  // what the picture depends on. A still map is not redrawn, apart from four times a second for anything that loads late.
+  function drawKey() {
+    const o = L.gaia && hoverPatch();
+    return [S.t, S.z, S.ox, S.oy, W, H, dpr, S.iso, S.win, S.winMs, S.icons, hasIcons, S.show[1], S.show[2], S.chainId, LAYERS.map(l => (L[l.id] ? 1 : 0)).join(''), o ? o.x + ',' + o.y : '', HKSpoil.shown('result'), !!(GL && !GL.lost)].join('|');
+  }
   let last = 0;
   function frame(ts) {
     const dt = last ? ts - last : 0; last = ts;
     if (S.playing) { setT(S.t + dt * SPEEDS[S.si]); if (S.t >= M.duration) play(false); }
-    draw(); readout(); if (window.chatTick) window.chatTick();
+    glideStep(dt);
+    const key = drawKey(); if (key !== drawnKey || sheetStale() || ts - drawnAt > 250) { draw(); drawnKey = key; drawnAt = ts; }
+    readout(); if (window.chatTick) window.chatTick();
     document.getElementById('clock').textContent = fmt(S.t);
     K.status(flash || chainMsg || (S.playing ? '▶ playing' : '❚❚ paused'), `${fmt(S.t)}${HKSpoil.lengthHidden() ? '' : ' / ' + fmt(M.duration)} · ${SPEEDS[S.si]}× · ${M.players.map(p => p.name).join(' vs ')}`);
     requestAnimationFrame(frame);
@@ -1071,10 +1122,10 @@ HK.page(() => {
   document.getElementById('bIcons').onclick = () => { S.icons = !S.icons; layersUI(); };
   HKIcons.ready.then(i => { hasIcons = !!i; document.getElementById('bIcons').hidden = !i; legend(); });   // no icons here: no button
   [1, 2].forEach(p => document.getElementById('bP' + p).onclick = () => { S.show[p] = !S.show[p]; layersUI(); });
-  cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.hover = unP(e.clientX - r.left, e.clientY - r.top); hoverInfo(); });
+  cv.addEventListener('mousemove', e => { if (drag && dragged) return; const r = cv.getBoundingClientRect(); S.hover = unP(e.clientX - r.left, e.clientY - r.top); hoverInfo(); });
   cv.addEventListener('mouseleave', () => { S.hover = null; hoverInfo(); });
   let drag = null, dragged = false;
-  cv.addEventListener('wheel', e => { const r = cv.getBoundingClientRect(); zoomTo(S.z * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); e.preventDefault(); }, { passive: false });
+  cv.addEventListener('wheel', e => { const r = cv.getBoundingClientRect(); wheelZoom(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); e.preventDefault(); }, { passive: false });
   cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = [e.clientX, e.clientY]; dragged = false; });
   window.addEventListener('pointermove', e => {
     if (!drag) return;
@@ -1084,9 +1135,9 @@ HK.page(() => {
   });
   window.addEventListener('pointerup', () => { drag = null; cv.classList.remove('drag'); });
   document.getElementById('bKey').onclick = () => { S.key = !keyOpen(); keyUI(); };
-  document.getElementById('bZoom').onclick = () => zoomTo(1, W / 2, H / 2);
-  document.getElementById('bIn').onclick = () => zoomTo(S.z * 1.6, W / 2, H / 2);
-  document.getElementById('bOut').onclick = () => zoomTo(S.z / 1.6, W / 2, H / 2);
+  document.getElementById('bZoom').onclick = () => { glide = null; zoomTo(1, W / 2, H / 2); };
+  document.getElementById('bIn').onclick = () => { glide = null; zoomTo(S.z * 1.6, W / 2, H / 2); };
+  document.getElementById('bOut').onclick = () => { glide = null; zoomTo(S.z / 1.6, W / 2, H / 2); };
   // touch: two fingers zoom and move the map; one finger moves it once zoomed in, and scrolls the page before that
   let touch = null;
   const spread = e => { const r = cv.getBoundingClientRect(), [a, b = a] = e.touches; return { n: e.touches.length, x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; };
@@ -1096,7 +1147,7 @@ HK.page(() => {
   cv.addEventListener('touchmove', e => {
     if (!touch || (e.touches.length < 2 && S.z === 1)) return;
     const n = spread(e); if (e.cancelable) e.preventDefault();
-    if (n.n > 1 && touch.n > 1 && touch.d > 0) zoomTo(S.z * n.d / touch.d, touch.x, touch.y);
+    if (n.n > 1 && touch.n > 1 && touch.d > 0) glide = null, zoomTo(S.z * n.d / touch.d, touch.x, touch.y);
     panBy(n.x - touch.x, n.y - touch.y); touch = n;
   }, { passive: false });
   cv.addEventListener('click', e => {
@@ -1115,9 +1166,9 @@ HK.page(() => {
     else if (k === ']') { S.si = Math.min(SPEEDS.length - 1, S.si + 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
     else if (k === '[') { S.si = Math.max(0, S.si - 1); document.getElementById('bSpeed').textContent = SPEEDS[S.si] + '×'; }
     else if (k >= '1' && k <= '9' && +k <= LAYERS.length) { const l = LAYERS[+k - 1]; L[l.id] = !L[l.id]; layersUI(); }
-    else if (k === '+' || k === '=') zoomTo(S.z * 1.4, W / 2, H / 2);
-    else if (k === '-') zoomTo(S.z / 1.4, W / 2, H / 2);
-    else if (k === '0') zoomTo(1, W / 2, H / 2);
+    else if (k === '+' || k === '=') glide = null, zoomTo(S.z * 1.4, W / 2, H / 2);
+    else if (k === '-') glide = null, zoomTo(S.z / 1.4, W / 2, H / 2);
+    else if (k === '0') glide = null, zoomTo(1, W / 2, H / 2);
     else if (k === 'n') stepFind(1);
     else if (k === 'p') stepFind(-1);
     else if (k === 'i') { S.iso = !S.iso; layout(); layersUI(); }

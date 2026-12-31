@@ -7,6 +7,7 @@
 - Map: a new question, "What went up under pressure?": castles, Town Centers, towers and military buildings placed among enemy orders.
 - Map: a building that was attacked and never used again is drawn as a dashed outline: it may be gone.
 - Fixed: the list of fights no longer depends on which player the replay lists first, and giving an order on the spot now counts as having looked.
+- Map: smoother. Building models are drawn once and stamped, a still map is not redrawn, and the mouse wheel zooms in a glide instead of steps.
 - Map: `[ link ]` says on the button when a link only works on this computer.
 
 ## 0.6.0 — 2026-12-30

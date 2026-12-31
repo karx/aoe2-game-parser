@@ -103,6 +103,16 @@
     return out.sort((a, b) => b.n - a.n);
   }
 
+  /** Farm placements of one player in time order, each with how many different spots are laid out by then. A farm is 3x3, so one placed
+   *  over an earlier farm replaces it. An upper bound on standing farms: finished, destroyed and used-up farms are not in the replay. */
+  function farmSpots(events, p) {
+    let live = [];
+    return events.filter(e => e.p === p && e.k === 'BUILD' && e.name === 'Farm' && e.x !== undefined).map(e => {
+      live = live.filter(q => Math.abs(q.x - e.x) >= 3 || Math.abs(q.y - e.y) >= 3); live.push(e);
+      return { t: e.t, spots: live.length };
+    });
+  }
+
   /** Command mix for one player: kinds ordered by total, and per-bin counts. */
   function mix(events, p, bin = 60000) {
     const totals = {}, bins = [];
@@ -235,7 +245,7 @@
     });
   }
 
-  const api = { marketImpact, MARKET, clicks, clickSummary, bursts, quietStretches, flow, tempo, tradeSessions, gaiaPatches, patchUse, forestPatches, STD_AMOUNT, mix, selectionSizes, queueGaps, ORDER_KINDS };
+  const api = { marketImpact, MARKET, clicks, clickSummary, bursts, quietStretches, flow, tempo, tradeSessions, gaiaPatches, patchUse, forestPatches, farmSpots, STD_AMOUNT, mix, selectionSizes, queueGaps, ORDER_KINDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.HKAnalysis = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -29,13 +29,21 @@ console.log(`contact: ${real} windows, ${ctl.toFixed(0)} when one player is move
 let raids = 0, never = 0, quick = 0, cn = 0, cq = 0, ct = 0;
 games.forEach(m => {
   const rec = m.players.find(p => p.n === m.recorder); if (!rec) return;
-  const span = m.duration - I.START;
+  const span = m.duration - I.START, mine = I.orders(m.events, rec.n);
   I.raids(m.events, m.view, rec.n, m.players.find(p => p.n !== rec.n).n).forEach(r => {
     raids++; never += r.seen === null; quick += r.seen !== null && r.seen <= 15000;
-    SHIFTS.forEach(f => { const s = I.lookDelay(m.view, I.START + (r.t - I.START + span * f) % span, r.x, r.y); ct++; cn += s === null; cq += s !== null && s <= 15000; });
+    SHIFTS.forEach(f => { const s = I.noticed(m.view, mine, I.START + (r.t - I.START + span * f) % span, r.x, r.y); ct++; cn += s === null; cq += s !== null && s <= 15000; });
   });
 });
-console.log(`raids: camera there within 15 s ${pct(quick, raids)}, at unrelated moments ${pct(cq, ct)} · not within 60 s ${pct(never, raids)}, unrelated ${pct(cn, ct)}`);
+console.log(`raids: looked or gave an order there within 15 s ${pct(quick, raids)}, at unrelated moments ${pct(cq, ct)} · not within 60 s ${pct(never, raids)}, unrelated ${pct(cn, ct)}`);
+
+// H2b sites: are castles and military buildings placed among enemy orders more often than by chance?
+let site = 0, siteCtl = 0;
+games.forEach(m => {
+  site += I.sites(m.events, 1, 2).length;
+  SHIFTS.forEach(f => { siteCtl += I.sites([...m.events.filter(e => !I.ORDERS.has(e.k)), ...shift(m.events.filter(e => I.ORDERS.has(e.k)), m.duration, f)].sort((a, b) => a.t - b.t), 1, 2).length / SHIFTS.length; });
+});
+console.log(`sites: ${site} buildings placed under pressure, ${siteCtl.toFixed(0)} when orders are moved in time (${(site / siteCtl).toFixed(1)}x)`);
 
 // H3 territory: does it name the owner of the next building better than "whose start is nearer"?
 const terr = list => { let n = 0, inf = 0, near = 0;

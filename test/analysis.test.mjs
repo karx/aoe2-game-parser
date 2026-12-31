@@ -111,3 +111,9 @@ test('marketImpact: a burst walks the price by three points a lot from 100, fee 
   assert.equal(c.gold, null);                                                      // buying gold has no gold value to put on it
   assert.equal(A.marketImpact(A.tradeSessions([{ ...sell(0, 1), k: 'BUY', res: 0 }]))[0].gold, 130);
 });
+
+test('farmSpots: a farm placed over an earlier one counts once', () => {
+  const farm = (t, x, y, p = 1) => ({ t, p, k: 'BUILD', name: 'Farm', x, y });
+  const f = A.farmSpots([farm(1, 10.5, 10.5), farm(2, 13.5, 10.5), farm(3, 10.5, 10.5), farm(4, 11.5, 11.5), farm(5, 40.5, 40.5, 2)], 1);
+  assert.deepEqual(f.map(r => r.spots), [1, 2, 2, 1]);                              // the last one overlaps both
+});

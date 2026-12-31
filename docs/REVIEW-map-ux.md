@@ -90,3 +90,24 @@ Write down every hesitation, not only failures.
 
 One table: finding, pass, keep / fix / drop, size. Fix what fails A1 to A3 first, because a map that lists the wrong moments is worse
 than one that lists none. Drop any layer that nobody used in pass C and that no question turns on.
+
+## Results, 2026-12-30 (one player, two of their own games)
+
+| Finding | Pass | Keep / fix / drop | Size | State |
+|---|---|---|---|---|
+| All 3 remembered fights were listed | A1 ok | keep | | |
+| Of 8 listed moments in one game, 7 mattered, 1 "meh", 0 noise | A2 ok | keep | | |
+| The fight list changed with the player the file lists first | A1 | fix | S | done: a spot must hold from both sides. 116 local games: 616 windows v 84 by chance (7.3x) |
+| "Not look at" said 57 s when the player was giving orders there | A3 | fix | S | done: an order on the spot counts |
+| "Not look at" misses fights away from the player's buildings (a lost militia fight) | A3 | fix | M | open |
+| The costly miss (two bombard cannons) sat far down that list | A3 | fix: what was attacked, and where the player was instead | M | open |
+| Decisive buildings were never a moment (castle, tower, denied Town Center) | A | fix | M | done: "What went up under pressure?". 290 v 130 by chance (2.2x), median 2 a game. The threshold was picked knowing these two games |
+| An attacked Outpost stood for the rest of the game | A | fix | S | done: dashed when attacked and not used since. A guess: 1.7% of those get built over later, against 0.4% of the rest |
+| One raid shows as several entries | A2 | fix | M | open |
+| Garrisoned stables and their release: gather points, so no order is seen | A | idea | M | open |
+| A selection that shrinks (28 to 17 units in 23 s) hints at losses | A | idea, measure first | M | open |
+| Resource rings: off theme, too much text | B | fix | S | done: tiles, names on hover or zoom |
+| "Farms" counted placements (89 v about 61 standing) | B | fix | S | done: farm spots (71, 12 of them under a minute old) |
+| A link to a local game: the warning is easy to miss | C | fix | S | done: on the button |
+
+Not tested yet: A4 territory, A5 patches, hesitations in pass C, the phone, someone new to Hawkeye.

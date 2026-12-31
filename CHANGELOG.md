@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Map: resources are drawn on the tiles they stand on, with a colour and a shape per kind (gold full, stone hollow, food small; wood is the forest ground) instead of rings. An outline shows who worked a patch first. Sizes appear on hover or when zoomed in.
+- Map: "farms" is now "farm spots": a farm placed again on the same ground counts once. The hover text gives all placements and how many are from the last minute.
+- Map: a new question, "What went up under pressure?": castles, Town Centers, towers and military buildings placed among enemy orders.
+- Map: a building that was attacked and never used again is drawn as a dashed outline: it may be gone.
+- Fixed: the list of fights no longer depends on which player the replay lists first, and giving an order on the spot now counts as having looked.
+- Map: `[ link ]` says on the button when a link only works on this computer.
+
 ## 0.6.0 — 2026-12-30
 
 - Map: zoom with the wheel, pinch, `+` / `-` or the buttons on the map; drag to move; `0` for the whole map. `[ link ]` keeps the place.

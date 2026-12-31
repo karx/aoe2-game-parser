@@ -184,8 +184,8 @@ HK.page(() => {
   const PATCH_OF = new Map(); PATCHES.forEach(p => p.ids.forEach(id => PATCH_OF.set(id, p)));
   const FORESTS = M.terrain ? HKAnalysis.forestPatches(M.terrain, M.dim, STARTS, 20) : [];
   const LAYERS = [{ g: 'Static', id: 'start', name: 'Start objects', on: true }];
-  if (M.gaia && M.gaia.length) LAYERS.push({ g: 'Static', id: 'gaia', name: 'Resource patches', on: true });
-  if (FORESTS.length) LAYERS.push({ g: 'Static', id: 'wood', name: 'Wood lines', on: true });
+  if (M.gaia && M.gaia.length) LAYERS.push({ g: 'Static', id: 'gaia', name: 'Resources (gold, stone, food)', on: true });
+  if (FORESTS.length) LAYERS.push({ g: 'Static', id: 'wood', name: 'Wood line names (zoomed in)', on: true });
   LAYERS.push(
     { g: 'Static', id: 'relics', name: 'Relics', on: true },
     { g: 'Build', id: 'build', name: 'Buildings placed', on: true },
@@ -198,6 +198,7 @@ HK.page(() => {
     { g: 'Vision', id: 'fog', name: '≈ Explored (sight-range model)', on: false },
     { g: 'Insight', id: 'terr', name: '≈ Territory (placed buildings)', on: false },
     { g: 'Insight', id: 'contact', name: '≈ Contact (orders meet)', on: false },
+    { g: 'Insight', id: 'site', name: '≈ Built under pressure', on: false },
     { g: 'Insight', id: 'raid', name: '≈ Enemy orders vs camera', on: false },
   );
   const S = { t: 0, playing: false, si: 3, iso: true, win: true, winMs: 120000, icons: true, show: { 1: true, 2: true }, hover: null, chainId: null, z: 1, ox: 0, oy: 0, ask: null, find: null, key: null };
@@ -479,7 +480,7 @@ HK.page(() => {
     [1, 2].forEach(p => {
       if (!S.show[p]) return;
       const arr = buildsP[p], hi = upper(arr, S.t, 't');
-      for (let i = 0; i < hi; i++) if (arr[i].name !== 'Farm') list.push(arr[i]);
+      for (let i = 0; i < hi; i++) if (arr[i].name !== 'Farm' && !maybeGone(arr[i])) list.push(arr[i]);
     });
     list.sort((a, b) => bsize(a.name) - bsize(b.name) || a.t - b.t);
     list.forEach(e => { const ct = contestAt.get(bkey(e)); badge(e.name, e.x, e.y, ct != null && ct <= S.t ? COL.yellow : PCOL[e.p]); });
@@ -491,7 +492,7 @@ HK.page(() => {
     [1, 2].forEach(p => {
       if (!S.show[p]) return;
       const arr = buildsP[p], hi = upper(arr, S.t, 't');
-      for (let i = 0; i < hi; i++) if (HKModels.kindOf(arr[i].name)) list.push(arr[i]);
+      for (let i = 0; i < hi; i++) if (HKModels.kindOf(arr[i].name) && !maybeGone(arr[i])) list.push(arr[i]);
     });
     if (L.start) M.players.forEach(pl => { if (S.show[pl.n]) drawnStarts(pl).comps.forEach(c => list.push({ p: pl.n, name: 'Town Center', c: 'tech', x: c.x, y: c.y, t: -1e9 })); });
     return list.sort((a, b) => HKModels.depth(a.x, a.y) - HKModels.depth(b.x, b.y));
@@ -513,6 +514,9 @@ HK.page(() => {
   /* ---------- insight layers: proxies from commands and camera (assets/map-insight.js) ---------- */
   const CONTACTS = HKInsight.contacts(HKInsight.orders(M.events, 1), HKInsight.orders(M.events, 2), M.duration);
   const RAIDS = HKInsight.raids(M.events, view, ME, K.OPP(ME));
+  const SITES = HKInsight.sites(M.events, 1, 2);
+  // attacked and never mentioned again: drawn as an outline from a little after the last attack
+  const LAST_HIT = HKInsight.lastHits(M.events), maybeGone = e => LAST_HIT.has(e) && LAST_HIT.get(e) + 10000 <= S.t;
   const TERR = HKInsight.territory(DIM), terrC = document.createElement('canvas'); terrC.width = DIM; terrC.height = DIM;
   const PLACED = M.events.filter(e => e.k === 'BUILD' && e.x !== undefined && (e.p === 1 || e.p === 2));
   let terrN = -1;
@@ -541,6 +545,7 @@ HK.page(() => {
     ctx.save();
     const now = f => S.t >= f.t - 15000 && S.t <= f.t1 + 30000;
     if (L.contact) CONTACTS.forEach(f => { if (f.t > S.t + 15000) return; ctx.strokeStyle = COL.text; ctx.lineWidth = now(f) ? 2 : 1; ctx.globalAlpha = now(f) ? 1 : 0.3; ring(f.x, f.y, now(f) ? HKInsight.R : 1.5); ctx.stroke(); });
+    if (L.site) SITES.forEach(f => { if (f.t > S.t + 15000 || !S.show[f.p]) return; ctx.strokeStyle = COL.amber; ctx.lineWidth = now(f) ? 2.5 : 1.25; ctx.globalAlpha = now(f) ? 1 : 0.6; quad(f.x, f.y, bsize(f.name) + (now(f) ? 2 : 1)); ctx.stroke(); });
     if (L.raid) RAIDS.forEach(f => {
       if (f.t > S.t + 15000) return;
       ctx.strokeStyle = f.seen === null ? COL.amber : COL.dim; ctx.lineWidth = now(f) ? 2 : 1.25; ctx.globalAlpha = now(f) || f.seen === null ? 1 : 0.6;
@@ -555,6 +560,7 @@ HK.page(() => {
       for (let i = 0; i < hi; i++) {
         const e = arr[i], sz = bsize(e.name), recent = S.t - e.t < 4000;
         ctx.fillStyle = PCOL[p]; ctx.strokeStyle = PCOL[p]; ctx.lineWidth = 1;
+        if (maybeGone(e)) { ctx.globalAlpha = 0.7; ctx.setLineDash([3, 3]); quad(e.x, e.y, sz * 0.92); ctx.stroke(); ctx.setLineDash([]); continue; }
         if (modelsOn() && HKModels.kindOf(e.name)) { ctx.globalAlpha = 0.5; quad(e.x, e.y, sz * 0.95); ctx.stroke(); }
         else if (e.c === 'mil') { ctx.globalAlpha = 0.95; quad(e.x, e.y, sz * 0.92); ctx.fill(); }
         else if (e.c === 'tech' || e.name === 'Town Center') { ctx.globalAlpha = 1; quad(e.x, e.y, sz * 0.92); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.fill(); }
@@ -649,23 +655,43 @@ HK.page(() => {
     });
     ctx.globalAlpha = 1;
   }
-  const GCOL = c => (c === 'gold' ? COL.yellow : c === 'stone' ? COL.dim : c === 'hostile' ? COL.text : COL.amber);
-  // a ring round each patch: dashed while nobody has ordered into it, solid in the colour of whoever did first; labelled with its
-  // class and size (gold and stone also with the standard amount, which a map can change)
-  function patchRing(p) {
-    const r = p.r + 1.6, used = p.use.first !== null && p.use.first <= S.t;
+  // Resources are drawn as the tiles they stand on, with a colour and a shape for each kind, so colour is never the only cue:
+  // gold = full tile, stone = hollow tile, food (bushes and hunt) = small tile. Wood is the forest ground itself.
+  const RES = { gold: '#d4b000', stone: '#a8b0b8', food: '#e0607a' };
+  const RKIND = c => (c === 'gold' || c === 'stone' ? c : c === 'hostile' ? null : 'food');
+  const usedNow = p => p.use.first !== null && p.use.first <= S.t;
+  const LABEL_Z = 2.5;                                  // closer than this, patches and wood lines are named; before that, on hover
+  // the outer edge of a patch's own tiles, in the colour of whoever put work into it first
+  function patchEdge(p, color) {
     ctx.beginPath();
-    for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, [x, y] = P(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-    ctx.setLineDash(used ? [] : [3, 3]); ctx.lineWidth = used ? 1.5 : 1;
-    ctx.strokeStyle = used ? PCOL[p.use.by] || COL.text : GCOL(p.c); ctx.globalAlpha = used ? 0.9 : 0.55; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    p.edge.forEach(([x1, y1, x2, y2]) => { ctx.moveTo(...P(x1, y1)); ctx.lineTo(...P(x2, y2)); });
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.globalAlpha = 1; ctx.stroke();
   }
+  PATCHES.forEach(p => {
+    const ids = new Set(p.ids), own = new Set(), at = (x, y) => own.has(x + ',' + y);
+    p.tiles = (M.gaia || []).filter(g => ids.has(g.id)).map(g => [Math.floor(g.x), Math.floor(g.y)]);
+    p.tiles.forEach(([x, y]) => own.add(x + ',' + y));
+    p.edge = [...own].flatMap(k => {
+      const [x, y] = k.split(',').map(Number), out = [];
+      if (!at(x, y - 1)) out.push([x, y, x + 1, y]);
+      if (!at(x, y + 1)) out.push([x, y + 1, x + 1, y + 1]);
+      if (!at(x - 1, y)) out.push([x, y, x, y + 1]);
+      if (!at(x + 1, y)) out.push([x + 1, y, x + 1, y + 1]);
+      return out;
+    });
+  });
+  function hoverPatch() { const g = S.hover && nearestGaia(S.hover[0], S.hover[1]); return g ? PATCH_OF.get(g.id) : null; }
   // map labels never sit on each other: first come, first drawn (names, then gold and stone, then the rest); zoom in for the others
   let taken = [];
   function labels() {
     taken = [];
     if (L.start) M.players.forEach(pl => { if (S.show[pl.n]) { const [x, y] = P(pl.start[0], pl.start[1]), w = `${pl.name} · ${pl.civ}`.length * 6.7; taken.push([x - w / 2, y - 36, x + w / 2, y - 23]); } });
-    if (L.gaia) { const mine = p => p.c === 'gold' || p.c === 'stone'; PATCHES.filter(mine).forEach(patchLabel); PATCHES.filter(p => !mine(p)).forEach(patchLabel); }
-    if (L.wood) woodLabels();
+    if (L.gaia) {
+      const over = hoverPatch(), mine = p => p.c === 'gold' || p.c === 'stone';
+      if (over) patchLabel(over);
+      if (S.z >= LABEL_Z) { PATCHES.filter(mine).forEach(patchLabel); PATCHES.filter(p => !mine(p)).forEach(patchLabel); }
+    }
+    if (L.wood && S.z >= LABEL_Z) woodLabels();
   }
   function plate(text, x, y, color) {
     ctx.font = '9px "IBM Plex Mono","Courier New",monospace'; ctx.textAlign = 'center';
@@ -676,10 +702,9 @@ HK.page(() => {
     ctx.fillStyle = color; ctx.fillText(text, x, y);
   }
   function patchLabel(p) {
-    if (p.c === 'hostile' || (p.n < 2 && p.c !== 'gold' && p.c !== 'stone')) return;
-    const r = p.r + 1.6, used = p.use.first !== null && p.use.first <= S.t;
+    const kind = RKIND(p.c); if (!kind) return;
     const [x, y] = P(p.x, p.y), std = HKAnalysis.STD_AMOUNT[p.c];
-    plate(`${p.c} ×${p.n}${std ? ' ≈' + p.n * std : ''}`, x, y - (r * A.s) * 0.5 - 4, used ? PCOL[p.use.by] || COL.text : p.c === 'stone' ? COL.text : GCOL(p.c));
+    plate(std ? `${p.c} ≈${p.n * std}` : `${p.c} ×${p.n}`, x, y - (p.r + 1) * A.s * 0.5 - 4, RES[kind]);
   }
   function woodLabels() {
     STARTS.forEach(s => {
@@ -691,18 +716,22 @@ HK.page(() => {
     });
   }
   function gaiaLayer() {
-    PATCHES.forEach(patchRing);
     (M.gaia || []).forEach(g => {
-      const [x, y] = P(g.x, g.y);
-      const ordered = gaiaOrdered.has(g.id) && gaiaOrdered.get(g.id) <= S.t;
-      const color = g.c === 'gold' ? COL.yellow : g.c === 'stone' ? COL.dim : g.c === 'hostile' ? COL.text : COL.amber;
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1; ctx.globalAlpha = 1;
-      if (g.c === 'hostile') {
-        ctx.beginPath(); ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke();
-        if (ordered) ctx.fillRect(x - 1, y - 1, 2, 2);
-      } else if (ordered) ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
-      else ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+      const kind = RKIND(g.c), cx = Math.floor(g.x) + 0.5, cy = Math.floor(g.y) + 0.5;
+      ctx.globalAlpha = 1;
+      if (!kind) {                                      // wolves and the like: a small cross, not a resource
+        const [x, y] = P(g.x, g.y);
+        ctx.strokeStyle = COL.dim; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x - 2, y - 2); ctx.lineTo(x + 2, y + 2); ctx.moveTo(x + 2, y - 2); ctx.lineTo(x - 2, y + 2); ctx.stroke();
+        return;
+      }
+      ctx.fillStyle = ctx.strokeStyle = RES[kind];
+      if (kind === 'gold') { quad(cx, cy, 0.95); ctx.fill(); }
+      else if (kind === 'stone') { quad(cx, cy, 0.7); ctx.lineWidth = Math.max(1, A.s * 0.16); ctx.stroke(); }
+      else { quad(cx, cy, 0.6); ctx.fill(); }
     });
+    PATCHES.forEach(p => { if (RKIND(p.c) && usedNow(p)) patchEdge(p, PCOL[p.use.by] || COL.text); });
+    const over = hoverPatch(); if (over && RKIND(over.c)) patchEdge(over, COL.yellow);
     ctx.globalAlpha = 1;
   }
   function paths() {
@@ -784,11 +813,16 @@ HK.page(() => {
   }
 
   /* ---------- panel / readout ---------- */
+  const FARMS = { 1: HKAnalysis.farmSpots(M.events, 1), 2: HKAnalysis.farmSpots(M.events, 2) };
+  function farmsAt(p, t) {
+    const list = FARMS[p], hi = upper(list, t, 't'), last = hi ? list[hi - 1] : null;
+    return { spots: last ? last.spots : 0, placed: hi, fresh: hi - upper(list, t - 60000, 't') };
+  }
   function stats(p, t) {
-    const e = byP[p], hi = upper(e, t, 't'), s = { eco: 0, mil: 0, tech: 0, farms: 0, vil: 0, army: 0, orders: 0, acts: hi };
+    const e = byP[p], hi = upper(e, t, 't'), s = { eco: 0, mil: 0, tech: 0, vil: 0, army: 0, orders: 0, acts: hi };
     for (let i = 0; i < hi; i++) {
       const x = e[i];
-      if (x.k === 'BUILD') { if (x.c === 'eco') s.eco++; else if (x.c === 'mil') s.mil++; else if (x.c === 'tech') s.tech++; if (x.name === 'Farm') s.farms++; }
+      if (x.k === 'BUILD') { if (x.c === 'eco') s.eco++; else if (x.c === 'mil') s.mil++; else if (x.c === 'tech') s.tech++; }
       else if (x.k === 'DE_QUEUE') { if (x.c === 'vil') s.vil += x.n; else if (x.c === 'mil') s.army += x.n; }
     }
     return s;
@@ -797,13 +831,15 @@ HK.page(() => {
     document.getElementById('rdT').textContent = fmt(S.t);
     let h = '';
     [1, 2].forEach(p => {
-      const s = stats(p, S.t), na = nextAge(p, S.t);
+      const s = stats(p, S.t), na = nextAge(p, S.t), fm = farmsAt(p, S.t);
+      const ft = `${fm.placed} farms placed so far, on ${fm.spots} different spots. ${fm.fresh} of the placements came in the last minute and may not be built yet. The replay does not say when a farm is finished, lost or runs out, so fewer may be standing.`;
       h += `<div class="who"><div><div class="${K.PCLS[p]}"><b>${K.pname(p)}</b></div><div class="dim">${PN[p].civ}</div></div>` +
         `<div style="text-align:right"><div class="val">${ageAt(p, S.t)}</div><div class="dim">${na ? '▸ ' + na.age + ' ' + fmt(na.t) : 'max age'}</div></div></div>` +
         `<table><tr><td class="dim">villagers queued</td><td class="r val">${s.vil}</td><td class="dim">army queued</td><td class="r val">${s.army}</td></tr>` +
         `<tr><td class="dim">eco bldgs</td><td class="r val">${s.eco}</td><td class="dim">mil bldgs</td><td class="r val">${s.mil}</td></tr>` +
-        `<tr><td class="dim">farms</td><td class="r val">${s.farms}</td><td class="dim">actions</td><td class="r val">${s.acts}</td></tr></table><div style="height:6px"></div>`;
+        `<tr><td class="dim" title="${ft}">≈ farm spots</td><td class="r val" title="${ft}">${fm.spots}</td><td class="dim">actions</td><td class="r val">${s.acts}</td></tr></table><div style="height:6px"></div>`;
     });
+    h += '<div class="dim" style="font-size:10px">≈ totals ordered up to now, not what is standing · farm spots: a farm placed again on the same ground counts once</div>';
     document.getElementById('readout').innerHTML = h;
   }
   function nearestBuilding(x, y) {
@@ -870,7 +906,9 @@ HK.page(() => {
     let building = '<div class="dim">no building nearby</div>';
     if (best) {
       const ct = contestAt.get(bkey(best));
-      building = (ct != null && ct <= S.t)
+      building = maybeGone(best)
+        ? `<div>${esc(best.name)} · placed ${fmt(best.t)} · last attacked ${fmt(LAST_HIT.get(best))}, not used since · may be gone</div>`
+        : (ct != null && ct <= S.t)
         ? `<div>${esc(contestText(ct))}</div>`
         : `<div>placed ${esc(best.name)} · ordered ${fmt(best.t)}</div>`;
     }
@@ -909,10 +947,12 @@ HK.page(() => {
     document.getElementById('legend').innerHTML =
       `<div>${tag(1)} ■ eco ░ · ■ military █ · ▢ tech/TC</div><div>${tag(2)} same marks · yellow ring = placed &lt; 4s ago</div>` +
       `<div>◇ relic · ◆ filled = a player ordered it${L.fog ? ' · dark = unexplored by shown players (LOS model)' : ''}</div>` +
-      (L.gaia ? '<div>patches · amber food/hunt · yellow gold · dim stone · dashed = no order yet · solid = first ordered, in that player\'s colour · ≈ standard mine size</div>' : '') +
-      (L.wood ? '<div>wood N · forest tiles joined together, nearest to each start · tiles, not trees</div>' : '') +
+      (L.gaia ? `<div><span style="color:${RES.gold}">◆ gold</span> · <span style="color:${RES.stone}">◇ stone</span> · <span style="color:${RES.food}">⬩ food</span> · <span style="color:${COL.green}">▒ wood</span> · outline = who worked it first · hover or zoom in for size</div>` : '') +
+      (L.wood && S.z >= LABEL_Z ? '<div>wood N · forest tiles joined together, nearest to each start · tiles, not trees</div>' : '') +
       (HAS_ROLE && L.oheat ? '<div>heat · mil keeps the player color · workers amber · unclassified dim, underneath. mil = patrol, attack-move, stance, formation, or attack-ground somewhere in the log.</div>' : '') +
       '<div>yellow stroke on a house, town center, or castle = contested · enemy order (d &lt; 1.6) · not confirmed destroyed</div>' +
+      '<div>dashed outline = attacked, not used since · may be gone</div>' +
+      (L.site ? '<div>≈ amber = placed with 8+ enemy orders around it · not known if finished</div>' : '') +
       (L.terr ? '<div>≈ territory · nearer, denser placed buildings · losses are not known</div>' : '') +
       (L.contact ? `<div>≈ contact · ${HKInsight.K}+ orders each within ${HKInsight.R} tiles in 30 s · not a confirmed fight</div>` : '') +
       (L.raid ? `<div>≈ dashed amber = ${esc(CAM)}'s screen did not reach it in 60 s · assumes 1080p at 100% zoom · minimap glances are not recorded</div>` : '') +
@@ -951,7 +991,8 @@ HK.page(() => {
   const ASKS = [
     { id: 'hold', q: 'Who holds what ground?', layers: ['start', 'relics', 'build', 'terr'], note: 'Built from placed buildings. It cannot see what was destroyed.' },
     { id: 'meet', q: 'Where did they meet?', layers: ['start', 'build', 'dots', 'contact'], note: 'Places where both players gave many orders at once. Not a confirmed fight.', finds: CONTACTS, line: f => `${f.n1} · ${f.n2} orders` },
-    { id: 'miss', q: `What did ${CAM} not look at?`, layers: ['start', 'build', 'dots', 'ctrail', 'raid'], note: "Enemy orders at the recorder's buildings, and when the camera came. Slowest first.", finds: [...RAIDS].sort((a, b) => (b.seen ?? 1e9) - (a.seen ?? 1e9) || a.t - b.t), line: gap },
+    { id: 'site', q: 'What went up under pressure?', layers: ['start', 'build', 'dots', 'site'], note: 'Castles, Town Centers, towers and military buildings placed while the other player gave 8 or more orders around them. Whether each was finished is not recorded.', finds: SITES, line: f => `${K.pname(f.p)} · ${f.name}` },
+    { id: 'miss', q: `What did ${CAM} not look at?`, layers: ['start', 'build', 'dots', 'ctrail', 'raid'], note: "Enemy orders at the recorder's buildings, and how long until the recorder looked or gave an order there. Slowest first.", finds: [...RAIDS].sort((a, b) => (b.seen ?? 1e9) - (a.seen ?? 1e9) || a.t - b.t), line: gap },
     { id: 'know', q: 'What had each side seen?', layers: ['start', 'relics', 'build', 'fog'], note: 'A sight-range model along straight walks. Hide one player to see the map through the other.' },
   ];
   function openFind(f) { S.find = f; play(false); setT(f.t + 5000); focus(f.x, f.y, Math.max(S.z, 3.5)); asksUI();
@@ -1004,11 +1045,16 @@ HK.page(() => {
   /* link to exactly this view: time, layers, projection, window */
   let flash = '', flashTimer = 0;
   function say(msg) { flash = msg; clearTimeout(flashTimer); flashTimer = setTimeout(() => { flash = ''; }, 4000); }
+  let linkTimer = 0;
+  function linkNote(text, warn) {                      // on the button itself: the status line is easy to miss
+    const b = document.getElementById('bLink'); b.textContent = text; b.style.color = warn ? COL.amber : ''; clearTimeout(linkTimer);
+    linkTimer = setTimeout(() => { b.textContent = '[ link ]'; b.style.color = ''; }, 4000);
+  }
   async function copyLink() {
     const hash = `t=${Math.floor(S.t / 1000)}&l=${LAYERS.filter(l => L[l.id]).map(l => l.id).join(',')}${S.iso ? '' : '&v=top'}${S.win ? '' : '&m=cum'}${S.icons ? '' : '&ic=0'}${S.z > 1 ? '&z=' + [S.z, ...unP(W / 2, H / 2)].map(v => v.toFixed(1)).join(',') : ''}`;
     const shared = HK.publicLink('map.html', hash), link = shared || new URL(K.url('map.html', hash), location.href).href;
     history.replaceState(null, '', '#' + hash);                     // also in the address bar, if the clipboard refuses
-    try { await navigator.clipboard.writeText(link); say(`✓ link to ${fmt(S.t)} copied${shared ? '' : ' (opens on this computer only)'}`); }
+    try { await navigator.clipboard.writeText(link); linkNote(shared ? '[ copied ]' : '[ this computer only ]', !shared); say(`✓ link to ${fmt(S.t)} copied${shared ? '' : ' (opens on this computer only)'}`); }
     catch { say('link is in the address bar: copy it from there'); }
   }
   document.getElementById('bLink').onclick = copyLink;

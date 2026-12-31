@@ -58,3 +58,28 @@ test('busiest: the middle of the densest orders, inside the window only', () => 
   assert.deepEqual([b.x, b.y, b.n], [60, 60, 5]);
   assert.equal(I.busiest(list, 640000, 650000), null);
 });
+
+test('contacts do not depend on which player comes first', () => {
+  const a = [...burst(1, 600000, 50, 50, 9), ...burst(1, 601000, 90, 90, 10)], b = [...burst(2, 600000, 53, 50, 12), ...burst(2, 601000, 88, 90, 9)];
+  const at = c => c.map(k => [k.t, k.x, k.y]);
+  assert.equal(I.contacts(a, b, 900000).length, 1);
+  assert.deepEqual(at(I.contacts(a, b, 900000)), at(I.contacts(b, a, 900000)));
+});
+
+test('an order given on the spot counts as having noticed', () => {
+  const b = { k: 'BUILD', p: 1, t: 400000, x: 30, y: 30 }, foe = burst(2, 600000, 31, 30, 4), mine = burst(1, 603000, 32, 30, 1);
+  assert.equal(I.raids([b, ...foe, ...mine], [[0, 90, 90]], 1, 2)[0].seen, 3000);
+});
+
+test('a castle placed among enemy orders is a site; a house or a quiet castle is not', () => {
+  const b = (name, x) => ({ k: 'BUILD', p: 1, t: 600000, x, y: 30, name, c: 'x' }), foe = burst(2, 610000, 31, 30, 8);
+  const s = I.sites([b('Castle', 30), b('House', 32), b('Castle', 80), ...foe], 1, 2);
+  assert.deepEqual([...s.map(k => [k.name, k.x, k.n].join())], ['Castle,30,8']);
+});
+
+test('last hit: attacked and never used again, unless its owner uses it later', () => {
+  const b = { k: 'BUILD', p: 1, t: 1000, x: 30.5, y: 30.5, name: 'Outpost' }, hit = { k: 'ORDER', p: 2, t: 9000, x: 30.5, y: 30.5, target: 77 };
+  assert.equal(I.lastHits([b, hit]).get(b), 9000);
+  assert.equal(I.lastHits([b, hit, { k: 'DE_QUEUE', p: 1, t: 12000, ids: [77] }]).size, 0);
+  assert.equal(I.lastHits([b, hit, { ...hit, p: 1, t: 12000 }]).size, 0);          // the owner's villagers sent to it
+});
